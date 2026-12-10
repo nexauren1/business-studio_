@@ -4,7 +4,10 @@ These targets are based on the wording and intent a user is likely to express wh
 
 | URL | Primary query target | Supporting natural-language terms | Search intent | Recommended page title |
 | --- | --- | --- | --- | --- |
-| `/tools/` | free business tools | small business calculators, online business calculators, free business calculators | Find practical tools | Free Business Tools & Calculators for Small Businesses |
+| `/tools/` | free business tools | small business calculators, online business calculators, free business calculators | Find practical tools | Free Business Tools & Document Generators |
+| `/tools/free-invoice-generator/` | free invoice generator | online invoice maker, create invoice online, invoice PDF | Create an invoice | Free Invoice Generator |
+| `/tools/free-quote-generator/` | free quote generator | online quote maker, create business quote, quote PDF | Prepare a price proposal | Free Quote Generator |
+| `/tools/free-receipt-generator/` | free receipt generator | payment receipt maker, create receipt online, receipt PDF | Confirm a payment | Free Receipt Generator |
 | `/tools/profit-margin-calculator/` | profit margin calculator | gross profit calculator, calculate profit margin, profit percentage calculator | Calculate profit and margin | Free Profit Margin Calculator |
 | `/tools/markup-calculator/` | markup calculator | selling price calculator, calculate markup percentage, price markup formula | Price a product or service | Free Markup Calculator |
 | `/tools/break-even-calculator/` | break even calculator | break even point calculator, break even analysis, units to break even | Estimate a sales target | Free Break-Even Calculator |
