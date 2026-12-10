@@ -4,17 +4,28 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-10",
   "workers_dev": true,
-  "observability": { "enabled": true },
-  "vars": { "APP_ENV": "test" },
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "APP_ENV": "test"
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": [
+      "/api/*",
+      "/tools/*",
+      "/"
+    ],
+    "html_handling": "auto-trailing-slash"
   },
-  "d1_databases": [{
-    "binding": "DB",
-    "database_name": "business_test",
-    "database_id": "2bf41fa3-2ec1-44b3-bb90-e335b1e7b642",
-    "migrations_dir": "migrations"
-  }]
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "business_test",
+      "database_id": "2bf41fa3-2ec1-44b3-bb90-e335b1e7b642",
+      "migrations_dir": "migrations"
+    }
+  ]
 }
