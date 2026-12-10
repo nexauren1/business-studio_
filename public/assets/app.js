@@ -1,0 +1,349 @@
+const root = document.getElementById("page-root");
+const modal = document.getElementById("modal");
+const modalContent = document.getElementById("modal-content");
+const modalTitle = document.getElementById("modal-title");
+const connectionPill = document.getElementById("connection-pill");
+const connectionText = document.getElementById("connection-text");
+const toast = document.getElementById("toast");
+
+const pageNames = { overview: "Overview", create: "Create document", documents: "My documents", clients: "Clients", profile: "Business profile" };
+const state = { page: "overview", profile: readProfile(), draft: null };
+const exponentByCurrency = { JPY: 0, KRW: 0, BHD: 3, KWD: 3, OMR: 3, TND: 3 };
+
+function readProfile() {
+  try { return JSON.parse(localStorage.getItem("bs_profile") || "{}"); }
+  catch (error) { return {}; }
+}
+function esc(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function money(value, currency) {
+  const code = currency || "USD";
+  const decimals = exponentByCurrency[code] === undefined ? 2 : exponentByCurrency[code];
+  try {
+    return new Intl.NumberFormat(undefined, { style: "currency", currency: code, minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(Number(value) || 0);
+  } catch (error) { return code + " " + (Number(value) || 0).toFixed(decimals); }
+}
+function localDate() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+function notify(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(notify.timer);
+  notify.timer = setTimeout(function () { toast.classList.remove("show"); }, 2600);
+}
+async function checkApi() {
+  try {
+    const response = await fetch("/api/health", { headers: { accept: "application/json" } });
+    const data = await response.json();
+    if (!response.ok || data.status !== "ok") throw new Error("Health check failed");
+    connectionPill.className = "connection-pill online";
+    connectionText.textContent = data.environment === "test" ? "Test workspace connected" : "Workspace connected";
+  } catch (error) {
+    connectionPill.className = "connection-pill offline";
+    connectionText.textContent = "Connection unavailable";
+  }
+}
+function setPage(page) {
+  state.page = pageNames[page] ? page : "overview";
+  document.getElementById("page-title").textContent = pageNames[state.page];
+  document.querySelectorAll(".nav-link").forEach(function (b) { b.classList.toggle("active", b.dataset.page === state.page); });
+  document.getElementById("sidebar").classList.remove("open");
+  renderPage();
+}
+function renderPage() {
+  if (state.page === "overview") renderOverview();
+  else if (state.page === "create") renderCreate();
+  else if (state.page === "documents") renderDocuments();
+  else if (state.page === "clients") renderClients();
+  else if (state.page === "profile") renderProfile();
+}
+function card(type, icon, title, description, compact) {
+  return '<button class="' + (compact ? "quick-card" : "type-card") + '" data-doc-type="' + type + '">' +
+    '<span class="quick-icon">' + icon + '</span><strong>' + title + '</strong><' + (compact ? "small" : "p") + '>' + description + '</' + (compact ? "small" : "p") + '></button>';
+}
+function tip(n, title, description) {
+  return '<div class="tip-row"><span class="tip-number">' + n + '</span><div><strong>' + title + '</strong><p>' + description + '</p></div></div>';
+}
+function renderOverview() {
+  const business = state.profile.name ? esc(state.profile.name) : "your business";
+  root.innerHTML =
+    '<div class="hero-panel"><div class="hero-content"><div class="eyebrow">A CLEARER WAY TO WORK</div><h1>Your business,<br><span>organized.</span></h1>' +
+    '<p>Create professional quotes, invoices and receipts in one focused workspace. Start with a document and keep the details simple.</p>' +
+    '<div class="hero-actions"><button class="button button-primary" data-action="create">＋ Create a document</button><button class="button button-secondary" data-page="profile">Set up business profile</button></div></div>' +
+    '<div class="hero-note">A workspace for ' + business + '</div></div>' +
+    '<div class="stats-grid"><div class="stat-card"><div class="stat-label">Documents created</div><div class="stat-value">—</div><div class="stat-foot">Available with an account</div></div>' +
+    '<div class="stat-card"><div class="stat-label">Saved clients</div><div class="stat-value">—</div><div class="stat-foot">Your client list stays private</div></div>' +
+    '<div class="stat-card"><div class="stat-label">Business profile</div><div class="stat-value">' + (state.profile.name ? "Ready" : "Not set") + '</div><div class="stat-foot">Stored in this browser for now</div></div></div>' +
+    '<div class="section-head"><h2>Start with a document</h2><button class="text-link" data-page="create">View all document types →</button></div>' +
+    '<div class="quick-grid">' + card("quote", "Q", "Quote", "Outline a price before work begins.", true) +
+    card("invoice", "↗", "Invoice", "Request payment with clear details.", true) +
+    card("receipt", "✓", "Receipt", "Confirm that a payment was received.", true) + '</div>' +
+    '<div class="section-head"><h2>Your workspace</h2></div><div class="lower-grid">' +
+    '<div class="content-card"><div class="section-head"><h2>Recent documents</h2><button class="text-link" data-page="documents">View all</button></div>' +
+    '<div class="empty-state"><div class="empty-illustration">▤</div><strong>Your document list starts here</strong><p>Guest documents can be prepared and exported. Sign-in and cloud saving will be enabled after account security is connected.</p><button class="button button-secondary" data-action="create">Create your first document</button></div></div>' +
+    '<div class="content-card"><div class="section-head"><h2>Getting started</h2></div><div class="tip-list">' +
+    tip("1", "Add your business details", "Your name and contact details appear on documents.") +
+    tip("2", "Choose a document", "Start with a quote, invoice or receipt.") +
+    tip("3", "Export when ready", "Use the print dialog to save a PDF.") +
+    '</div><div class="notice">Documents are not uploaded or saved to an account yet. Account storage will be enabled after Firebase sign-in is connected.</div></div></div>';
+}
+function renderCreate() {
+  root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">DOCUMENT WORKSPACE</div><h1>Create a document</h1><p>Choose the document that matches the next step in your business.</p></div></div>' +
+    '<div class="document-type-grid">' +
+    card("quote", "Q", "Quote", "Set out the work, price and terms before a customer agrees.", false) +
+    card("invoice", "↗", "Invoice", "Request payment for products or services delivered.", false) +
+    card("receipt", "✓", "Receipt", "Give your customer a clear record of a payment received.", false) +
+    '</div><div class="notice">You can create and export a document without signing in. Saving documents to an account will be added after secure account setup.</div>';
+}
+function renderDocuments() {
+  root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">YOUR RECORDS</div><h1>My documents</h1><p>Quotes, invoices and receipts in one place.</p></div><button class="button button-primary" data-action="create">＋ New document</button></div>' +
+    '<div class="content-card"><div class="empty-state"><div class="empty-illustration">▤</div><strong>No saved documents yet</strong><p>Cloud document history is not enabled until account sign-in is connected. You can still prepare and export documents as a guest.</p><button class="button button-secondary" data-action="create">Create a document</button></div></div>';
+}
+function renderClients() {
+  root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">CUSTOMER DETAILS</div><h1>Clients</h1><p>Keep customer details ready for your business documents.</p></div></div>' +
+    '<div class="content-card"><div class="empty-state"><div class="empty-illustration">♧</div><strong>Your client list will live here</strong><p>Client records will be connected to your account and stored privately in your Business Studio database. This feature is being prepared.</p><button class="button button-secondary" data-action="create">Create a document instead</button></div></div>';
+}
+function inputField(label, id, value, placeholder, type, full) {
+  const cls = full ? "field full" : "field";
+  if (type === "currency") {
+    const values = ["USD","EUR","GBP","MZN","ZAR","KES","NGN","GHS","INR","CNY","JPY","AUD","CAD","BRL","CHF","AED"];
+    return '<div class="' + cls + '"><label for="' + id + '">' + label + '</label><select id="' + id + '">' +
+      values.map(function (c) { return '<option value="' + c + '"' + (value === c ? " selected" : "") + '>' + c + '</option>'; }).join("") + '</select></div>';
+  }
+  if (type === "textarea") return '<div class="' + cls + '"><label for="' + id + '">' + label + '</label><textarea id="' + id + '" placeholder="' + esc(placeholder) + '">' + esc(value) + '</textarea></div>';
+  return '<div class="' + cls + '"><label for="' + id + '">' + label + '</label><input id="' + id + '" type="' + type + '" value="' + esc(value) + '" placeholder="' + esc(placeholder) + '"></div>';
+}
+function renderProfile() {
+  const p = state.profile;
+  root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">YOUR IDENTITY</div><h1>Business profile</h1><p>Set the details that should appear on the documents you create.</p></div></div>' +
+    '<div class="content-card form-card"><div class="profile-preview"><div class="profile-logo">' + esc((p.name || "B").slice(0, 1).toUpperCase()) + '</div><div><strong>' + esc(p.name || "Your business name") + '</strong><div class="muted-copy">Profile preview · Saved in this browser</div></div></div>' +
+    '<form id="profile-form" class="form-grid">' +
+    inputField("Business name", "profile-name", p.name || "", "e.g. Northstar Studio", "text", false) +
+    inputField("Email address", "profile-email", p.email || "", "name@example.com", "email", false) +
+    inputField("Phone", "profile-phone", p.phone || "", "+258 ...", "tel", false) +
+    inputField("Website", "profile-website", p.website || "", "https://", "url", false) +
+    inputField("Address", "profile-address", p.address || "", "Street and number", "text", true) +
+    inputField("City / region", "profile-city", p.city || "", "City", "text", false) +
+    inputField("Country", "profile-country", p.country || "", "Country", "text", false) +
+    inputField("Default currency", "profile-currency", p.currency || "USD", "", "currency", false) +
+    '<div class="field full"><button class="button button-primary" type="submit">Save profile on this device</button></div></form>' +
+    '<div class="notice">This profile is currently saved only in this browser. It is not yet synced to your D1 account data.</div></div>';
+}
+function openModal(title, html) {
+  modalTitle.textContent = title;
+  modalContent.innerHTML = html;
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+function closeModal() {
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  state.draft = null;
+}
+function chooseDocument() {
+  openModal("Create a document", '<div class="document-type-grid">' +
+    card("quote", "Q", "Quote", "A price proposal for work or products.", false) +
+    card("invoice", "↗", "Invoice", "A payment request for your customer.", false) +
+    card("receipt", "✓", "Receipt", "A confirmation of payment received.", false) + '</div>');
+}
+function lineRow() {
+  return '<div class="line-row"><input class="line-input item-description" type="text" aria-label="Item description" placeholder="Product or service" required>' +
+    '<input class="line-input item-quantity" type="number" aria-label="Quantity" value="1" min="0.01" step="0.01" required>' +
+    '<input class="line-input item-price" type="number" aria-label="Unit price" value="0" min="0" step="0.01" required>' +
+    '<button type="button" class="remove-line" aria-label="Remove item" title="Remove item">×</button></div>';
+}
+function totalsHtml(subtotal, tax, total, currency) {
+  return '<div class="total-row"><span>Subtotal</span><strong>' + money(subtotal, currency) + '</strong></div>' +
+    '<div class="total-row"><span>Tax</span><strong>' + money(tax, currency) + '</strong></div>' +
+    '<div class="total-row grand"><span>Total</span><strong>' + money(total, currency) + '</strong></div>';
+}
+function openDocument(type) {
+  const prefix = { quote: "QUO", invoice: "INV", receipt: "REC" }[type];
+  const currency = state.profile.currency || "USD";
+  state.draft = { type: type };
+  openModal("New " + type, '<form id="document-form"><div class="form-grid">' +
+    '<div class="form-section-title">Document details</div>' +
+    inputField("Document number", "doc-number", prefix + "-" + String(Date.now()).slice(-6), "e.g. " + prefix + "-0001", "text", false) +
+    inputField("Currency", "doc-currency", currency, "", "currency", false) +
+    inputField("Issue date", "doc-date", localDate(), "", "date", false) +
+    inputField(type === "quote" ? "Valid until" : (type === "invoice" ? "Due date" : "Payment date"), "doc-due", localDate(), "", "date", false) +
+    '<div class="form-section-title">Customer</div>' +
+    inputField("Customer name", "client-name", "", "Customer or company name", "text", false) +
+    inputField("Customer email", "client-email", "", "customer@example.com", "email", false) +
+    '<div class="form-section-title">Items</div><div class="field full">' +
+    '<div class="line-head"><span>Description</span><span>Qty</span><span>Unit price</span><span></span></div>' +
+    '<div class="line-items" id="line-items">' + lineRow() + '</div><button type="button" class="add-line" id="add-line">＋ Add another item</button></div>' +
+    inputField("Tax rate (%)", "doc-tax", "0", "0", "number", false) +
+    inputField("Notes", "doc-notes", "", "Optional details for your customer", "textarea", false) +
+    '</div><div class="totals-box" id="totals-box">' + totalsHtml(0, 0, 0, currency) + '</div>' +
+    '<div class="modal-actions"><button type="button" class="button button-quiet" data-action="close-modal">Cancel</button><button type="submit" class="button button-primary">Preview document →</button></div></form>');
+  attachDocumentForm();
+}
+function attachDocumentForm() {
+  const form = document.getElementById("document-form");
+  form.addEventListener("input", function (event) {
+    if (event.target.matches(".item-quantity,.item-price,#doc-tax,#doc-currency")) calculateTotals();
+  });
+  form.addEventListener("click", function (event) {
+    if (event.target.id === "add-line") {
+      document.getElementById("line-items").insertAdjacentHTML("beforeend", lineRow());
+      calculateTotals();
+    }
+    if (event.target.classList.contains("remove-line")) {
+      const rows = document.querySelectorAll("#line-items .line-row");
+      if (rows.length === 1) notify("Keep at least one item in the document.");
+      else { event.target.closest(".line-row").remove(); calculateTotals(); }
+    }
+  });
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    const data = collectDocument();
+    if (data) { state.draft = data; showPreview(data); }
+  });
+}
+function getAmounts() {
+  const currency = document.getElementById("doc-currency").value;
+  const exponent = exponentByCurrency[currency] === undefined ? 2 : exponentByCurrency[currency];
+  const factor = Math.pow(10, exponent);
+  const rate = Math.min(100, Math.max(0, Number(document.getElementById("doc-tax").value) || 0));
+  let subtotal = 0;
+  document.querySelectorAll("#line-items .line-row").forEach(function (row) {
+    const quantity = Math.max(0, Number(row.querySelector(".item-quantity").value) || 0);
+    const price = Math.max(0, Number(row.querySelector(".item-price").value) || 0);
+    subtotal += Math.round(quantity * price * factor) / factor;
+  });
+  subtotal = Math.round(subtotal * factor) / factor;
+  const tax = Math.round(subtotal * factor * rate / 100) / factor;
+  return { currency: currency, subtotal: subtotal, tax: tax, total: subtotal + tax, rate: rate };
+}
+function calculateTotals() {
+  const a = getAmounts();
+  document.getElementById("totals-box").innerHTML = totalsHtml(a.subtotal, a.tax, a.total, a.currency);
+}
+function collectDocument() {
+  const amounts = getAmounts();
+  const items = [];
+  document.querySelectorAll("#line-items .line-row").forEach(function (row) {
+    const description = row.querySelector(".item-description").value.trim();
+    const quantity = Number(row.querySelector(".item-quantity").value);
+    const unitPrice = Number(row.querySelector(".item-price").value);
+    if (description && Number.isFinite(quantity) && quantity > 0 && Number.isFinite(unitPrice) && unitPrice >= 0) {
+      const decimals = exponentByCurrency[amounts.currency] === undefined ? 2 : exponentByCurrency[amounts.currency];
+      const factor = Math.pow(10, decimals);
+      items.push({ description: description, quantity: quantity, unitPrice: unitPrice, lineTotal: Math.round(quantity * unitPrice * factor) / factor });
+    }
+  });
+  if (!items.length) { notify("Add at least one valid item before continuing."); return null; }
+  return {
+    type: state.draft.type,
+    number: document.getElementById("doc-number").value.trim(),
+    currency: amounts.currency,
+    date: document.getElementById("doc-date").value,
+    dueDate: document.getElementById("doc-due").value,
+    client: document.getElementById("client-name").value.trim(),
+    email: document.getElementById("client-email").value.trim(),
+    business: state.profile.name || "Your business",
+    businessEmail: state.profile.email || "",
+    businessPhone: state.profile.phone || "",
+    businessAddress: [state.profile.address, state.profile.city, state.profile.country].filter(Boolean).join(", "),
+    notes: document.getElementById("doc-notes").value.trim(),
+    items: items,
+    subtotal: amounts.subtotal,
+    taxRate: amounts.rate,
+    tax: amounts.tax,
+    total: amounts.total
+  };
+}
+function showPreview(data) {
+  const title = data.type.charAt(0).toUpperCase() + data.type.slice(1);
+  const dateLabel = data.type === "quote" ? "Valid until" : (data.type === "invoice" ? "Due date" : "Payment date");
+  const rows = data.items.map(function (item) {
+    return '<tr><td>' + esc(item.description) + '</td><td>' + esc(item.quantity) + '</td><td>' + money(item.unitPrice, data.currency) + '</td><td>' + money(item.lineTotal, data.currency) + '</td></tr>';
+  }).join("");
+  modalTitle.textContent = title + " preview";
+  modalContent.innerHTML = '<div class="preview-sheet"><div class="preview-top"><div><div class="preview-brand">' + esc(data.business) + '</div>' +
+    '<div style="font-size:10px;color:#718078;line-height:1.7;margin-top:6px">' + esc(data.businessEmail) + '<br>' + esc(data.businessPhone) + '<br>' + esc(data.businessAddress) + '</div></div>' +
+    '<div class="preview-meta"><strong>' + esc(data.number) + '</strong><br>Issued ' + esc(data.date) + '<br>' + dateLabel + ': ' + esc(data.dueDate || "—") + '</div></div>' +
+    '<div class="preview-doc-title">' + title + '</div><div class="preview-parties"><div><small>BILLED TO</small><strong>' + esc(data.client || "Customer") + '</strong><p>' + esc(data.email) + '</p></div>' +
+    '<div><small>FROM</small><strong>' + esc(data.business) + '</strong><p>' + esc(data.businessEmail) + '</p></div></div>' +
+    '<table class="preview-table"><thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Total</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<div class="preview-totals"><div><span>Subtotal</span><strong>' + money(data.subtotal, data.currency) + '</strong></div>' +
+    '<div><span>Tax (' + data.taxRate + '%)</span><strong>' + money(data.tax, data.currency) + '</strong></div>' +
+    '<div class="preview-grand"><span>Total</span><strong>' + money(data.total, data.currency) + '</strong></div></div>' +
+    (data.notes ? '<div class="preview-notes"><strong>Notes</strong><br>' + esc(data.notes) + '</div>' : '') + '</div>' +
+    '<div class="modal-actions"><button class="button button-quiet" data-action="edit-document">← Back to edit</button><button class="button button-primary" data-action="print-document">Print / Save PDF</button></div>';
+}
+function editDraft() {
+  const old = state.draft;
+  if (!old || !old.items) return chooseDocument();
+  openDocument(old.type);
+  document.getElementById("doc-number").value = old.number;
+  document.getElementById("doc-currency").value = old.currency;
+  document.getElementById("doc-date").value = old.date;
+  document.getElementById("doc-due").value = old.dueDate;
+  document.getElementById("client-name").value = old.client;
+  document.getElementById("client-email").value = old.email;
+  document.getElementById("doc-tax").value = old.taxRate;
+  document.getElementById("doc-notes").value = old.notes;
+  document.getElementById("line-items").innerHTML = old.items.map(lineRow).join("");
+  const rows = document.querySelectorAll("#line-items .line-row");
+  old.items.forEach(function (item, i) {
+    rows[i].querySelector(".item-description").value = item.description;
+    rows[i].querySelector(".item-quantity").value = item.quantity;
+    rows[i].querySelector(".item-price").value = item.unitPrice;
+  });
+  state.draft = old;
+  calculateTotals();
+}
+document.addEventListener("click", function (event) {
+  const nav = event.target.closest("[data-page]");
+  if (nav) { event.preventDefault(); setPage(nav.dataset.page); return; }
+  const doc = event.target.closest("[data-doc-type]");
+  if (doc) { openDocument(doc.dataset.docType); return; }
+  const action = event.target.closest("[data-action]");
+  if (action) {
+    const name = action.dataset.action;
+    if (name === "create") chooseDocument();
+    if (name === "close-modal") closeModal();
+    if (name === "edit-document") editDraft();
+    if (name === "print-document") window.print();
+  }
+});
+function closeModal() {
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  state.draft = null;
+}
+document.getElementById("top-create").addEventListener("click", chooseDocument);
+document.getElementById("modal-close").addEventListener("click", closeModal);
+modal.addEventListener("click", function (event) { if (event.target === modal) closeModal(); });
+document.getElementById("mobile-menu").addEventListener("click", function () { document.getElementById("sidebar").classList.toggle("open"); });
+document.addEventListener("submit", function (event) {
+  if (event.target.id !== "profile-form") return;
+  event.preventDefault();
+  state.profile = {
+    name: document.getElementById("profile-name").value.trim(),
+    email: document.getElementById("profile-email").value.trim(),
+    phone: document.getElementById("profile-phone").value.trim(),
+    website: document.getElementById("profile-website").value.trim(),
+    address: document.getElementById("profile-address").value.trim(),
+    city: document.getElementById("profile-city").value.trim(),
+    country: document.getElementById("profile-country").value.trim(),
+    currency: document.getElementById("profile-currency").value
+  };
+  localStorage.setItem("bs_profile", JSON.stringify(state.profile));
+  notify("Business profile saved on this device.");
+  renderProfile();
+});
+document.addEventListener("keydown", function (event) { if (event.key === "Escape" && modal.classList.contains("open")) closeModal(); });
+
+renderPage();
+checkApi();
