@@ -12,5 +12,8 @@
     "db:migrate:test": "wrangler d1 migrations apply business_test --remote --config wrangler.test.jsonc",
     "db:migrate:production": "wrangler d1 migrations apply business_production --remote --config wrangler.production.jsonc"
   },
-  "devDependencies": { "wrangler": "^4.0.0" }
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "type": "module"
 }
