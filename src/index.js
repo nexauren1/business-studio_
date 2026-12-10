@@ -311,8 +311,8 @@ async function routeApi(request, env, url) {
     const exponent=Number.isInteger(body.currencyExponent)?body.currencyExponent:2;
     if(!/^[A-Z]{3}$/.test(currency)||exponent<0||exponent>3)return fail("Currency settings are invalid.");
     if(!Array.isArray(body.items)||body.items.length<1||body.items.length>100)return fail("A document must contain between 1 and 100 items.");
-    const taxRateBps=Number.isInteger(body.taxRateBps)?body.taxRateBps:0;
-    if(taxRateBps<0||taxRateBps>10000)return fail("Tax rate must be between 0 and 100 percent.");
+    const taxRateBps=body.taxRateBps===undefined?0:Number(body.taxRateBps);
+    if(!Number.isInteger(taxRateBps)||taxRateBps<0||taxRateBps>10000)return fail("Tax rate must be between 0 and 100 percent.");
     let clientId=text(body.clientId,36);
     if(clientId){
       const client=await env.DB.prepare("SELECT id FROM clients WHERE id=? AND business_id=? AND archived_at IS NULL").bind(clientId,businessId).first();
@@ -328,9 +328,12 @@ async function routeApi(request, env, url) {
       const unitPrice=Number(item.unitPrice);
       if(!description||!Number.isFinite(quantity)||quantity<=0||!Number.isFinite(unitPrice)||unitPrice<0)return fail("One or more document items are invalid.");
       const lineSubtotal=Math.round(quantity*unitPrice*factor);
+      const unitPriceMinor=Math.round(unitPrice*factor);
       const lineTax=Math.round(lineSubtotal*taxRateBps/10000);
+      if(!Number.isSafeInteger(lineSubtotal)||!Number.isSafeInteger(unitPriceMinor)||!Number.isSafeInteger(lineTax))return fail("One or more item amounts are outside the supported range.");
       subtotal+=lineSubtotal;
-      safeItems.push({description,quantity:String(quantity),unitPriceMinor:Math.round(unitPrice*factor),lineSubtotalMinor:lineSubtotal,lineTaxMinor:lineTax,lineTotalMinor:lineSubtotal+lineTax,sortOrder:i});
+      if(!Number.isSafeInteger(subtotal))return fail("The document subtotal is outside the supported range.");
+      safeItems.push({description,quantity:String(quantity),unitPriceMinor,lineSubtotalMinor:lineSubtotal,lineTaxMinor:lineTax,lineTotalMinor:lineSubtotal+lineTax,sortOrder:i});
     }
     const tax=safeItems.reduce((sum,item)=>sum+item.lineTaxMinor,0);
     const total=subtotal+tax;
@@ -338,8 +341,10 @@ async function routeApi(request, env, url) {
     const id=crypto.randomUUID();
     const receipt=type==="receipt";
     const requestedStatus=text(body.status,20);
-    const allowedStatuses=["draft","sent","accepted","paid","overdue","cancelled","expired"];
-    const documentStatus=receipt?"paid":(allowedStatuses.includes(requestedStatus)?requestedStatus:"draft");
+    const allowedStatuses=type==="quote"?["draft","sent","accepted","expired","cancelled"]:(type==="invoice"?["draft","sent","paid","overdue","cancelled"]:["paid"]);
+    if(requestedStatus&&!allowedStatuses.includes(requestedStatus))return fail("The selected document status is not valid for this document type.");
+    const documentStatus=receipt?"paid":(requestedStatus||"draft");
+    if(receipt&&total<=0)return fail("A receipt must record a payment greater than zero.");
     const stmts=[
       env.DB.prepare(
         "INSERT INTO documents (id,business_id,client_id,document_type,document_number,status,issue_date,due_date,expiry_date,currency_code,currency_exponent,notes,terms,subtotal_minor,tax_minor,total_minor,tax_rate_bps,amount_paid_minor,paid_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
