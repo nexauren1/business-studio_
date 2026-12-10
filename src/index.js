@@ -378,6 +378,35 @@ async function routeApi(request, env, url) {
     return json({id,documentType:type,documentNumber:number,status:documentStatus,currencyCode:currency,subtotalMinor:subtotal,taxMinor:tax,totalMinor:total},201);
   }
 
+  const paymentMatch=path.match(/^\/api\/documents\/([a-f0-9-]{36})\/payments$/i);
+  if(paymentMatch&&method==="POST"){
+    const documentId=paymentMatch[1];
+    const doc=await env.DB.prepare(
+      "SELECT d.id,d.document_type,d.status,d.total_minor,d.amount_paid_minor FROM documents d JOIN businesses b ON b.id=d.business_id WHERE d.id=? AND b.owner_uid=?"
+    ).bind(documentId,user.uid).first();
+    if(!doc)return fail("Document not found.",404,"DOCUMENT_NOT_FOUND");
+    if(doc.document_type!=="invoice")return fail("Payments can only be recorded against invoices.",400,"INVALID_DOCUMENT_TYPE");
+    const body=await readJson(request);
+    const amountMinor=Number(body.amountMinor);
+    if(!Number.isSafeInteger(amountMinor)||amountMinor<=0)return fail("Payment amount must be a positive whole number in the document currency's minor unit.");
+    if(!validDate(body.paymentDate))return fail("A valid payment date is required.");
+    const alreadyPaid=Number(doc.amount_paid_minor)||0;
+    const total=Number(doc.total_minor)||0;
+    if(amountMinor>total-alreadyPaid)return fail("Payment exceeds the outstanding invoice balance.",400,"PAYMENT_EXCEEDS_BALANCE");
+    const newPaid=alreadyPaid+amountMinor;
+    const nextStatus=newPaid===total?"paid":(doc.status==="draft"?"sent":doc.status);
+    const paymentId=crypto.randomUUID();
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO document_payments (id,document_id,amount_minor,payment_date,payment_method,reference,notes) VALUES (?,?,?,?,?,?,?)"
+      ).bind(paymentId,documentId,amountMinor,body.paymentDate,text(body.paymentMethod,60),text(body.reference,120),text(body.notes,1000)),
+      env.DB.prepare(
+        "UPDATE documents SET amount_paid_minor=?,paid_at=?,status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?"
+      ).bind(newPaid,newPaid===total?body.paymentDate:null,nextStatus,documentId)
+    ]);
+    return json({paymentId,documentId,amountPaidMinor:newPaid,outstandingMinor:total-newPaid,status:nextStatus},201);
+  }
+
   const documentMatch=path.match(/^\/api\/documents\/([a-f0-9-]{36})$/i);
   if(documentMatch&&method==="GET"){
     const documentId=documentMatch[1];
