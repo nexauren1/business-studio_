@@ -131,10 +131,10 @@ async function routeApi(request, env, url) {
     try {
       await env.DB.prepare("SELECT 1 AS ok").first();
       const schema = await env.DB.prepare(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('users','businesses','clients','documents','document_items')"
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('users','businesses','clients','documents','document_items','document_tax_components','document_payments','document_templates')"
       ).all();
       const found = new Set((schema.results || []).map((row) => row.name));
-      const schemaReady = ["users","businesses","clients","documents","document_items"].every((name) => found.has(name));
+      const schemaReady = ["users","businesses","clients","documents","document_items","document_tax_components","document_payments","document_templates"].every((name) => found.has(name));
       return json({
         status: schemaReady ? "ok" : "needs_migrations",
         database: "connected",
@@ -340,7 +340,7 @@ async function routeApi(request, env, url) {
       env.DB.prepare(
         "INSERT INTO documents (id,business_id,client_id,document_type,document_number,status,issue_date,due_date,expiry_date,currency_code,currency_exponent,notes,terms,subtotal_minor,tax_minor,total_minor,tax_rate_bps,amount_paid_minor,paid_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
       ).bind(
-        id,businessId,clientId,type,number,receipt?"paid":(text(body.status,20)||"draft"),body.issueDate,
+        id,businessId,clientId,type,number,documentStatus,body.issueDate,
         body.dueDate||null,body.expiryDate||null,currency,exponent,text(body.notes,4000),text(body.terms,4000),
         subtotal,tax,total,taxRateBps,receipt?total:0,receipt?body.issueDate:null
       )
@@ -366,7 +366,7 @@ async function routeApi(request, env, url) {
       if(String(error).includes("UNIQUE"))return fail("This document number is already in use for this document type.",409,"DUPLICATE_DOCUMENT_NUMBER");
       throw error;
     }
-    return json({id,documentType:type,documentNumber:number,status:receipt?"paid":(text(body.status,20)||"draft"),currencyCode:currency,subtotalMinor:subtotal,taxMinor:tax,totalMinor:total},201);
+    return json({id,documentType:type,documentNumber:number,status:documentStatus,currencyCode:currency,subtotalMinor:subtotal,taxMinor:tax,totalMinor:total},201);
   }
 
   const documentMatch=path.match(/^\/api\/documents\/([a-f0-9-]{36})$/i);
@@ -394,6 +394,10 @@ export default {
       try {
         return await routeApi(request, env, url);
       } catch (error) {
+        const message = error && typeof error.message === "string" ? error.message : "";
+        if (message === "Request body must be valid JSON." || message === "Request body is too large.") {
+          return fail(message,400,"INVALID_REQUEST_BODY");
+        }
         return fail("The request could not be completed. Check the submitted information and try again.",500,"INTERNAL_ERROR");
       }
     }
