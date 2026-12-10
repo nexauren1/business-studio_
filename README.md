@@ -103,7 +103,7 @@ API endpoints currently implemented:
 - `GET/POST /api/documents?businessId=...` — list or create documents and line items.
 - `GET /api/documents/:id` — read an owned document with its items, tax components and payments.\n- `POST /api/documents/:id/payments` — record an invoice payment, update the paid balance and mark the invoice paid when its balance reaches zero.
 
-Private API operations return an authentication error until the matching `FIREBASE_PROJECT_ID` runtime variable is set and the client sends a valid Firebase ID token in the `Authorization: Bearer` header.
+Private API operations return an authentication error until the matching `FIREBASE_PROJECT_ID` runtime variable is set and the client sends a valid Firebase ID token in the `Authorization: Bearer` header. The D1 API is implemented, but the browser sign-in interface and Firebase Web App configuration are not yet connected to the workspace UI. Until that next integration is completed, the visible guest profile and document preparation remain local to the browser; they do not claim to save to D1.
 
 ## Local development
 
