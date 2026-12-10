@@ -6,7 +6,7 @@ Business Studio is a free-first workspace for independent professionals and smal
 
 | Tool | Public URL | Main search intent |
 | --- | --- | --- |
-| Business tools directory | `/tools/` | Free business tools and calculators |
+| Business tools directory | `/tools/` | Free business tools and document generators |\n| Free invoice generator | `/tools/free-invoice-generator/` | Free invoice generator / invoice maker |\n| Free quote generator | `/tools/free-quote-generator/` | Free quote generator / quote maker |\n| Free receipt generator | `/tools/free-receipt-generator/` | Free receipt generator / payment receipt |
 | Profit margin calculator | `/tools/profit-margin-calculator/` | Calculate profit margin |
 | Markup calculator | `/tools/markup-calculator/` | Calculate markup and selling price |
 | Break-even calculator | `/tools/break-even-calculator/` | Break-even point / units |
@@ -101,7 +101,7 @@ API endpoints currently implemented:
 - `GET/POST /api/clients?businessId=...` — list or create clients for an owned business.
 - `PATCH/DELETE /api/clients/:id` — update or archive an owned client.
 - `GET/POST /api/documents?businessId=...` — list or create documents and line items.
-- `GET /api/documents/:id` — read an owned document with its items, tax components and payments.
+- `GET /api/documents/:id` — read an owned document with its items, tax components and payments.\n- `POST /api/documents/:id/payments` — record an invoice payment, update the paid balance and mark the invoice paid when its balance reaches zero.
 
 Private API operations return an authentication error until the matching `FIREBASE_PROJECT_ID` runtime variable is set and the client sends a valid Firebase ID token in the `Authorization: Bearer` header.
 
