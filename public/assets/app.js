@@ -40,9 +40,14 @@ async function checkApi() {
   try {
     const response = await fetch("/api/health", { headers: { accept: "application/json" } });
     const data = await response.json();
+    if (data.status === "needs_migrations") {
+      connectionPill.className = "connection-pill pending";
+      connectionText.textContent = "D1 connected · migration pending";
+      return;
+    }
     if (!response.ok || data.status !== "ok") throw new Error("Health check failed");
     connectionPill.className = "connection-pill online";
-    connectionText.textContent = data.environment === "test" ? "Test workspace connected" : "Workspace connected";
+    connectionText.textContent = data.environment === "test" ? "Test database connected" : "Database connected";
   } catch (error) {
     connectionPill.className = "connection-pill offline";
     connectionText.textContent = "Connection unavailable";
@@ -83,7 +88,13 @@ function renderOverview() {
     '<div class="quick-grid">' + card("quote", "Q", "Quote", "Outline a price before work begins.", true) +
     card("invoice", "↗", "Invoice", "Request payment with clear details.", true) +
     card("receipt", "✓", "Receipt", "Confirm that a payment was received.", true) + '</div>' +
-    '<div class="section-head"><h2>Your workspace</h2></div><div class="lower-grid">' +
+    '<div class="section-head"><h2>Business tools</h2><a class="text-link" href="/tools/">Explore all tools →</a></div>' +
+    '<div class="quick-grid">' +
+    '<a class="quick-card" href="/tools/profit-margin-calculator/"><span class="quick-icon">%</span><strong>Profit margin</strong><small>Check profit and markup from your costs.</small></a>' +
+    '<a class="quick-card" href="/tools/break-even-calculator/"><span class="quick-icon">⌁</span><strong>Break-even point</strong><small>Estimate the sales you need to cover costs.</small></a>' +
+    '<a class="quick-card" href="/tools/vat-calculator/"><span class="quick-icon">▤</span><strong>VAT calculator</strong><small>Add or remove a tax rate you choose.</small></a>' +
+    '</div>' +
+    '<div class="section-head"><h2>Your workspace</h2></div><div class="lower-grid">'
     '<div class="content-card"><div class="section-head"><h2>Recent documents</h2><button class="text-link" data-page="documents">View all</button></div>' +
     '<div class="empty-state"><div class="empty-illustration">▤</div><strong>Your document list starts here</strong><p>Guest documents can be prepared and exported. Sign-in and cloud saving will be enabled after account security is connected.</p><button class="button button-secondary" data-action="create">Create your first document</button></div></div>' +
     '<div class="content-card"><div class="section-head"><h2>Getting started</h2></div><div class="tip-list">' +
