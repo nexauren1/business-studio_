@@ -358,3 +358,5 @@ document.addEventListener("keydown", function (event) { if (event.key === "Escap
 
 renderPage();
 checkApi();
+const requestedDocument = new URLSearchParams(window.location.search).get("create");
+if (["quote","invoice","receipt"].includes(requestedDocument)) openDocument(requestedDocument);
