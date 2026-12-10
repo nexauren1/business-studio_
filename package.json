@@ -1,0 +1,16 @@
+{
+  "name": "nexauren-business-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Professional business document workspace",
+  "scripts": {
+    "build": "node --check src/index.js && node --check public/assets/app.js",
+    "dev:test": "wrangler dev --config wrangler.test.jsonc",
+    "dev:production": "wrangler dev --config wrangler.production.jsonc",
+    "deploy:test": "wrangler deploy --config wrangler.test.jsonc",
+    "deploy:production": "wrangler deploy --config wrangler.production.jsonc",
+    "db:migrate:test": "wrangler d1 migrations apply business_test --remote --config wrangler.test.jsonc",
+    "db:migrate:production": "wrangler d1 migrations apply business_production --remote --config wrangler.production.jsonc"
+  },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}
