@@ -71,7 +71,8 @@ async function verifyFirebaseUser(request, env) {
     const token = match[1];
     let parts = token.split(".");
     if (parts.length !== 3) throw new Error("Invalid token format.");
-    const header = JSON.parse(atob(parts[0].replace(/-/g, "+").replace(/_/g, "/")));
+    const headerPart = parts[0].replace(/-/g, "+").replace(/_/g, "/");
+    const header = JSON.parse(atob(headerPart + "=".repeat((4 - headerPart.length % 4) % 4)));
     if (header.alg !== "RS256" || typeof header.kid !== "string") throw new Error("Unsupported token signature.");
 
     let certs = await getFirebaseCerts(false);
@@ -336,6 +337,9 @@ async function routeApi(request, env, url) {
     if(!Number.isSafeInteger(total)||total<0)return fail("The document total is outside the supported range.");
     const id=crypto.randomUUID();
     const receipt=type==="receipt";
+    const requestedStatus=text(body.status,20);
+    const allowedStatuses=["draft","sent","accepted","paid","overdue","cancelled","expired"];
+    const documentStatus=receipt?"paid":(allowedStatuses.includes(requestedStatus)?requestedStatus:"draft");
     const stmts=[
       env.DB.prepare(
         "INSERT INTO documents (id,business_id,client_id,document_type,document_number,status,issue_date,due_date,expiry_date,currency_code,currency_exponent,notes,terms,subtotal_minor,tax_minor,total_minor,tax_rate_bps,amount_paid_minor,paid_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
