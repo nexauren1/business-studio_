@@ -1,44 +1,113 @@
 # Business Studio
 
-A free-first workspace for independent professionals and small businesses to create clear, professional business documents.
+Business Studio is a free-first workspace for independent professionals and small businesses. It combines professional business documents with individual, search-friendly business calculators.
 
-## Initial version
+## Public tools and SEO URLs
 
-- Responsive HTML, CSS and JavaScript interface.
+| Tool | Public URL | Main search intent |
+| --- | --- | --- |
+| Business tools directory | `/tools/` | Free business tools and calculators |
+| Profit margin calculator | `/tools/profit-margin-calculator/` | Calculate profit margin |
+| Markup calculator | `/tools/markup-calculator/` | Calculate markup and selling price |
+| Break-even calculator | `/tools/break-even-calculator/` | Break-even point / units |
+| VAT calculator | `/tools/vat-calculator/` | Add or remove VAT |
+| Hourly rate calculator | `/tools/hourly-rate-calculator/` | Freelance hourly rate |
+| Discount calculator | `/tools/discount-calculator/` | Discount and sale price |
+
+Each public tool page has its own HTML title, meta description, canonical URL, Open Graph metadata, visible explanatory content, a working calculator, internal links and WebPage structured data. The directory uses CollectionPage and ItemList structured data.
+
+The sitemap is at `/sitemap.xml`. `robots.txt` permits public pages and excludes API paths. The test Worker adds an `X-Robots-Tag: noindex, nofollow` header to HTML pages so test content is not intended for indexing.
+
+SEO keyword targets are documented in `docs/seo-keyword-map.md`. These are intent-based targets, not claims about measured search volume. Google does not guarantee crawling, indexing, rich results or rankings.
+
+## Product features
+
 - Quote, invoice and receipt drafting with print-to-PDF export.
-- Business profile stored locally in the current browser.
-- Cloudflare Worker API with a D1 health check.
-- Separate Wrangler configurations for test and production.
-- Versioned initial D1 schema.
-
-Guest users can prepare and export documents without an account. Cloud saving, client records and authenticated document history are not enabled until Firebase Authentication is connected and verified server-side.
+- Business profile and contact details.
+- Business calculator area for pricing, profit, VAT, freelance rates and sales planning.
+- Authenticated D1 API for businesses, clients and documents.
+- Guest document preparation remains available; private cloud saving requires Firebase Authentication.
 
 ## Environments
 
 | | Test | Production |
 | --- | --- | --- |
-| Worker | business-studio-test | business-studio |
-| Git branch | staging | main |
-| D1 | business_test | business_production |
-| Domain | businesstest.nexaurenstory.com | business.nexaurenstory.com |
+| Worker | `business-studio-test` | `business-studio` |
+| Git branch | `staging` | `main` |
+| D1 | `business_test` | `business_production` |
+| Domain | `businesstest.nexaurenstory.com` | `business.nexaurenstory.com` |
+| Wrangler config | `wrangler.test.jsonc` | `wrangler.production.jsonc` |
 
-The test and production D1 IDs are stored only in their respective Wrangler configuration files. Never mix them.
+The D1 database IDs are stored in their respective Wrangler config files. Never copy a test ID into production or vice versa.
 
 ## Cloudflare Git build settings
 
 Test Worker:
-- Production branch: staging
-- Build command: npm run build
-- Deploy command: npm run deploy:test
+- Branch: `staging`
+- Build command: `npm run build`
+- Deploy command: `npm run deploy:test`
 - Root directory: repository root
 
 Production Worker:
-- Production branch: main
-- Build command: npm run build
-- Deploy command: npm run deploy:production
+- Branch: `main`
+- Build command: `npm run build`
+- Deploy command: `npm run deploy:production`
 - Root directory: repository root
 
+The `assets.html_handling` setting uses automatic trailing-slash handling. Tool directory URLs resolve to their matching `index.html` files.
+
+## D1 migrations
+
+Apply all pending migrations to test first:
+
+```bash
+npm install
+npm run db:migrate:test
+```
+
+Equivalent explicit command:
+
+```bash
+npx wrangler d1 migrations apply business_test --remote --config wrangler.test.jsonc
+```
+
+After testing and explicit approval, apply migrations to production:
+
+```bash
+npm run db:migrate:production
+```
+
+Never apply experimental migrations directly to production. Migrations are additive and versioned in `migrations/`.
+
+- `0001_initial_schema.sql`: users, businesses, clients, documents, document items and business settings.
+- `0002_document_tax_and_payments.sql`: tax breakdowns, payment records and document templates.
+
+## Firebase Authentication and D1 API
+
+The Worker verifies Firebase ID tokens before accessing private business data. It checks RS256 signatures against Google's published Firebase signing certificates, and validates the token audience, issuer and time claims. The verified token subject is the only user identity used for ownership checks.
+
+Set the following runtime variable separately on each Worker in Cloudflare:
+
+- Test Worker: `FIREBASE_PROJECT_ID` = the actual Firebase project ID used by the test environment.
+- Production Worker: `FIREBASE_PROJECT_ID` = the actual Firebase project ID used by production.
+
+Do not guess project IDs. Use the exact IDs shown in Firebase project settings. No Firebase service-account private key is required by this token-verification flow.
+
+API endpoints currently implemented:
+- `GET /api/health` — confirms D1 connectivity and checks whether all expected migrations have been applied.
+- `GET /api/me` — verified account and owned businesses.
+- `GET/POST /api/businesses` — list or create a business.
+- `PATCH /api/businesses/:id` — update an owned business.
+- `GET/POST /api/clients?businessId=...` — list or create clients for an owned business.
+- `PATCH/DELETE /api/clients/:id` — update or archive an owned client.
+- `GET/POST /api/documents?businessId=...` — list or create documents and line items.
+- `GET /api/documents/:id` — read an owned document with its items, tax components and payments.
+
+Private API operations return an authentication error until the matching `FIREBASE_PROJECT_ID` runtime variable is set and the client sends a valid Firebase ID token in the `Authorization: Bearer` header.
+
 ## Local development
+
+Requirements: Node.js and npm.
 
 ```bash
 npm install
@@ -46,26 +115,11 @@ npm run build
 npm run dev:test
 ```
 
-## D1 migrations
+## Security and data boundaries
 
-Apply to test first:
-
-```bash
-npm run db:migrate:test
-```
-
-Only after testing and explicit approval, apply to production:
-
-```bash
-npm run db:migrate:production
-```
-
-Do not run experimental migrations directly on production.
-
-## Security
-
-- Firebase ID tokens must be verified by the Worker before private business data is read or changed.
 - Never trust a user ID supplied by the browser.
 - Do not commit credentials, private keys, API secrets or local environment files.
 - D1 is the source of truth for business records. Firestore is not a duplicate business database.
-- The initial API exposes only a database health check. Authenticated CRUD endpoints will be added after Firebase projects and authorized domains are configured.
+- Public calculators run in the browser and do not send calculation inputs to D1.
+- The VAT calculator requires the user to enter the correct local rate; it does not claim to determine legal tax treatment.
+- Apply and test migrations on the test database before any production change.
