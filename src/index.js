@@ -451,9 +451,44 @@ export default {
     const contentType = headers.get("content-type") || "";
     if (response.ok && contentType.includes("text/html")) {
       let html = await response.text();
+      html = html.replaceAll('content="#f4f8ff"', 'content="#0b1015"');
+
+      const titleText = (html.match(/<title>([\\s\\S]*?)<\\/title>/i) || [,"Business Studio"])[1].replace(/<[^>]+>/g,"").trim();
+      const descriptionText = (html.match(/<meta\\s+name=["']description["']\\s+content=["']([^"']*)["']/i) || [,"Business tools and calculators for small businesses."])[1];
+      if (!/property=["']og:title["']/.test(html)) html = html.replace(/<\\/head>/i, '<meta property="og:title" content="' + titleText.replace(/&/g,"&amp;").replace(/"/g,"&quot;") + '"></head>');
+      if (!/property=["']og:description["']/.test(html)) html = html.replace(/<\\/head>/i, '<meta property="og:description" content="' + descriptionText.replace(/&/g,"&amp;").replace(/"/g,"&quot;") + '"></head>');
+      if (!/name=["']twitter:card["']/.test(html)) html = html.replace(/<\\/head>/i, '<meta name="twitter:card" content="summary"></head>');
+      if (!/name=["']twitter:title["']/.test(html)) html = html.replace(/<\\/head>/i, '<meta name="twitter:title" content="' + titleText.replace(/&/g,"&amp;").replace(/"/g,"&quot;") + '"></head>');
+      if (!/name=["']twitter:description["']/.test(html)) html = html.replace(/<\\/head>/i, '<meta name="twitter:description" content="' + descriptionText.replace(/&/g,"&amp;").replace(/"/g,"&quot;") + '"></head>');
+
+      if (url.pathname.startsWith("/tools/") && url.pathname !== "/tools/" && !html.includes('"@type":"WebApplication"')) {
+        const name = titleText.replace(/\\s*\\|\\s*Business Studio.*$/i,"");
+        const data = {"@context":"https://schema.org","@type":"WebApplication","name":name,"applicationCategory":"BusinessApplication","operatingSystem":"Any","description":descriptionText,"url":url.origin+url.pathname,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}};
+        html = html.replace(/<\\/head>/i, '<script type="application/ld+json">' + JSON.stringify(data).replace(/</g,"\\\\u003c") + '</script></head>');
+      }
+
+      if (url.pathname.startsWith("/legal/") && !html.includes('"@type":"WebPage"')) {
+        const data = {"@context":"https://schema.org","@type":"WebPage","name":titleText,"description":descriptionText,"url":url.origin+url.pathname,"isPartOf":{"@type":"WebSite","name":"Business Studio","url":url.origin+"/tools/"}};
+        html = html.replace(/<\\/head>/i, '<script type="application/ld+json">' + JSON.stringify(data).replace(/</g,"\\\\u003c") + '</script></head>');
+      }
+
+      if (html.includes('class="faq-item"') && !html.includes('"@type":"FAQPage"')) {
+        const items = [];
+        const faqPattern = /<div class="faq-item">\\s*<h3>([\\s\\S]*?)<\\/h3>\\s*<p>([\\s\\S]*?)<\\/p>\\s*<\\/div>/gi;
+        let match;
+        while ((match = faqPattern.exec(html)) !== null) {
+          const clean = value => value.replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+          items.push({"@type":"Question","name":clean(match[1]),"acceptedAnswer":{"@type":"Answer","text":clean(match[2])}});
+        }
+        if (items.length) {
+          const data = {"@context":"https://schema.org","@type":"FAQPage","mainEntity":items};
+          html = html.replace(/<\\/head>/i, '<script type="application/ld+json">' + JSON.stringify(data).replace(/</g,"\\\\u003c") + '</script></head>');
+        }
+      }
+
       if (!html.includes('id="bs-language-runtime"')) {
         html = html.replace(
-          /<\/head>/i,
+          /<\\/head>/i,
           '<script id="bs-language-runtime" src="/assets/i18n.js" defer></script></head>'
         );
       }
