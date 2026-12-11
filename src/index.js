@@ -428,11 +428,12 @@ async function routeApi(request, env, url) {
 export default {
   async fetch(request, env) {
     const publicUrl = new URL(request.url);
-    const localeMatch = publicUrl.pathname.match(/^\/(pt|es|fr|zh)(\/.*)?$/);
-    const locale = localeMatch ? localeMatch[1] : "en";
+    const firstPathSegment = publicUrl.pathname.split("/")[1];
+    const locale = ["pt","es","fr","zh"].includes(firstPathSegment) ? firstPathSegment : "en";
     let url = new URL(publicUrl);
-    if (localeMatch) {
-      url.pathname = localeMatch[2] || "/";
+    if (locale !== "en") {
+      const prefix = "/" + locale;
+      url.pathname = publicUrl.pathname.slice(prefix.length) || "/";
       request = new Request(url.toString(), request);
     }
     if (url.pathname.startsWith("/api/")) {
@@ -506,7 +507,7 @@ export default {
         }
         html = html.replace(/<\/head>/i, '<link rel="alternate" hreflang="x-default" href="' + publicUrl.origin + url.pathname + '"></head>');
       }
-      if (locale !== "en") html = translateHtml(html, locale);
+      html = translateHtml(html, locale);
       if (!html.includes('id="bs-language-runtime"')) {
         html = html.replace(/<\/head>/i, '<script id="bs-language-runtime" src="/assets/i18n.js" defer></script></head>');
       }

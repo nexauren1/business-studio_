@@ -32,8 +32,8 @@ const toast = document.getElementById("toast");
 const pageNames = { overview: "Overview", create: "Create document", documents: "My documents", clients: "Clients", profile: "Business profile" };
 const state = { page: "overview", profile: readProfile(), draft: null, authUser: null, businessId: null, authReady: false };
 function loginUrl() {
-  const match = window.location.pathname.match(/^\\/(pt|es|fr|zh)(?:\\/|$)/);
-  return match ? "/" + match[1] + "/login/" : "/login/";
+  const firstPathSegment = window.location.pathname.split("/")[1];
+  return ["pt","es","fr","zh"].includes(firstPathSegment) ? "/" + firstPathSegment + "/login/" : "/login/";
 }
 const exponentByCurrency = { JPY: 0, KRW: 0, BHD: 3, KWD: 3, OMR: 3, TND: 3 };
 

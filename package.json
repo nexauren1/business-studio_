@@ -4,7 +4,7 @@
   "private": true,
   "description": "Professional business document workspace",
   "scripts": {
-    "build": "node --check src/index.js && node --check public/assets/app.js && node --check public/assets/tools.js",
+    "build": "node --check src/index.js && node --check src/i18n.js && node --check src/i18n-data.js && node --check public/assets/app.js && node --check public/assets/tools.js && node --check public/assets/login.js && node --check public/assets/i18n.js",
     "dev:test": "wrangler dev --config wrangler.test.jsonc",
     "dev:production": "wrangler dev --config wrangler.production.jsonc",
     "deploy:test": "wrangler deploy --config wrangler.test.jsonc",
