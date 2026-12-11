@@ -314,7 +314,7 @@ function inputField(label, id, value, placeholder, type, full) {
 function renderProfile() {
   const p = state.profile;
   root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">YOUR IDENTITY</div><h1>Business profile</h1><p>Set the details that should appear on the documents you create.</p></div></div>' +
-    '<div class="content-card form-card"><div class="profile-preview"><div class="profile-logo">' + esc((p.name || "B").slice(0, 1).toUpperCase()) + '</div><div><strong>' + esc(p.name || "Your business name") + '</strong><div class="muted-copy">Profile preview · Saved in this browser</div></div></div>' +
+    '<div class="content-card form-card"><div class="profile-preview"><div class="profile-logo">' + esc((p.name || "B").slice(0, 1).toUpperCase()) + '</div><div><strong>' + esc(p.name || "Your business name") + '</strong><div class="muted-copy">Profile preview · ' + (state.authUser && state.businessId ? "Connected to your account" : "Saved in this browser") + '</div></div></div>' +
     '<form id="profile-form" class="form-grid">' +
     inputField("Business name", "profile-name", p.name || "", "e.g. Northstar Studio", "text", false) +
     inputField("Email address", "profile-email", p.email || "", "name@example.com", "email", false) +
