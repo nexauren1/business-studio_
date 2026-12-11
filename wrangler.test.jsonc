@@ -15,10 +15,15 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/api/*",
-      "/tools/*",
-      "/"
-    ],
+            "/api/*",
+            "/tools/*",
+            "/",
+            "/legal/*",
+            "/pt/*",
+            "/es/*",
+            "/fr/*",
+            "/zh/*"
+      ],
     "html_handling": "auto-trailing-slash"
   },
   "d1_databases": [

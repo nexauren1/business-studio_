@@ -1,4 +1,5 @@
 import { importX509, jwtVerify } from "jose";
+import { translateHtml, getLocalePath } from "./i18n.js";
 
 const FIREBASE_CERTS_URL = "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
 let firebaseCertCache = { certs: null, expiresAt: 0 };
