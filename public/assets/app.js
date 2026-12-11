@@ -322,7 +322,7 @@ function renderProfile() {
     inputField("Website", "profile-website", p.website || "", "https://", "url", false) +
     inputField("Address", "profile-address", p.address || "", "Street and number", "text", true) +
     inputField("City / region", "profile-city", p.city || "", "City", "text", false) +
-    inputField("Country", "profile-country", p.country || "", "Country", "text", false) +
+    inputField("Country code", "profile-country", p.countryCode || "", "2-letter code, e.g. MZ", "text", false) +
     inputField("Default currency", "profile-currency", p.currency || "USD", "", "currency", false) +
     '<div class="field full"><button class="button button-primary" type="submit">Save profile on this device</button></div></form>' +
     '<div class="notice">This profile is currently saved only in this browser. It is not yet synced to your D1 account data.</div></div>';
@@ -445,7 +445,7 @@ function collectDocument() {
     business: state.profile.name || "Your business",
     businessEmail: state.profile.email || "",
     businessPhone: state.profile.phone || "",
-    businessAddress: [state.profile.address, state.profile.city, state.profile.country].filter(Boolean).join(", "),
+    businessAddress: [state.profile.address, state.profile.city, state.profile.countryCode].filter(Boolean).join(", "),
     notes: document.getElementById("doc-notes").value.trim(),
     items: items,
     subtotal: amounts.subtotal,
@@ -585,7 +585,7 @@ document.addEventListener("submit", async function (event) {
     website: document.getElementById("profile-website").value.trim(),
     address: document.getElementById("profile-address").value.trim(),
     city: document.getElementById("profile-city").value.trim(),
-    country: document.getElementById("profile-country").value.trim(),
+    countryCode: document.getElementById("profile-country").value.trim().toUpperCase(),
     currency: document.getElementById("profile-currency").value
   };
   localStorage.setItem("bs_profile", JSON.stringify(state.profile));
@@ -595,6 +595,7 @@ document.addEventListener("submit", async function (event) {
       await apiRequest("/api/businesses/" + state.businessId, {method:"PATCH",body:JSON.stringify({
         name:state.profile.name,email:state.profile.email,phone:state.profile.phone,
         website:state.profile.website,addressLine1:state.profile.address,city:state.profile.city,
+        countryCode:state.profile.countryCode || null,
         defaultCurrencyCode:state.profile.currency,
         defaultCurrencyExponent:exponentByCurrency[state.profile.currency] === undefined ? 2 : exponentByCurrency[state.profile.currency]
       })});
