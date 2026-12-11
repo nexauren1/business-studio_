@@ -18,7 +18,15 @@ function translateText(input){
  if(lang==="en"||!dictionaries[lang])return out;
  const dict=dictionaries[lang];
  const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);
- for(const key of keys){if(key&&out.includes(key))out=out.split(key).join(dict[key]);}
+ for(const key of keys){
+  if(!key)continue;
+  if(/^[A-Za-z]+$/.test(key)){
+   const matcher=new RegExp('(^|[^A-Za-z0-9])('+key+')(?=$|[^A-Za-z0-9])','g');
+   out=out.replace(matcher,(whole,before)=>before+dict[key]);
+  }else if(out.includes(key)){
+   out=out.split(key).join(dict[key]);
+  }
+ }
  const words=wordMaps[lang]||{};
  out=out.replace(/[A-Za-z][A-Za-z'-]*/g,token=>{
   const translated=words[token.toLowerCase()];

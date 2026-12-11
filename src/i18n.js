@@ -13,7 +13,15 @@ export function translateText(text,locale){
  let value=protect(String(text??""));
  if(!supportedLanguages.includes(locale)||locale==="en")return restore(value);
  const phrases=dictionaries[locale]||{};
- for(const key of Object.keys(phrases).sort((a,b)=>b.length-a.length))if(key)value=value.split(key).join(phrases[key]);
+ for(const key of Object.keys(phrases).sort((a,b)=>b.length-a.length)){
+  if(!key)continue;
+  if(/^[A-Za-z]+$/.test(key)){
+   const matcher=new RegExp('(^|[^A-Za-z0-9])('+key+')(?=$|[^A-Za-z0-9])','g');
+   value=value.replace(matcher,(whole,before)=>before+phrases[key]);
+  }else{
+   value=value.split(key).join(phrases[key]);
+  }
+ }
  const words=wordMaps[locale]||{};
  value=value.replace(/\b[A-Za-z][A-Za-z'-]*\b/g,token=>{
   const translated=words[token.toLowerCase()];if(!translated)return token;
