@@ -8,7 +8,8 @@
     "enabled": true
   },
   "vars": {
-    "APP_ENV": "test"
+    "APP_ENV": "test",
+    "FIREBASE_PROJECT_ID": "studio-5739835328-59443"
   },
   "assets": {
     "directory": "./public",
