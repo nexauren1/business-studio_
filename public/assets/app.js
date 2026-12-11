@@ -428,7 +428,17 @@ document.getElementById("top-create").addEventListener("click", chooseDocument);
 document.getElementById("modal-close").addEventListener("click", closeModal);
 modal.addEventListener("click", function (event) { if (event.target === modal) closeModal(); });
 document.getElementById("mobile-menu").addEventListener("click", function () { document.getElementById("sidebar").classList.toggle("open"); });
-document.addEventListener("submit", function (event) {
+document.addEventListener("submit", async function (event) {
+  if (event.target.id === "auth-form") {
+    event.preventDefault();
+    const auth = authInstance();
+    if (!auth) { notify("Firebase could not be initialized."); return; }
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
+    try { await auth.signInWithEmailAndPassword(email, password); closeModal(); }
+    catch (error) { notify(error.message || "Sign-in failed."); }
+    return;
+  }
   if (event.target.id !== "profile-form") return;
   event.preventDefault();
   state.profile = {
@@ -442,7 +452,17 @@ document.addEventListener("submit", function (event) {
     currency: document.getElementById("profile-currency").value
   };
   localStorage.setItem("bs_profile", JSON.stringify(state.profile));
-  notify("Business profile saved on this device.");
+  if (state.authUser) {
+    try {
+      if (!state.businessId) await ensureCloudBusiness(state.authUser);
+      await apiRequest("/api/businesses/" + state.businessId, {method:"PATCH",body:JSON.stringify({
+        name:state.profile.name,email:state.profile.email,phone:state.profile.phone,
+        website:state.profile.website,addressLine1:state.profile.address,city:state.profile.city,
+        defaultCurrencyCode:state.profile.currency
+      })});
+      notify("Business profile saved to your account.");
+    } catch (error) { notify("Could not sync profile: " + error.message); }
+  } else notify("Business profile saved on this device. Sign in to sync it.");
   renderProfile();
 });
 document.addEventListener("keydown", function (event) { if (event.key === "Escape" && modal.classList.contains("open")) closeModal(); });
