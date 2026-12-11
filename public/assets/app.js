@@ -210,13 +210,45 @@ function renderCreate() {
     card("receipt", "✓", "Receipt", "Give your customer a clear record of a payment received.", false) +
     '</div><div class="notice">You can create and export a document without signing in. Saving documents to an account will be added after secure account setup.</div>';
 }
-function renderDocuments() {
-  root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">YOUR RECORDS</div><h1>My documents</h1><p>Quotes, invoices and receipts in one place.</p></div><button class="button button-primary" data-action="create">＋ New document</button></div>' +
-    '<div class="content-card"><div class="empty-state"><div class="empty-illustration">▤</div><strong>No saved documents yet</strong><p>Cloud document history is not enabled until account sign-in is connected. You can still prepare and export documents as a guest.</p><button class="button button-secondary" data-action="create">Create a document</button></div></div>';
+async function renderDocuments() {
+  root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">YOUR RECORDS</div><h1>My documents</h1><p>Quotes, invoices and receipts in one place.</p></div><button class="button button-primary" data-action="create">＋ New document</button></div><div class="content-card"><div class="empty-state"><strong>Loading your documents…</strong></div></div>';
+  if (!state.authUser || !state.businessId) {
+    root.querySelector(".content-card").innerHTML = '<div class="empty-state"><div class="empty-illustration">▤</div><strong>Sign in to see saved documents</strong><p>Documents you create as a guest can still be exported. Sign in to save and manage them in your account.</p><button class="button button-secondary" data-auth-open="1">Sign in</button></div>';
+    return;
+  }
+  try {
+    const result = await apiRequest("/api/documents?businessId=" + encodeURIComponent(state.businessId));
+    const docs = result.documents || [];
+    if (!docs.length) {
+      root.querySelector(".content-card").innerHTML = '<div class="empty-state"><div class="empty-illustration">▤</div><strong>No saved documents yet</strong><p>Your saved quotes, invoices and receipts will appear here.</p><button class="button button-secondary" data-action="create">Create your first document</button></div>';
+      return;
+    }
+    root.querySelector(".content-card").innerHTML = '<div class="document-list">' + docs.map(function(doc) {
+      return '<div class="document-list-row"><div><strong>' + esc(doc.document_number) + '</strong><small>' + esc(doc.document_type) + ' · ' + esc(doc.client_name || "No customer") + ' · ' + esc(doc.issue_date) + '</small></div><div class="document-list-total"><strong>' + money(Number(doc.total_minor)/Math.pow(10,Number(doc.currency_exponent)||2),doc.currency_code) + '</strong><small>' + esc(doc.status) + '</small></div></div>';
+    }).join("") + '</div>';
+  } catch(error) {
+    root.querySelector(".content-card").innerHTML = '<div class="empty-state"><strong>Could not load documents</strong><p>' + esc(error.message) + '</p></div>';
+  }
 }
-function renderClients() {
-  root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">CUSTOMER DETAILS</div><h1>Clients</h1><p>Keep customer details ready for your business documents.</p></div></div>' +
-    '<div class="content-card"><div class="empty-state"><div class="empty-illustration">♧</div><strong>Your client list will live here</strong><p>Client records will be connected to your account and stored privately in your Business Studio database. This feature is being prepared.</p><button class="button button-secondary" data-action="create">Create a document instead</button></div></div>';
+async function renderClients() {
+  root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">CUSTOMER DETAILS</div><h1>Clients</h1><p>Customer records saved with your business documents.</p></div></div><div class="content-card"><div class="empty-state"><strong>Loading your clients…</strong></div></div>';
+  if (!state.authUser || !state.businessId) {
+    root.querySelector(".content-card").innerHTML = '<div class="empty-state"><div class="empty-illustration">♧</div><strong>Sign in to manage clients</strong><p>Client details are stored privately in your Business Studio account.</p><button class="button button-secondary" data-auth-open="1">Sign in</button></div>';
+    return;
+  }
+  try {
+    const result = await apiRequest("/api/clients?businessId=" + encodeURIComponent(state.businessId));
+    const clients = result.clients || [];
+    if (!clients.length) {
+      root.querySelector(".content-card").innerHTML = '<div class="empty-state"><div class="empty-illustration">♧</div><strong>No clients saved yet</strong><p>Clients are added automatically when you create a document for a new customer.</p><button class="button button-secondary" data-action="create">Create a document</button></div>';
+      return;
+    }
+    root.querySelector(".content-card").innerHTML = '<div class="document-list">' + clients.map(function(client) {
+      return '<div class="document-list-row"><div><strong>' + esc(client.name) + '</strong><small>' + esc(client.company || client.email || "Customer") + '</small></div><div class="document-list-total"><small>' + esc(client.phone || "") + '</small></div></div>';
+    }).join("") + '</div>';
+  } catch(error) {
+    root.querySelector(".content-card").innerHTML = '<div class="empty-state"><strong>Could not load clients</strong><p>' + esc(error.message) + '</p></div>';
+  }
 }
 function inputField(label, id, value, placeholder, type, full) {
   const cls = full ? "field full" : "field";
@@ -482,6 +514,8 @@ document.getElementById("auth-action").addEventListener("click", function(){
   else showAuthDialog();
 });
 document.addEventListener("click", async function(event){
+  const authOpen=event.target.closest("[data-auth-open]");
+  if(authOpen){ showAuthDialog(); return; }
   const control=event.target.closest("[data-auth]");
   if(!control) return;
   const auth=authInstance();
@@ -503,7 +537,7 @@ if (authInstance()) {
     state.authReady=true;
     updateAccountUi(user);
     if(user){
-      try { await ensureCloudBusiness(user); notify("Account connected to Business Studio."); }
+      try { await ensureCloudBusiness(user); notify("Account connected to Business Studio."); renderPage(); }
       catch(error){ notify("Account connected, but D1 sync failed: "+error.message); }
     } else {
       state.businessId=null;
