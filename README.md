@@ -6,7 +6,10 @@ Business Studio is a free-first workspace for independent professionals and smal
 
 | Tool | Public URL | Main search intent |
 | --- | --- | --- |
-| Business tools directory | `/tools/` | Free business tools and document generators |\n| Free invoice generator | `/tools/free-invoice-generator/` | Free invoice generator / invoice maker |\n| Free quote generator | `/tools/free-quote-generator/` | Free quote generator / quote maker |\n| Free receipt generator | `/tools/free-receipt-generator/` | Free receipt generator / payment receipt |
+| Business tools directory | `/tools/` | Free business tools and document generators |
+| Free invoice generator | `/tools/free-invoice-generator/` | Free invoice generator / invoice maker |
+| Free quote generator | `/tools/free-quote-generator/` | Free quote generator / quote maker |
+| Free receipt generator | `/tools/free-receipt-generator/` | Free receipt generator / payment receipt |
 | Profit margin calculator | `/tools/profit-margin-calculator/` | Calculate profit margin |
 | Markup calculator | `/tools/markup-calculator/` | Calculate markup and selling price |
 | Break-even calculator | `/tools/break-even-calculator/` | Break-even point / units |
@@ -86,12 +89,14 @@ Never apply experimental migrations directly to production. Migrations are addit
 
 The Worker verifies Firebase ID tokens before accessing private business data. It checks RS256 signatures against Google's published Firebase signing certificates, and validates the token audience, issuer and time claims. The verified token subject is the only user identity used for ownership checks.
 
-Set the following runtime variable separately on each Worker in Cloudflare:
+Test Firebase project configured for this repository:
 
-- Test Worker: `FIREBASE_PROJECT_ID` = the actual Firebase project ID used by the test environment.
-- Production Worker: `FIREBASE_PROJECT_ID` = the actual Firebase project ID used by production.
+- Project name: `Nexauren business`
+- Project ID: `studio-5739835328-59443`
+- Web app nickname: `Business studio`
+- Test Worker variable: `FIREBASE_PROJECT_ID=studio-5739835328-59443`
 
-Do not guess project IDs. Use the exact IDs shown in Firebase project settings. No Firebase service-account private key is required by this token-verification flow.
+The public Web SDK configuration is loaded from `public/assets/firebase-init.js`. Firebase Web API keys identify the project and are not server credentials; keep service-account private keys and other secrets out of the repository. The test project ID is also set in `wrangler.test.jsonc`. Production must use its own Firebase project and its own `FIREBASE_PROJECT_ID` variable before production deployment. No service-account private key is required by this token-verification flow.
 
 API endpoints currently implemented:
 - `GET /api/health` — confirms D1 connectivity and checks whether all expected migrations have been applied.
@@ -103,7 +108,7 @@ API endpoints currently implemented:
 - `GET/POST /api/documents?businessId=...` — list or create documents and line items.
 - `GET /api/documents/:id` — read an owned document with its items, tax components and payments.\n- `POST /api/documents/:id/payments` — record an invoice payment, update the paid balance and mark the invoice paid when its balance reaches zero.
 
-Private API operations return an authentication error until the matching `FIREBASE_PROJECT_ID` runtime variable is set and the client sends a valid Firebase ID token in the `Authorization: Bearer` header. The D1 API is implemented, but the browser sign-in interface and Firebase Web App configuration are not yet connected to the workspace UI. Until that next integration is completed, the visible guest profile and document preparation remain local to the browser; they do not claim to save to D1.
+Private API operations require a valid Firebase ID token in the `Authorization: Bearer` header. The workspace now loads the Firebase Web SDK, supports Google sign-in and email/password sign-in or account creation, creates or loads the user's business record in D1, syncs business profile edits, and saves documents and matching client records to D1. The Firebase Authentication providers must be enabled in the Firebase console, and the test hostname must be added under Authentication > Settings > Authorized domains.
 
 ## Local development
 
