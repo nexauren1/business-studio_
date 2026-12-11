@@ -529,12 +529,7 @@ document.addEventListener("click", function (event) {
     if (name === "save-document") saveCurrentDocument(action);
   }
 });
-function closeModal() {
-  modal.classList.remove("open");
-  modal.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = "";
-  state.draft = null;
-}
+
 document.getElementById("top-create").addEventListener("click", chooseDocument);
 document.getElementById("modal-close").addEventListener("click", closeModal);
 modal.addEventListener("click", function (event) { if (event.target === modal) closeModal(); });
