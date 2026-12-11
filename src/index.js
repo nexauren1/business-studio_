@@ -446,6 +446,22 @@ export default {
     headers.set("Referrer-Policy","strict-origin-when-cross-origin");
     headers.set("X-Frame-Options","DENY");
     if ((env.APP_ENV || "test") !== "production") headers.set("X-Robots-Tag","noindex, nofollow");
-    return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
+
+    let body = response.body;
+    const contentType = headers.get("content-type") || "";
+    if (response.ok && contentType.includes("text/html")) {
+      let html = await response.text();
+      if (!html.includes('id="bs-language-runtime"')) {
+        html = html.replace(
+          /<\/head>/i,
+          '<script id="bs-language-runtime" src="/assets/i18n.js" defer></script></head>'
+        );
+      }
+      body = html;
+      headers.delete("content-length");
+      headers.delete("content-encoding");
+      headers.delete("etag");
+    }
+    return new Response(body,{status:response.status,statusText:response.statusText,headers});
   }
 };

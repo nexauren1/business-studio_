@@ -8,6 +8,7 @@ let lang=params.get("lang");
 if(!supported.includes(lang)){lang="en";}
 const localeTag=lang==="zh"?"zh-CN":lang;
 document.documentElement.lang=localeTag;
+const styleLink=document.createElement("link");styleLink.id="bs-i18n-css";styleLink.rel="stylesheet";styleLink.href="/assets/i18n.css";document.head.appendChild(styleLink);
 window.BS_LANG=lang;
 function translateText(input){
  let out=String(input||"");
@@ -41,6 +42,9 @@ function setMeta(){
  document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(x=>x.remove());
  langs.forEach(([tag,key])=>{const link=document.createElement("link");link.rel="alternate";link.hreflang=tag;const u=new URL(location.href);if(key==="en")u.searchParams.delete("lang");else u.searchParams.set("lang",key);link.href=u.pathname+u.search;document.head.appendChild(link);});
  const x=document.createElement("link");x.rel="alternate";x.hreflang="x-default";const xd=new URL(location.href);xd.searchParams.delete("lang");x.href=xd.pathname+xd.search;document.head.appendChild(x);
+ let ogLocale=document.querySelector('meta[property="og:locale"]');if(!ogLocale){ogLocale=document.createElement("meta");ogLocale.setAttribute("property","og:locale");document.head.appendChild(ogLocale);}ogLocale.content=({en:"en_US",pt:"pt_PT",es:"es_ES",fr:"fr_FR",zh:"zh_CN"})[lang]||"en_US";
+ document.querySelectorAll('script[type="application/ld+json"]').forEach(script=>{try{const data=JSON.parse(script.textContent);const walk=value=>{if(Array.isArray(value))return value.map(walk);if(value&&typeof value==="object"){const out={};Object.keys(value).forEach(k=>out[k]=walk(value[k]));return out;}return typeof value==="string"?translateText(value):value;};script.textContent=JSON.stringify(walk(data));}catch(e){}});
+ const breadcrumb=document.querySelector(".breadcrumbs");if(breadcrumb&&!document.querySelector("#bs-breadcrumb-schema")){const entries=[...breadcrumb.querySelectorAll("a,span")].map(el=>el.textContent.trim()).filter(Boolean);if(entries.length){const base=new URL(location.href);const items=entries.map((name,i)=>({ "@type":"ListItem",position:i+1,name:name,item:i===entries.length-1?base.href:(breadcrumb.querySelectorAll("a")[i]?.href||base.href)}));const schema=document.createElement("script");schema.id="bs-breadcrumb-schema";schema.type="application/ld+json";schema.textContent=JSON.stringify({"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:items});document.head.appendChild(schema);}}
 }
 function localizeLinks(){
  document.querySelectorAll('a[href^="/"]').forEach(a=>{

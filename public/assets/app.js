@@ -31,6 +31,10 @@ const toast = document.getElementById("toast");
 
 const pageNames = { overview: "Overview", create: "Create document", documents: "My documents", clients: "Clients", profile: "Business profile" };
 const state = { page: "overview", profile: readProfile(), draft: null, authUser: null, businessId: null, authReady: false };
+function loginUrl() {
+  const language = new URLSearchParams(window.location.search).get("lang");
+  return "/login/" + (language ? "?lang=" + encodeURIComponent(language) : "");
+}
 const exponentByCurrency = { JPY: 0, KRW: 0, BHD: 3, KWD: 3, OMR: 3, TND: 3 };
 
 
@@ -263,7 +267,7 @@ function renderCreate() {
 }
 async function renderDocuments() {
   root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">YOUR RECORDS</div><h1>My documents</h1><p>Quotes, invoices and receipts in one place.</p></div><button class="button button-primary" data-action="create">＋ New document</button></div><div class="content-card"><div class="empty-state"><strong>Loading your documents…</strong></div></div>';
-  if (!state.authUser || !state.businessId) { window.location.replace("/login/"); return; }
+  if (!state.authUser || !state.businessId) { window.location.replace(loginUrl()); return; }
   try {
     const result = await apiRequest("/api/documents?businessId=" + encodeURIComponent(state.businessId));
     const docs = result.documents || [];
@@ -280,7 +284,7 @@ async function renderDocuments() {
 }
 async function renderClients() {
   root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">CUSTOMER DETAILS</div><h1>Clients</h1><p>Customer records saved with your business documents.</p></div></div><div class="content-card"><div class="empty-state"><strong>Loading your clients…</strong></div></div>';
-  if (!state.authUser || !state.businessId) { window.location.replace("/login/"); return; }
+  if (!state.authUser || !state.businessId) { window.location.replace(loginUrl()); return; }
   try {
     const result = await apiRequest("/api/clients?businessId=" + encodeURIComponent(state.businessId));
     const clients = result.clients || [];
@@ -476,7 +480,7 @@ function showPreview(data) {
 }
 async function saveCurrentDocument(button) {
   if (!state.draft || state.draft.cloudDocumentId) return;
-  if (!state.authUser) { window.location.assign("/login/"); return; }
+  if (!state.authUser) { window.location.assign(loginUrl()); return; }
   button.disabled = true;
   button.textContent = "Saving…";
   try {
@@ -608,7 +612,7 @@ document.getElementById("auth-action").addEventListener("click", async function(
       state.businessId = null;
       state.profile = {};
       localStorage.removeItem("bs_profile");
-      window.location.replace("/login/");
+      window.location.replace(loginUrl());
     } catch (error) {
       notify(authErrorMessage(error));
     }
@@ -619,7 +623,7 @@ document.getElementById("auth-action").addEventListener("click", async function(
 
 document.addEventListener("click", async function(event){
   const authOpen = event.target.closest("[data-auth-open]");
-  if (authOpen) { window.location.assign("/login/"); return; }
+  if (authOpen) { window.location.assign(loginUrl()); return; }
 
   const archive = event.target.closest("[data-archive-client]");
   if (archive) {
@@ -672,7 +676,7 @@ if (authInstance()) {
   onAuthStateChanged(authInstance(), async function(user) {
     state.authUser = user || null;
     state.authReady = true;
-    if (!user) { window.location.replace("/login/"); return; }
+    if (!user) { window.location.replace(loginUrl()); return; }
     updateAccountUi(user);
     try { await ensureCloudBusiness(user); }
     catch (error) { notify("Account is signed in, but cloud sync needs attention: " + error.message); }
@@ -683,5 +687,5 @@ if (authInstance()) {
     if (["quote","invoice","receipt"].includes(requestedDocument)) openDocument(requestedDocument);
   });
 } else {
-  window.location.replace("/login/");
+  window.location.replace(loginUrl());
 }
