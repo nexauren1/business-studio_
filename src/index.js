@@ -427,7 +427,14 @@ async function routeApi(request, env, url) {
 
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
+    const publicUrl = new URL(request.url);
+    const localeMatch = publicUrl.pathname.match(/^\/(pt|es|fr|zh)(\/.*)?$/);
+    const locale = localeMatch ? localeMatch[1] : "en";
+    let url = new URL(publicUrl);
+    if (localeMatch) {
+      url.pathname = localeMatch[2] || "/";
+      request = new Request(url.toString(), request);
+    }
     if (url.pathname.startsWith("/api/")) {
       try {
         return await routeApi(request, env, url);
@@ -486,6 +493,20 @@ export default {
         }
       }
 
+      const indexablePage = url.pathname.startsWith("/tools/") || url.pathname.startsWith("/legal/");
+      if (indexablePage) {
+        const canonicalUrl = publicUrl.origin + publicUrl.pathname;
+        const canonicalTag = html.match(/<link\s+rel=["']canonical["']\s+href=["'][^"']*["'][^>]*>/i);
+        if (canonicalTag) html = html.replace(canonicalTag[0], '<link rel="canonical" href="' + canonicalUrl + '">');
+        else html = html.replace(/<\/head>/i, '<link rel="canonical" href="' + canonicalUrl + '"></head>');
+        for (const tag of ["en","pt","es","fr","zh-CN"]) {
+          const key = tag === "zh-CN" ? "zh" : tag;
+          const href = getLocalePath(url.pathname, key, publicUrl.origin);
+          html = html.replace(/<\/head>/i, '<link rel="alternate" hreflang="' + tag + '" href="' + href + '"></head>');
+        }
+        html = html.replace(/<\/head>/i, '<link rel="alternate" hreflang="x-default" href="' + publicUrl.origin + url.pathname + '"></head>');
+      }
+      if (locale !== "en") html = translateHtml(html, locale);
       if (!html.includes('id="bs-language-runtime"')) {
         html = html.replace(/<\/head>/i, '<script id="bs-language-runtime" src="/assets/i18n.js" defer></script></head>');
       }
