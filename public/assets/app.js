@@ -218,6 +218,9 @@ function tip(n, title, description) {
 }
 function renderOverview() {
   const business = state.profile.name ? esc(state.profile.name) : "your business";
+  const recentCopy = state.authUser
+    ? "Your saved documents are stored in your Business Studio account and can be opened from My Documents."
+    : "Guest documents can be prepared and exported. Sign in when you are ready to sync your business data.";
   root.innerHTML =
     '<div class="hero-panel"><div class="hero-content"><div class="eyebrow">A CLEARER WAY TO WORK</div><h1>Your business,<br><span>organized.</span></h1>' +
     '<p>Create professional quotes, invoices and receipts in one focused workspace. Start with a document and keep the details simple.</p>' +
@@ -238,7 +241,7 @@ function renderOverview() {
     '</div>' +
     '<div class="section-head"><h2>Your workspace</h2></div><div class="lower-grid">'
     '<div class="content-card"><div class="section-head"><h2>Recent documents</h2><button class="text-link" data-page="documents">View all</button></div>' +
-    '<div class="empty-state"><div class="empty-illustration">▤</div><strong>Your document list starts here</strong><p>Guest documents can be prepared and exported. Sign-in and cloud saving will be enabled after account security is connected.</p><button class="button button-secondary" data-action="create">Create your first document</button></div></div>' +
+    '<div class="empty-state"><div class="empty-illustration">▤</div><strong>Your document list starts here</strong><p>' + recentCopy + '</p><button class="button button-secondary" data-action="create">Create your first document</button></div></div>' +
     '<div class="content-card"><div class="section-head"><h2>Getting started</h2></div><div class="tip-list">' +
     tip("1", "Add your business details", "Your name and contact details appear on documents.") +
     tip("2", "Choose a document", "Start with a quote, invoice or receipt.") +
@@ -251,7 +254,7 @@ function renderCreate() {
     card("quote", "Q", "Quote", "Set out the work, price and terms before a customer agrees.", false) +
     card("invoice", "↗", "Invoice", "Request payment for products or services delivered.", false) +
     card("receipt", "✓", "Receipt", "Give your customer a clear record of a payment received.", false) +
-    '</div><div class="notice">You can create and export a document without signing in. Saving documents to an account will be added after secure account setup.</div>';
+    '</div><div class="notice">' + (state.authUser ? "Your account is connected. Save each document to D1 from its preview." : "You can create and export a document without signing in. Sign in to save it to your account.") + '</div>';
 }
 async function renderDocuments() {
   root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">YOUR RECORDS</div><h1>My documents</h1><p>Quotes, invoices and receipts in one place.</p></div><button class="button button-primary" data-action="create">＋ New document</button></div><div class="content-card"><div class="empty-state"><strong>Loading your documents…</strong></div></div>';
@@ -610,6 +613,8 @@ document.getElementById("auth-action").addEventListener("click", async function(
     try {
       await signOut(auth);
       state.businessId = null;
+      state.profile = {};
+      localStorage.removeItem("bs_profile");
       notify("You have signed out.");
       renderPage();
     } catch (error) {
@@ -681,6 +686,7 @@ if (authInstance()) {
         await ensureCloudBusiness(user);
         notify("Account connected to Business Studio.");
         renderPage();
+        if (state.draft && state.draft.items) showPreview(state.draft);
       } catch (error) {
         notify("Account connected, but D1 sync failed: " + error.message);
       }
