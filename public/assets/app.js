@@ -246,7 +246,7 @@ function renderOverview() {
     tip("1", "Add your business details", "Your name and contact details appear on documents.") +
     tip("2", "Choose a document", "Start with a quote, invoice or receipt.") +
     tip("3", "Export when ready", "Use the print dialog to save a PDF.") +
-    '</div><div class="notice">Documents are not uploaded or saved to an account yet. Account storage will be enabled after Firebase sign-in is connected.</div></div></div>';
+    '</div><div class="notice">' + (state.authUser ? "Your account is connected. Save each document from its preview to store it in D1." : "Guest documents stay in this browser until exported. Sign in to save business records to your private account.") + '</div></div></div>';
 }
 function renderCreate() {
   root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">DOCUMENT WORKSPACE</div><h1>Create a document</h1><p>Choose the document that matches the next step in your business.</p></div></div>' +
