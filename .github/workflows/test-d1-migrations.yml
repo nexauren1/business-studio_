@@ -1,0 +1,73 @@
+name: Test D1 migrations
+
+on:
+  push:
+    branches:
+      - staging
+    paths:
+      - "migrations/**"
+      - "wrangler.test.jsonc"
+      - "package.json"
+      - "public/assets/app.js"
+      - ".github/workflows/test-d1-migrations.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: business-studio-test-d1-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrate-test:
+    name: Apply migrations to business_test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Check out staging
+        uses: actions/checkout@v4
+        with:
+          ref: staging
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Validate application build
+        run: npm run build
+
+      - name: Confirm test database target
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const config = JSON.parse(fs.readFileSync("wrangler.test.jsonc", "utf8"));
+          const database = config.d1_databases?.[0];
+          if (config.name !== "business-studio-test" ||
+              config.vars?.APP_ENV !== "test" ||
+              config.d1_databases?.length !== 1 ||
+              database?.database_name !== "business_test" ||
+              database?.database_id !== "2bf41fa3-2ec1-44b3-bb90-e335b1e7b642") {
+            throw new Error("Safety check failed: the test Worker/database configuration does not match.");
+          }
+          console.log("Target confirmed: business-studio-test / business_test.");
+          NODE
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing GitHub Actions secret: CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing GitHub Actions secret: CLOUDFLARE_API_TOKEN"; exit 1; }
+
+      - name: Show pending D1 migrations
+        run: npx wrangler d1 migrations list business_test --remote --config wrangler.test.jsonc
+
+      - name: Apply D1 migrations to test only
+        run: npm run db:migrate:test
+
+      - name: Verify applied D1 migrations
+        run: npx wrangler d1 migrations list business_test --remote --config wrangler.test.jsonc
