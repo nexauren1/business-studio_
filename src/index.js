@@ -472,12 +472,12 @@ export default {
 
       if (url.pathname.startsWith("/tools/") && url.pathname !== "/tools/" && !html.includes('"@type":"WebApplication"')) {
         const name = titleText.replace(/\s*\|\s*Business Studio.*$/i,"");
-        const data = {"@context":"https://schema.org","@type":"WebApplication","name":name,"applicationCategory":"BusinessApplication","operatingSystem":"Any","description":descriptionText,"url":url.origin+url.pathname,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}};
+        const data = {"@context":"https://schema.org","@type":"WebApplication","name":name,"applicationCategory":"BusinessApplication","operatingSystem":"Any","description":descriptionText,"url":publicUrl.origin+publicUrl.pathname,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}};
         html = html.replace(/<\/head>/i, '<script type="application/ld+json">' + JSON.stringify(data).replace(/</g,"\\u003c") + '</script></head>');
       }
 
       if (url.pathname.startsWith("/legal/") && !html.includes('"@type":"WebPage"')) {
-        const data = {"@context":"https://schema.org","@type":"WebPage","name":titleText,"description":descriptionText,"url":url.origin+url.pathname,"isPartOf":{"@type":"WebSite","name":"Business Studio","url":url.origin+"/tools/"}};
+        const data = {"@context":"https://schema.org","@type":"WebPage","name":titleText,"description":descriptionText,"url":publicUrl.origin+publicUrl.pathname,"isPartOf":{"@type":"WebSite","name":"Business Studio","url":url.origin+"/tools/"}};
         html = html.replace(/<\/head>/i, '<script type="application/ld+json">' + JSON.stringify(data).replace(/</g,"\\u003c") + '</script></head>');
       }
 
@@ -508,7 +508,9 @@ export default {
         }
         html = html.replace(/<\/head>/i, '<link rel="alternate" hreflang="x-default" href="' + publicUrl.origin + url.pathname + '"></head>');
       }
-      html = translateHtml(html, locale);
+      html = html.replace(/<meta\s+property="og:url"\s+content="[^"]*"[^>]*>/i,
+        '<meta property="og:url" content="' + publicUrl.origin + publicUrl.pathname + '">');
+      html = translateHtml(html, locale, publicUrl);
       if (!html.includes('id="bs-language-runtime"')) {
         html = html.replace(/<\/head>/i, '<script id="bs-language-runtime" src="/assets/i18n.js" defer></script></head>');
       }
