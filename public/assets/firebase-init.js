@@ -1,4 +1,8 @@
-/* Public Firebase Web configuration for the Business Studio test environment. */
+/*
+ * Public Firebase Web configuration for the Business Studio test environment.
+ * Firebase API keys identify the web app; they are not server credentials.
+ * Access to private data is enforced by Firebase Authentication and the Worker.
+ */
 window.BUSINESS_STUDIO_FIREBASE_CONFIG = {
   apiKey: "AIzaSyDcIsmKkKHz9IMigh2_GWpRTjMa88t4rYQ",
   authDomain: "studio-5739835328-59443.firebaseapp.com",
@@ -7,6 +11,3 @@ window.BUSINESS_STUDIO_FIREBASE_CONFIG = {
   messagingSenderId: "937570437367",
   appId: "1:937570437367:web:fe2394eaacc8b9c92debf2"
 };
-if (window.firebase && !window.firebase.apps.length) {
-  window.firebase.initializeApp(window.BUSINESS_STUDIO_FIREBASE_CONFIG);
-}
