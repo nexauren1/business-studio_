@@ -78,6 +78,8 @@ function updateAccountUi(user) {
   status.textContent = user ? "Signed in · Cloud account" : "Not signed in";
   avatar.textContent = user ? (user.displayName || user.email || "B").slice(0,1).toUpperCase() : "G";
   action.setAttribute("aria-label", user ? "Sign out of Business Studio" : "Sign in to Business Studio");
+  const topAuth = document.getElementById("top-auth");
+  if (topAuth) topAuth.hidden = !!user;
 }
 function showAuthDialog() {
   openModal("Sign in to Business Studio",
@@ -224,7 +226,7 @@ function renderOverview() {
   root.innerHTML =
     '<div class="hero-panel"><div class="hero-content"><div class="eyebrow">A CLEARER WAY TO WORK</div><h1>Your business,<br><span>organized.</span></h1>' +
     '<p>Create professional quotes, invoices and receipts in one focused workspace. Start with a document and keep the details simple.</p>' +
-    '<div class="hero-actions"><button class="button button-primary" data-action="create">＋ Create a document</button><button class="button button-secondary" data-page="profile">Set up business profile</button></div></div>' +
+    '<div class="hero-actions"><button class="button button-primary" data-action="create">＋ Create a document</button><button class="button button-secondary" data-page="profile">Set up business profile</button>' + (state.authUser ? "" : '<a class="button button-quiet" href="/login/">Sign in / Create account</a>') + '</div></div>' +
     '<div class="hero-note">A workspace for ' + business + '</div></div>' +
     '<div class="stats-grid"><div class="stat-card"><div class="stat-label">Documents created</div><div class="stat-value">—</div><div class="stat-foot">Available with an account</div></div>' +
     '<div class="stat-card"><div class="stat-label">Saved clients</div><div class="stat-value">—</div><div class="stat-foot">Your client list stays private</div></div>' +
@@ -238,6 +240,9 @@ function renderOverview() {
     '<a class="quick-card" href="/tools/profit-margin-calculator/"><span class="quick-icon">%</span><strong>Profit margin</strong><small>Check profit and markup from your costs.</small></a>' +
     '<a class="quick-card" href="/tools/break-even-calculator/"><span class="quick-icon">⌁</span><strong>Break-even point</strong><small>Estimate the sales you need to cover costs.</small></a>' +
     '<a class="quick-card" href="/tools/vat-calculator/"><span class="quick-icon">▤</span><strong>VAT calculator</strong><small>Add or remove a tax rate you choose.</small></a>' +
+    '<a class="quick-card" href="/tools/commission-calculator/"><span class="quick-icon">％</span><strong>Commission</strong><small>Estimate sales commission and payout.</small></a>' +
+    '<a class="quick-card" href="/tools/net-profit-calculator/"><span class="quick-icon">＋</span><strong>Net profit</strong><small>Subtract costs from revenue.</small></a>' +
+    '<a class="quick-card" href="/tools/cash-runway-calculator/"><span class="quick-icon">◷</span><strong>Cash runway</strong><small>Estimate how long cash may last.</small></a>' +
     '</div>' +
     '<div class="section-head"><h2>Your workspace</h2></div><div class="lower-grid">'
     '<div class="content-card"><div class="section-head"><h2>Recent documents</h2><button class="text-link" data-page="documents">View all</button></div>' +
