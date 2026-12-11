@@ -680,6 +680,8 @@ if (authInstance()) {
     updateAccountUi(user);
     try { await ensureCloudBusiness(user); }
     catch (error) { notify("Account is signed in, but cloud sync needs attention: " + error.message); }
+    const shell = document.querySelector(".app-shell");
+    if (shell) shell.style.visibility = "visible";
     root.style.visibility = "visible";
     renderPage();
     checkApi();
