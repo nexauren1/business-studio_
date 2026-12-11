@@ -8,6 +8,7 @@ on:
       - "migrations/**"
       - "wrangler.test.jsonc"
       - "package.json"
+      - "public/assets/app.js"
       - ".github/workflows/test-d1-migrations.yml"
   workflow_dispatch:
 
