@@ -21,6 +21,13 @@ export function translateText(text,locale){
  });
  return restore(value);
 }
+export function getLocalePath(pathname,locale,origin=""){
+ const clean=pathname.replace(/^\/(pt|es|fr|zh)(?=\/|$)/,"")||"/";
+ const normalized=clean.startsWith("/")?clean:"/"+clean;
+ const path=locale==="en"?normalized:"/"+locale+(normalized==="/"?"/":normalized);
+ return origin+path;
+}
+
 function translateJson(value,locale,publicUrl){
  if(Array.isArray(value))return value.map(item=>translateJson(item,locale,publicUrl));
  if(value&&typeof value==="object"){
