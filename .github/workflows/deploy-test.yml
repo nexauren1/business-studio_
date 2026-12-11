@@ -70,21 +70,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          URL="https://businesstest.nexaurenstory.com/api/health"
+          URL="https://business-studio-test.nexaurenstore.workers.dev/api/health"
           for attempt in {1..12}; do
             STATUS="$(curl -sS -o health.json -w '%{http_code}' "$URL" || true)"
             echo "Health check attempt $attempt: HTTP $STATUS"
             if [ "$STATUS" = "200" ]; then
               cat health.json
-              node --input-type=module <<'NODE'
-              import fs from "node:fs";
-              const health = JSON.parse(fs.readFileSync("health.json", "utf8"));
-              if (health.status !== "ok" || health.database !== "connected" ||
-                  health.schemaReady !== true || health.environment !== "test") {
-                throw new Error("Health response did not confirm the test environment and D1 schema.");
-              }
-              console.log("Test Worker and D1 health check passed.");
-              NODE
+              node -e 'const fs=require("node:fs"); const health=JSON.parse(fs.readFileSync("health.json","utf8")); if(health.status!=="ok" || health.database!=="connected" || health.schemaReady!==true || health.environment!=="test") throw new Error("Health response did not confirm the test environment and D1 schema."); console.log("Test Worker and D1 health check passed.");'
               exit 0
             fi
             sleep 5
