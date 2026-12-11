@@ -79,7 +79,7 @@ function updateAccountUi(user) {
   avatar.textContent = user ? (user.displayName || user.email || "B").slice(0,1).toUpperCase() : "G";
   action.setAttribute("aria-label", user ? "Sign out of Business Studio" : "Sign in to Business Studio");
   const topAuth = document.getElementById("top-auth");
-  if (topAuth) topAuth.hidden = !!user;
+  if (topAuth) topAuth.hidden = true;
 }
 function showAuthDialog() {
   openModal("Sign in to Business Studio",
@@ -263,10 +263,7 @@ function renderCreate() {
 }
 async function renderDocuments() {
   root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">YOUR RECORDS</div><h1>My documents</h1><p>Quotes, invoices and receipts in one place.</p></div><button class="button button-primary" data-action="create">＋ New document</button></div><div class="content-card"><div class="empty-state"><strong>Loading your documents…</strong></div></div>';
-  if (!state.authUser || !state.businessId) {
-    root.querySelector(".content-card").innerHTML = '<div class="empty-state"><div class="empty-illustration">▤</div><strong>Sign in to see saved documents</strong><p>Documents you create as a guest can still be exported. Sign in to save and manage them in your account.</p><button class="button button-secondary" data-auth-open="1">Sign in</button></div>';
-    return;
-  }
+  if (!state.authUser || !state.businessId) { window.location.replace("/login/"); return; }
   try {
     const result = await apiRequest("/api/documents?businessId=" + encodeURIComponent(state.businessId));
     const docs = result.documents || [];
@@ -283,10 +280,7 @@ async function renderDocuments() {
 }
 async function renderClients() {
   root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">CUSTOMER DETAILS</div><h1>Clients</h1><p>Customer records saved with your business documents.</p></div></div><div class="content-card"><div class="empty-state"><strong>Loading your clients…</strong></div></div>';
-  if (!state.authUser || !state.businessId) {
-    root.querySelector(".content-card").innerHTML = '<div class="empty-state"><div class="empty-illustration">♧</div><strong>Sign in to manage clients</strong><p>Client details are stored privately in your Business Studio account.</p><button class="button button-secondary" data-auth-open="1">Sign in</button></div>';
-    return;
-  }
+  if (!state.authUser || !state.businessId) { window.location.replace("/login/"); return; }
   try {
     const result = await apiRequest("/api/clients?businessId=" + encodeURIComponent(state.businessId));
     const clients = result.clients || [];
@@ -477,14 +471,12 @@ function showPreview(data) {
     '<div class="preview-grand"><span>Total</span><strong>' + money(data.total, data.currency) + '</strong></div></div>' +
     (data.notes ? '<div class="preview-notes"><strong>Notes</strong><br>' + esc(data.notes) + '</div>' : '') + '</div>' +
     '<div class="modal-actions">' +
-    (data.cloudDocumentId ? '<span class="muted-copy">Saved to your Business Studio account</span>' :
-      (state.authUser ? '<button class="button button-secondary" data-action="save-document">Save to account</button>' :
-        '<button class="button button-quiet" data-auth-open="1">Sign in to save</button>')) +
+    (data.cloudDocumentId ? '<span class="muted-copy">Saved to your Business Studio account</span>' : '<button class="button button-secondary" data-action="save-document">Save to account</button>') +
     '<button class="button button-quiet" data-action="edit-document">← Back to edit</button><button class="button button-primary" data-action="print-document">Print / Save PDF</button></div>';
 }
 async function saveCurrentDocument(button) {
   if (!state.draft || state.draft.cloudDocumentId) return;
-  if (!state.authUser) { showAuthDialog(); return; }
+  if (!state.authUser) { window.location.assign("/login/"); return; }
   button.disabled = true;
   button.textContent = "Saving…";
   try {
@@ -616,8 +608,7 @@ document.getElementById("auth-action").addEventListener("click", async function(
       state.businessId = null;
       state.profile = {};
       localStorage.removeItem("bs_profile");
-      notify("You have signed out.");
-      renderPage();
+      window.location.replace("/login/");
     } catch (error) {
       notify(authErrorMessage(error));
     }
@@ -628,7 +619,7 @@ document.getElementById("auth-action").addEventListener("click", async function(
 
 document.addEventListener("click", async function(event){
   const authOpen = event.target.closest("[data-auth-open]");
-  if (authOpen) { showAuthDialog(); return; }
+  if (authOpen) { window.location.assign("/login/"); return; }
 
   const archive = event.target.closest("[data-archive-client]");
   if (archive) {
@@ -678,30 +669,19 @@ document.addEventListener("click", async function(event){
 });
 
 if (authInstance()) {
-  onAuthStateChanged(authInstance(), async function(user){
+  onAuthStateChanged(authInstance(), async function(user) {
     state.authUser = user || null;
     state.authReady = true;
+    if (!user) { window.location.replace("/login/"); return; }
     updateAccountUi(user);
-    if (user) {
-      try {
-        await ensureCloudBusiness(user);
-        notify("Account connected to Business Studio.");
-        renderPage();
-        if (state.draft && state.draft.items) showPreview(state.draft);
-      } catch (error) {
-        notify("Account connected, but D1 sync failed: " + error.message);
-      }
-    } else {
-      state.businessId = null;
-      renderPage();
-    }
+    try { await ensureCloudBusiness(user); }
+    catch (error) { notify("Account is signed in, but cloud sync needs attention: " + error.message); }
+    root.style.visibility = "visible";
+    renderPage();
+    checkApi();
+    const requestedDocument = new URLSearchParams(window.location.search).get("create");
+    if (["quote","invoice","receipt"].includes(requestedDocument)) openDocument(requestedDocument);
   });
 } else {
-  updateAccountUi(null);
+  window.location.replace("/login/");
 }
-
-
-renderPage();
-checkApi();
-const requestedDocument = new URLSearchParams(window.location.search).get("create");
-if (["quote","invoice","receipt"].includes(requestedDocument)) openDocument(requestedDocument);
