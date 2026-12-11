@@ -1,3 +1,26 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = window.BUSINESS_STUDIO_FIREBASE_CONFIG || null;
+let firebaseAuth = null;
+try {
+  if (firebaseConfig && firebaseConfig.projectId) {
+    firebaseAuth = getAuth(initializeApp(firebaseConfig));
+    firebaseAuth.languageCode = navigator.language || "en";
+  }
+} catch (error) {
+  console.error("Firebase initialization failed.", error);
+}
+
 const root = document.getElementById("page-root");
 const modal = document.getElementById("modal");
 const modalContent = document.getElementById("modal-content");
@@ -12,7 +35,26 @@ const exponentByCurrency = { JPY: 0, KRW: 0, BHD: 3, KWD: 3, OMR: 3, TND: 3 };
 
 
 function authInstance() {
-  return window.firebase && window.firebase.apps.length ? window.firebase.auth() : null;
+  return firebaseAuth;
+}
+
+function authErrorMessage(error) {
+  const code = error && error.code ? error.code : "";
+  const messages = {
+    "auth/invalid-email": "Enter a valid email address.",
+    "auth/invalid-credential": "The email or password is incorrect.",
+    "auth/user-not-found": "No account was found with this email.",
+    "auth/wrong-password": "The email or password is incorrect.",
+    "auth/email-already-in-use": "An account with this email already exists. Sign in instead.",
+    "auth/weak-password": "Choose a stronger password with at least 6 characters.",
+    "auth/operation-not-allowed": "This sign-in method is not enabled in Firebase Authentication yet.",
+    "auth/unauthorized-domain": "This website domain is not authorized in Firebase Authentication.",
+    "auth/popup-closed-by-user": "The Google sign-in window was closed before completion.",
+    "auth/popup-blocked": "The browser blocked the Google sign-in window. Allow pop-ups and try again.",
+    "auth/network-request-failed": "Network error. Check your internet connection and try again.",
+    "auth/too-many-requests": "Too many attempts. Try again later."
+  };
+  return messages[code] || (error && error.message) || "Authentication failed. Try again.";
 }
 async function apiRequest(path, options) {
   const auth = authInstance();
@@ -45,7 +87,8 @@ function showAuthDialog() {
     '<form id="auth-form" class="form-grid">' +
     '<div class="field full"><label for="auth-email">Email address</label><input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com"></div>' +
     '<div class="field full"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></div>' +
-    '<div class="field full auth-buttons"><button class="button button-primary" type="submit" data-auth-mode="signin">Sign in</button><button class="button button-secondary" type="button" data-auth="signup">Create account</button></div>' +
+    '<div class="field full auth-buttons"><button class="button button-primary" type="submit">Sign in</button><button class="button button-secondary" type="button" data-auth="signup">Create account</button></div>' +
+    '<div class="field full"><button class="text-link" type="button" data-auth="reset">Forgot your password?</button></div>' +
     '</form><p class="muted-copy">Your documents are stored in your private Business Studio account. Do not share your password.</p></div>');
 }
 async function ensureCloudBusiness(user) {
@@ -224,7 +267,7 @@ async function renderDocuments() {
       return;
     }
     root.querySelector(".content-card").innerHTML = '<div class="document-list">' + docs.map(function(doc) {
-      return '<div class="document-list-row"><div><strong>' + esc(doc.document_number) + '</strong><small>' + esc(doc.document_type) + ' · ' + esc(doc.client_name || "No customer") + ' · ' + esc(doc.issue_date) + '</small></div><div class="document-list-total"><strong>' + money(Number(doc.total_minor)/Math.pow(10,Number(doc.currency_exponent)||2),doc.currency_code) + '</strong><small>' + esc(doc.status) + '</small></div></div>';
+      return '<div class="document-list-row"><div><strong>' + esc(doc.document_number) + '</strong><small>' + esc(doc.document_type) + ' · ' + esc(doc.client_name || "No customer") + ' · ' + esc(doc.issue_date) + '</small></div><div class="document-list-total"><strong>' + money(Number(doc.total_minor)/Math.pow(10,Number.isInteger(Number(doc.currency_exponent))?Number(doc.currency_exponent):2),doc.currency_code) + '</strong><small>' + esc(doc.status) + '</small></div></div>';
     }).join("") + '</div>';
   } catch(error) {
     root.querySelector(".content-card").innerHTML = '<div class="empty-state"><strong>Could not load documents</strong><p>' + esc(error.message) + '</p></div>';
@@ -239,13 +282,18 @@ async function renderClients() {
   try {
     const result = await apiRequest("/api/clients?businessId=" + encodeURIComponent(state.businessId));
     const clients = result.clients || [];
-    if (!clients.length) {
-      root.querySelector(".content-card").innerHTML = '<div class="empty-state"><div class="empty-illustration">♧</div><strong>No clients saved yet</strong><p>Clients are added automatically when you create a document for a new customer.</p><button class="button button-secondary" data-action="create">Create a document</button></div>';
-      return;
-    }
-    root.querySelector(".content-card").innerHTML = '<div class="document-list">' + clients.map(function(client) {
-      return '<div class="document-list-row"><div><strong>' + esc(client.name) + '</strong><small>' + esc(client.company || client.email || "Customer") + '</small></div><div class="document-list-total"><small>' + esc(client.phone || "") + '</small></div></div>';
-    }).join("") + '</div>';
+    const rows = clients.length ? clients.map(function(client) {
+      return '<div class="document-list-row"><div><strong>' + esc(client.name) + '</strong><small>' + esc(client.company || client.email || "Customer") + '</small></div><div class="document-list-total"><small>' + esc(client.phone || "") + '</small><button class="text-link" type="button" data-archive-client="' + esc(client.id) + '">Archive</button></div></div>';
+    }).join("") : '<div class="empty-state"><strong>No clients saved yet</strong><p>Add your first customer here, or a customer will be added when you save a document.</p></div>';
+    root.querySelector(".content-card").innerHTML =
+      '<form id="client-form" class="form-card form-grid client-form">' +
+      '<div class="form-section-title">Add a client</div>' +
+      inputField("Customer or company name", "client-new-name", "", "Customer name", "text", false) +
+      inputField("Company", "client-new-company", "", "Company (optional)", "text", false) +
+      inputField("Email", "client-new-email", "", "customer@example.com", "email", false) +
+      inputField("Phone", "client-new-phone", "", "+1 ...", "tel", false) +
+      '<div class="field full"><button class="button button-primary" type="submit">Save client to account</button></div></form>' +
+      '<div class="section-head"><h2>Your clients (' + clients.length + ')</h2></div><div class="document-list">' + rows + '</div>';
   } catch(error) {
     root.querySelector(".content-card").innerHTML = '<div class="empty-state"><strong>Could not load clients</strong><p>' + esc(error.message) + '</p></div>';
   }
@@ -347,7 +395,7 @@ function attachDocumentForm() {
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     const data = collectDocument();
-    if (data) { state.draft = data; if (state.authUser) { saveDocumentToCloud(data).then(function(){ notify("Document saved securely to your account."); }).catch(function(error){ notify(error.message); }); } showPreview(data); }
+    if (data) { state.draft = data; showPreview(data); }
   });
 }
 function getAmounts() {
@@ -420,7 +468,26 @@ function showPreview(data) {
     '<div><span>Tax (' + data.taxRate + '%)</span><strong>' + money(data.tax, data.currency) + '</strong></div>' +
     '<div class="preview-grand"><span>Total</span><strong>' + money(data.total, data.currency) + '</strong></div></div>' +
     (data.notes ? '<div class="preview-notes"><strong>Notes</strong><br>' + esc(data.notes) + '</div>' : '') + '</div>' +
-    '<div class="modal-actions"><button class="button button-quiet" data-action="edit-document">← Back to edit</button><button class="button button-primary" data-action="print-document">Print / Save PDF</button></div>';
+    '<div class="modal-actions">' +
+    (data.cloudDocumentId ? '<span class="muted-copy">Saved to your Business Studio account</span>' :
+      (state.authUser ? '<button class="button button-secondary" data-action="save-document">Save to account</button>' :
+        '<button class="button button-quiet" data-auth-open="1">Sign in to save</button>')) +
+    '<button class="button button-quiet" data-action="edit-document">← Back to edit</button><button class="button button-primary" data-action="print-document">Print / Save PDF</button></div>';
+}
+async function saveCurrentDocument(button) {
+  if (!state.draft || state.draft.cloudDocumentId) return;
+  if (!state.authUser) { showAuthDialog(); return; }
+  button.disabled = true;
+  button.textContent = "Saving…";
+  try {
+    await saveDocumentToCloud(state.draft);
+    notify("Document saved to your Business Studio account.");
+    showPreview(state.draft);
+  } catch (error) {
+    notify("Could not save document: " + error.message);
+    button.disabled = false;
+    button.textContent = "Save to account";
+  }
 }
 function editDraft() {
   const old = state.draft;
@@ -456,6 +523,7 @@ document.addEventListener("click", function (event) {
     if (name === "close-modal") closeModal();
     if (name === "edit-document") editDraft();
     if (name === "print-document") window.print();
+    if (name === "save-document") saveCurrentDocument(action);
   }
 });
 function closeModal() {
@@ -472,13 +540,39 @@ document.addEventListener("submit", async function (event) {
   if (event.target.id === "auth-form") {
     event.preventDefault();
     const auth = authInstance();
-    if (!auth) { notify("Firebase could not be initialized."); return; }
+    if (!auth) { notify("Firebase could not be initialized. Check the Firebase configuration."); return; }
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
-    try { await auth.signInWithEmailAndPassword(email, password); closeModal(); }
-    catch (error) { notify(error.message || "Sign-in failed."); }
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      closeModal();
+    } catch (error) {
+      notify(authErrorMessage(error));
+    }
     return;
   }
+
+  if (event.target.id === "client-form") {
+    event.preventDefault();
+    if (!state.businessId) { notify("Sign in and create a business profile first."); return; }
+    const name = document.getElementById("client-new-name").value.trim();
+    if (!name) { notify("Enter a customer name."); return; }
+    try {
+      await apiRequest("/api/clients", { method:"POST", body:JSON.stringify({
+        businessId:state.businessId,
+        name:name,
+        company:document.getElementById("client-new-company").value.trim(),
+        email:document.getElementById("client-new-email").value.trim(),
+        phone:document.getElementById("client-new-phone").value.trim()
+      })});
+      notify("Client saved to your account.");
+      await renderClients();
+    } catch (error) {
+      notify("Could not save client: " + error.message);
+    }
+    return;
+  }
+
   if (event.target.id !== "profile-form") return;
   event.preventDefault();
   state.profile = {
@@ -498,7 +592,8 @@ document.addEventListener("submit", async function (event) {
       await apiRequest("/api/businesses/" + state.businessId, {method:"PATCH",body:JSON.stringify({
         name:state.profile.name,email:state.profile.email,phone:state.profile.phone,
         website:state.profile.website,addressLine1:state.profile.address,city:state.profile.city,
-        defaultCurrencyCode:state.profile.currency
+        defaultCurrencyCode:state.profile.currency,
+        defaultCurrencyExponent:exponentByCurrency[state.profile.currency] === undefined ? 2 : exponentByCurrency[state.profile.currency]
       })});
       notify("Business profile saved to your account.");
     } catch (error) { notify("Could not sync profile: " + error.message); }
@@ -508,44 +603,96 @@ document.addEventListener("submit", async function (event) {
 document.addEventListener("keydown", function (event) { if (event.key === "Escape" && modal.classList.contains("open")) closeModal(); });
 
 
-document.getElementById("auth-action").addEventListener("click", function(){
-  const auth=authInstance();
-  if(auth && auth.currentUser) auth.signOut().then(function(){ state.businessId=null; notify("You have signed out."); }).catch(function(e){notify(e.message);});
-  else showAuthDialog();
-});
-document.addEventListener("click", async function(event){
-  const authOpen=event.target.closest("[data-auth-open]");
-  if(authOpen){ showAuthDialog(); return; }
-  const control=event.target.closest("[data-auth]");
-  if(!control) return;
-  const auth=authInstance();
-  if(!auth){notify("Firebase could not be initialized.");return;}
-  try {
-    if(control.dataset.auth==="google") await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-    if(control.dataset.auth==="signup"){
-      const email=document.getElementById("auth-email").value.trim();
-      const password=document.getElementById("auth-password").value;
-      if(!email || password.length<6){notify("Enter an email and a password with at least 6 characters.");return;}
-      await auth.createUserWithEmailAndPassword(email,password);
+document.getElementById("auth-action").addEventListener("click", async function(){
+  const auth = authInstance();
+  if (!auth) { notify("Firebase could not be initialized."); return; }
+  if (auth.currentUser) {
+    try {
+      await signOut(auth);
+      state.businessId = null;
+      notify("You have signed out.");
+      renderPage();
+    } catch (error) {
+      notify(authErrorMessage(error));
     }
-    closeModal();
-  } catch(error){notify(error.message || "Authentication failed.");}
+  } else {
+    showAuthDialog();
+  }
 });
+
+document.addEventListener("click", async function(event){
+  const authOpen = event.target.closest("[data-auth-open]");
+  if (authOpen) { showAuthDialog(); return; }
+
+  const archive = event.target.closest("[data-archive-client]");
+  if (archive) {
+    const clientId = archive.dataset.archiveClient;
+    if (!clientId) return;
+    archive.disabled = true;
+    try {
+      await apiRequest("/api/clients/" + clientId, {method:"DELETE"});
+      notify("Client archived.");
+      await renderClients();
+    } catch (error) {
+      notify("Could not archive client: " + error.message);
+      archive.disabled = false;
+    }
+    return;
+  }
+
+  const control = event.target.closest("[data-auth]");
+  if (!control) return;
+  const auth = authInstance();
+  if (!auth) { notify("Firebase could not be initialized."); return; }
+
+  try {
+    if (control.dataset.auth === "google") {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+      closeModal();
+    }
+    if (control.dataset.auth === "signup") {
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      if (!email || password.length < 6) {
+        notify("Enter an email and a password with at least 6 characters.");
+        return;
+      }
+      await createUserWithEmailAndPassword(auth, email, password);
+      closeModal();
+    }
+    if (control.dataset.auth === "reset") {
+      const email = document.getElementById("auth-email").value.trim();
+      if (!email) { notify("Enter your email address first."); return; }
+      await sendPasswordResetEmail(auth, email);
+      notify("Password reset email sent. Check your inbox.");
+    }
+  } catch (error) {
+    notify(authErrorMessage(error));
+  }
+});
+
 if (authInstance()) {
-  authInstance().onAuthStateChanged(async function(user){
-    state.authUser=user || null;
-    state.authReady=true;
+  onAuthStateChanged(authInstance(), async function(user){
+    state.authUser = user || null;
+    state.authReady = true;
     updateAccountUi(user);
-    if(user){
-      try { await ensureCloudBusiness(user); notify("Account connected to Business Studio."); renderPage(); }
-      catch(error){ notify("Account connected, but D1 sync failed: "+error.message); }
+    if (user) {
+      try {
+        await ensureCloudBusiness(user);
+        notify("Account connected to Business Studio.");
+        renderPage();
+      } catch (error) {
+        notify("Account connected, but D1 sync failed: " + error.message);
+      }
     } else {
-      state.businessId=null;
+      state.businessId = null;
+      renderPage();
     }
   });
 } else {
   updateAccountUi(null);
 }
+
 
 renderPage();
 checkApi();
