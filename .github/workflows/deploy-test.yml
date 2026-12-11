@@ -1,6 +1,15 @@
 name: Deploy Business Studio test
 
 on:
+  push:
+    branches:
+      - staging
+    paths:
+      - ".github/workflows/deploy-test.yml"
+      - "src/**"
+      - "public/**"
+      - "wrangler.test.jsonc"
+      - "package.json"
   workflow_dispatch:
 
 permissions:
