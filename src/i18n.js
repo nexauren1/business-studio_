@@ -40,7 +40,7 @@ export function getLocalePath(pathname,locale,origin=""){
  return origin+path;
 }
 export function translateHtml(html,locale){
- if(!dictionaries[locale]||locale==="en")return html;
+ if(!dictionaries[locale])return html;
  let output=html;
  output=output.replace(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,(whole,json)=>{
   try{return whole.replace(json,JSON.stringify(translateJson(JSON.parse(json),locale)));}catch{return whole;}
