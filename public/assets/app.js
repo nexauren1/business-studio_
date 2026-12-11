@@ -80,10 +80,18 @@ async function saveDocumentToCloud(data) {
   if (!state.authUser || !state.businessId) return;
   let clientId = null;
   if (data.client) {
-    const client = await apiRequest("/api/clients", { method:"POST", body:JSON.stringify({
-      businessId:state.businessId,name:data.client,email:data.email || null
-    })});
-    clientId = client.id;
+    const existing = await apiRequest("/api/clients?businessId=" + encodeURIComponent(state.businessId));
+    const match = (existing.clients || []).find(function(client) {
+      return client.name.toLowerCase() === data.client.toLowerCase() &&
+        (!data.email || String(client.email || "").toLowerCase() === data.email.toLowerCase());
+    });
+    if (match) clientId = match.id;
+    else {
+      const client = await apiRequest("/api/clients", { method:"POST", body:JSON.stringify({
+        businessId:state.businessId,name:data.client,email:data.email || null
+      })});
+      clientId = client.id;
+    }
   }
   const exponent = exponentByCurrency[data.currency] === undefined ? 2 : exponentByCurrency[data.currency];
   const payload = {
