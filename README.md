@@ -108,7 +108,7 @@ API endpoints currently implemented:
 - `GET/POST /api/documents?businessId=...` — list or create documents and line items.
 - `GET /api/documents/:id` — read an owned document with its items, tax components and payments.\n- `POST /api/documents/:id/payments` — record an invoice payment, update the paid balance and mark the invoice paid when its balance reaches zero.
 
-Private API operations require a valid Firebase ID token in the `Authorization: Bearer` header. The workspace now loads the Firebase Web SDK, supports Google sign-in and email/password sign-in or account creation, creates or loads the user's business record in D1, syncs business profile edits, and saves documents and matching client records to D1. The Firebase Authentication providers must be enabled in the Firebase console, and the test hostname must be added under Authentication > Settings > Authorized domains.
+Private API operations require a valid Firebase ID token in the `Authorization: Bearer` header. The workspace now loads the Firebase Web SDK, supports Google sign-in and email/password sign-in or account creation, creates or loads the user's business record in D1, syncs business profile edits, and saves documents and matching client records to D1. Before testing, open Firebase Console > Authentication > Sign-in method and enable Google and Email/Password. Then open Authentication > Settings > Authorized domains and add `businesstest.nexaurenstory.com` (or the exact hostname assigned to the test Worker). The Firebase project currently configured here is for test only; do not reuse it as the production identity project.
 
 ## Local development
 
