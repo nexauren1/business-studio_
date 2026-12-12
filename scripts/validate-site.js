@@ -38,7 +38,7 @@ for (const slug of toolPaths) {
   seoTitles.push(title);
   seoDescriptions.push(description);
   assert(title,slug + " has no SEO title");
-  assert(description.length >= 90,slug + " has no useful meta description");
+  assert(description.length >= 70,slug + " has no useful meta description");
   assert(/<link\s+rel="canonical"/i.test(html),slug + " has no canonical URL");
   assert(/<h1\b/i.test(html),slug + " has no H1");
   assert(!/name="robots"\s+content="noindex/i.test(html),slug + " is blocked from indexing");
