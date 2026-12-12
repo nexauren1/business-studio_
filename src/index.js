@@ -515,12 +515,13 @@ export default {
         html = html.replace(/<\/head>/i, '<script id="bs-language-runtime" src="/assets/i18n.js" defer></script></head>');
       }
 
-      const measurementId = text(env.GA_MEASUREMENT_ID, 40);
       const analyticsPage = url.pathname.startsWith("/tools/") || url.pathname.startsWith("/legal/");
-      if (env.APP_ENV === "production" && analyticsPage && measurementId &&
-          /^G-[A-Z0-9]+$/i.test(measurementId) && !html.includes('id="bs-ga-config"')) {
+      if (env.APP_ENV === "production" && analyticsPage && !html.includes('id="bs-analytics-consent"')) {
+        const firebaseConfigScript = html.includes('src="/assets/firebase-init.js"')
+          ? ""
+          : '<script id="bs-firebase-config" src="/assets/firebase-init.js" defer></script>';
         const analyticsIntegration =
-          '<script id="bs-ga-config">window.BUSINESS_STUDIO_GA_ID=' + JSON.stringify(measurementId) + ';</script>' +
+          firebaseConfigScript +
           '<link rel="stylesheet" href="/assets/analytics-consent.css">' +
           '<script id="bs-analytics-consent" src="/assets/analytics-consent.js" defer></script>';
         html = html.replace(/<\/head>/i, analyticsIntegration + "</head>");
