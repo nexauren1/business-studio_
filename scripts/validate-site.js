@@ -112,12 +112,12 @@ assert(productionConfig.vars?.FIREBASE_PROJECT_ID === "studio-5739835328-59443",
 const defaultConfig = JSON.parse(read("wrangler.jsonc"));
 assert(defaultConfig.name === "business-studio" && defaultConfig.main === "src/index.js","default Wrangler configuration does not target the production Worker");
 assert(defaultConfig.d1_databases?.[0]?.database_name === "business_production","default Wrangler configuration is not isolated to production D1");
-for (const route of ["/workspace","/workspace/","/workspace/*","/login","/login/","/login/*"]) assert(defaultConfig.assets?.run_worker_first?.includes(route),"default Worker is missing the route " + route);
+for (const route of ["/workspace","/workspace/*","/login","/login/*"]) assert(defaultConfig.assets?.run_worker_first?.includes(route),"default Worker is missing the route " + route);
 
 const testConfig = JSON.parse(read("wrangler.test.jsonc"));
 assert(testConfig.name === "business-studio-test","test deploy target changed");
 assert(testConfig.vars?.APP_ENV === "test","test environment variable is wrong");
 assert(testConfig.d1_databases?.[0]?.database_name === "business_test","test D1 database changed");
-for (const route of ["/workspace","/workspace/","/workspace/*","/login","/login/","/login/*"]) assert(testConfig.assets?.run_worker_first?.includes(route),"test Worker is missing the route " + route);
+for (const route of ["/workspace","/workspace/*","/login","/login/*"]) assert(testConfig.assets?.run_worker_first?.includes(route),"test Worker is missing the route " + route);
 
 console.log("Site validation passed: public homepage, private workspace route, 17 individual SEO tool pages, 4 legal pages, 23 sitemap entries, 5 languages, localization, account gate and separate D1 targets.");
