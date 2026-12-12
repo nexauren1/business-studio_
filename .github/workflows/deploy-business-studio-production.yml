@@ -1,0 +1,122 @@
+name: Deploy Business Studio production
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "public/**"
+      - "scripts/**"
+      - "migrations/**"
+      - "wrangler.jsonc"
+      - "wrangler.production.jsonc"
+      - "package.json"
+      - ".github/workflows/deploy-business-studio-production.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: business-studio-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-production:
+    name: Deploy production Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Validate application
+        run: npm run build
+
+      - name: Confirm production deployment target
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const production = JSON.parse(fs.readFileSync("wrangler.production.jsonc", "utf8"));
+          const defaultConfig = JSON.parse(fs.readFileSync("wrangler.jsonc", "utf8"));
+          const test = JSON.parse(fs.readFileSync("wrangler.test.jsonc", "utf8"));
+          const expectedId = "b41ff4f3-ad44-4580-850a-2f3f6907290b";
+          for (const [label, config] of [["production", production], ["default", defaultConfig]]) {
+            const database = config.d1_databases?.[0];
+            if (config.name !== "business-studio" ||
+                config.main !== "src/index.js" ||
+                config.vars?.APP_ENV !== "production" ||
+                config.vars?.FIREBASE_PROJECT_ID !== "studio-5739835328-59443" ||
+                config.d1_databases?.length !== 1 ||
+                database?.database_name !== "business_production" ||
+                database?.database_id !== expectedId) {
+              throw new Error("Safety check failed: " + label + " config is not the expected production Worker and D1.");
+            }
+          }
+          const testDatabase = test.d1_databases?.[0];
+          if (test.name !== "business-studio-test" ||
+              test.vars?.APP_ENV !== "test" ||
+              testDatabase?.database_name !== "business_test" ||
+              testDatabase?.database_id === expectedId) {
+            throw new Error("Safety check failed: the test environment is not isolated.");
+          }
+          if (!process.env.CLOUDFLARE_ACCOUNT_ID || !process.env.CLOUDFLARE_API_TOKEN) {
+            throw new Error("Cloudflare credentials are missing.");
+          }
+          const home = fs.readFileSync("public/index.html", "utf8");
+          const workspace = fs.readFileSync("public/workspace/index.html", "utf8");
+          if (!/name="robots"\s+content="index,follow/i.test(home) ||
+              !/name="robots"\s+content="noindex,nofollow/i.test(workspace)) {
+            throw new Error("Public homepage and private workspace indexing controls are incorrect.");
+          }
+          console.log("Confirmed target: business-studio / business_production. Test remains isolated.");
+          NODE
+
+      - name: Deploy production Worker
+        run: npm run deploy:production
+
+      - name: Verify production API and D1
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://business.nexaurenstory.com/api/health"
+          for attempt in {1..12}; do
+            STATUS="$(curl -sS -o health.json -w '%{http_code}' "$URL" || true)"
+            echo "Production health check attempt $attempt: HTTP $STATUS"
+            if [ "$STATUS" = "200" ]; then
+              node -e 'const h=require("./health.json"); if(h.status!=="ok"||h.database!=="connected"||h.schemaReady!==true||h.environment!=="production") throw new Error("Production Worker health check did not confirm the production environment and D1 schema."); console.log("Production Worker and production D1 are healthy.");'
+              break
+            fi
+            if [ "$attempt" = "12" ]; then cat health.json || true; echo "Production health check failed."; exit 1; fi
+            sleep 5
+          done
+
+      - name: Verify public indexing and private workspace headers
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS https://business.nexaurenstory.com/ -o homepage.html
+          grep -Eiq '<meta name="robots" content="index,follow' homepage.html
+          curl -fsS https://business.nexaurenstory.com/tools/free-invoice-generator/ -o tool-page.html
+          grep -Eiq '<title>Free Invoice Generator' tool-page.html
+          curl -fsS https://business.nexaurenstory.com/sitemap.xml -o sitemap.xml
+          grep -q '<loc>https://business.nexaurenstory.com/</loc>' sitemap.xml
+          curl -sS -D workspace.headers -o workspace.html https://business.nexaurenstory.com/workspace/
+          grep -Eiq '^x-robots-tag:[[:space:]]*noindex' workspace.headers
+          grep -Eiq '<meta name="robots" content="noindex,nofollow"' workspace.html
+          echo "Public homepage and tool page are indexable; private workspace remains noindex."
