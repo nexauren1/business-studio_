@@ -22,7 +22,9 @@
       "/pt/*",
       "/es/*",
       "/fr/*",
-      "/zh/*"
+      "/zh/*",
+      "/workspace/*",
+      "/login/*"
     ],
     "html_handling": "auto-trailing-slash"
   },
