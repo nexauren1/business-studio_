@@ -47,7 +47,7 @@ The D1 database IDs are stored in their respective Wrangler config files. Never 
 
 The repository root contains `wrangler.jsonc` as the default production configuration. It explicitly declares `main: "src/index.js"`, the production D1 database and the `ASSETS` binding. This is important when the Cloudflare dashboard runs `npx wrangler deploy` without a `--config` argument: Wrangler must load a config with a Worker entry point rather than infer an assets-only deployment.
 
-Production Worker:
+Test Worker:
 - Branch: `staging`
 - Build command: `npm run build`
 - Deploy command: `npm run deploy:test`
