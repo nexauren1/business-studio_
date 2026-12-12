@@ -66,10 +66,13 @@ assert(loginScript.includes("signInWithEmailAndPassword") && loginScript.include
 const worker = read("src/index.js");
 assert(worker.includes("translateHtml(html, locale, publicUrl)"),"Worker is not server-rendering translations and metadata");
 assert(worker.includes('hreflang="'),"Worker is missing locale alternates");
-assert(worker.includes("env.GA_MEASUREMENT_ID"),"Worker is missing the GA4 measurement ID integration");
+assert(worker.includes('/assets/firebase-init.js'),"Worker is missing the shared Firebase Web configuration for Analytics");
 assert(worker.includes('id="bs-analytics-consent"'),"Worker is missing the consent-gated analytics script");
 const analytics = read("public/assets/analytics-consent.js");
 assert(analytics.includes("nexauren-business-studio.analytics-consent.v1"),"analytics consent preference is not persisted");
+assert(analytics.includes("firebase-analytics.js") && analytics.includes("isSupported"),"Firebase Analytics SDK is not loaded safely");
+assert(analytics.includes("BUSINESS_STUDIO_FIREBASE_CONFIG") || worker.includes("/assets/firebase-init.js"),"Firebase Web config is not connected to Analytics");
+assert(analytics.includes("setConsent") && analytics.includes("setAnalyticsCollectionEnabled"),"Firebase Analytics consent controls are incomplete");
 assert(analytics.includes('writeConsent("denied")') && analytics.includes('writeConsent("granted")'),"analytics consent controls are incomplete");
 assert(analytics.includes('document.querySelectorAll("[data-manage-analytics]")'),"cookie policy cannot reopen analytics settings");
 const productionConfig = JSON.parse(read("wrangler.production.jsonc"));
