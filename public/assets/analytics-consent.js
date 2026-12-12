@@ -11,7 +11,7 @@
       title: "Your privacy choices",
       body: "Business Studio uses optional Google Analytics to understand visits to public tools and information pages. Analytics stays off unless you accept.",
       accept: "Accept analytics",
-      reject: "Reject optional",
+      reject: "Reject analytics",
       policy: "Cookie policy"
     },
     pt: {
@@ -116,7 +116,8 @@
 
     const policy = document.createElement("a");
     policy.className = "bs-consent-banner__policy";
-    policy.href = "/legal/cookie-policy/";
+    const policyLocale = language === "zh-cn" ? "zh" : language;
+    policy.href = policyLocale === "en" ? "/legal/cookie-policy/" : "/" + policyLocale + "/legal/cookie-policy/";
     policy.textContent = labels.policy;
 
     const actions = document.createElement("div");
