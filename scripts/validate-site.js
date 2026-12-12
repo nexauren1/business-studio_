@@ -90,6 +90,7 @@ assert(loginScript.includes("signInWithEmailAndPassword") && loginScript.include
 const worker = read("src/index.js");
 assert(worker.includes("translateHtml(html, locale, publicUrl)"),"Worker is not server-rendering translations and metadata");
 assert(worker.includes('url.pathname === "/"'),"Worker does not apply SEO metadata to the public homepage");
+assert(worker.includes('const analyticsPage = url.pathname === "/"'),"Firebase Analytics consent is not included on the public homepage");
 assert(worker.includes('headers.set("X-Robots-Tag","noindex, nofollow")'),"private pages do not receive a noindex response header");
 assert(worker.includes('url.pathname.startsWith("/workspace/")'),"Worker does not recognise the private workspace route");
 assert(worker.includes('"@type":"WebApplication"'),"Worker is missing the per-tool WebApplication structured data");
