@@ -455,6 +455,9 @@ export default {
     headers.set("Referrer-Policy","strict-origin-when-cross-origin");
     headers.set("X-Frame-Options","DENY");
     if ((env.APP_ENV || "test") !== "production") headers.set("X-Robots-Tag","noindex, nofollow");
+    const privatePage = url.pathname === "/workspace" || url.pathname.startsWith("/workspace/") ||
+      url.pathname === "/login" || url.pathname.startsWith("/login/");
+    if (privatePage) headers.set("X-Robots-Tag","noindex, nofollow");
 
     let body = response.body;
     const contentType = headers.get("content-type") || "";
@@ -495,7 +498,7 @@ export default {
         }
       }
 
-      const indexablePage = url.pathname.startsWith("/tools/") || url.pathname.startsWith("/legal/");
+      const indexablePage = url.pathname === "/" || url.pathname.startsWith("/tools/") || url.pathname.startsWith("/legal/");
       if (indexablePage) {
         const canonicalUrl = publicUrl.origin + publicUrl.pathname;
         const canonicalTag = html.match(/<link\s+rel=["']canonical["']\s+href=["'][^"']*["'][^>]*>/i);
