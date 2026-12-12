@@ -116,7 +116,13 @@ jobs:
           grep -Eiq '<title>Free Invoice Generator' tool-page.html
           curl -fsS https://business.nexaurenstory.com/sitemap.xml -o sitemap.xml
           grep -q '<loc>https://business.nexaurenstory.com/</loc>' sitemap.xml
-          curl -sS -D workspace.headers -o workspace.html https://business.nexaurenstory.com/workspace/
+          WORKSPACE_STATUS="$(curl -sS -L -D workspace.headers -o workspace.html -w '%{http_code}' https://business.nexaurenstory.com/workspace/)"
+          echo "Workspace final HTTP status: $WORKSPACE_STATUS"
+          echo "--- Workspace response headers ---"
+          cat workspace.headers
+          echo "--- Workspace robots meta ---"
+          grep -Eio '<meta name="robots"[^>]*>' workspace.html || true
+          test "$WORKSPACE_STATUS" = "200"
           grep -Eiq '^x-robots-tag:[[:space:]]*noindex' workspace.headers
           grep -Eiq '<meta name="robots" content="noindex,nofollow"' workspace.html
-          echo "Public homepage and tool page are indexable; private workspace remains noindex."
+          echo "Public homepage and tool page are indexable; private workspace is noindex in both HTML and response headers."
