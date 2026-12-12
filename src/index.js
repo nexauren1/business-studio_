@@ -518,7 +518,7 @@ export default {
         html = html.replace(/<\/head>/i, '<script id="bs-language-runtime" src="/assets/i18n.js" defer></script></head>');
       }
 
-      const analyticsPage = url.pathname.startsWith("/tools/") || url.pathname.startsWith("/legal/");
+      const analyticsPage = url.pathname === "/" || url.pathname.startsWith("/tools/") || url.pathname.startsWith("/legal/");
       if (env.APP_ENV === "production" && analyticsPage && !html.includes('id="bs-analytics-consent"')) {
         const firebaseConfigScript = html.includes('src="/assets/firebase-init.js"')
           ? ""
