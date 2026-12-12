@@ -70,9 +70,11 @@ assert(sitemap.includes("xmlns:xhtml="),"sitemap is missing the XHTML namespace 
 assert(urlBlocks[0].includes("<loc>https://business.nexaurenstory.com/</loc>"),"sitemap must include the public homepage first");
 
 const home = read("public/index.html");
-assert(/<title>[^<]*Business Tools[^<]*<\/title>/i.test(home),"public homepage has no search-focused title");
+assert(/<title>Free Business Tools &amp; Calculators \| Business Studio<\/title>/i.test(home),"public homepage title is not search-focused");
+assert(/name="description"\s+content="Free online business calculators/i.test(home),"public homepage description does not describe the free calculator offer");
 assert(/name="robots"\s+content="index,follow/i.test(home),"public homepage must be indexable");
-assert(/<h1\b/i.test(home),"public homepage must have an H1");
+assert(/<h1\b[^>]*>Free business tools\./i.test(home),"public homepage H1 must identify the site as business tools");
+assert(home.includes('"@type":"ItemList"') && home.includes("Featured Free Business Calculators"),"public homepage is missing its featured calculator ItemList schema");
 assert(home.includes('rel="canonical" href="https://business.nexaurenstory.com/"'),"public homepage canonical URL is incorrect");
 const root = read("public/workspace/index.html");
 assert(root.includes('class="app-shell" style="visibility:hidden"'),"workspace shell must remain hidden before authentication");
