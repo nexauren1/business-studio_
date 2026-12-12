@@ -93,7 +93,8 @@ assert(worker.includes('url.pathname === "/"'),"Worker does not apply SEO metada
 assert(worker.includes('const analyticsPage = url.pathname === "/"'),"Firebase Analytics consent is not included on the public homepage");
 assert(worker.includes('headers.set("X-Robots-Tag","noindex, nofollow")'),"private pages do not receive a noindex response header");
 assert(worker.includes('url.pathname.startsWith("/workspace/")'),"Worker does not recognise the private workspace route");
-assert(worker.includes('assetRequestUrl.pathname = "/workspace/index.html"'),"Worker does not explicitly resolve the private workspace index file");
+assert(worker.includes("const response = await env.ASSETS.fetch(request)"),"Worker is not using the configured Assets directory index handling");
+assert(!worker.includes('assetRequestUrl.pathname = "/workspace/index.html"'),"Worker must not rewrite directory requests to index.html and trigger slash redirects");
 assert(worker.includes('"@type":"WebApplication"'),"Worker is missing the per-tool WebApplication structured data");
 assert(worker.includes('hreflang="'),"Worker is missing locale alternates");
 assert(worker.includes('/assets/firebase-init.js'),"Worker is missing the shared Firebase Web configuration for Analytics");
