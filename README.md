@@ -104,7 +104,7 @@ Test Firebase project configured for this repository:
 
 The same Firebase Authentication project is used by the current test and production configurations; each environment still writes business records to its own D1 database. The production Worker receives `FIREBASE_PROJECT_ID=studio-5739835328-59443`.
 
-The public Web SDK configuration is loaded from `public/assets/firebase-init.js`. The browser loads the modular Firebase JavaScript SDK v13.4.0 from the official Firebase CDN. Firebase Web API keys identify the project and are not server credentials; keep service-account private keys and other secrets out of the repository. The test project ID is also set in `wrangler.test.jsonc`. Production must use its own Firebase project and its own `FIREBASE_PROJECT_ID` variable before production deployment. No service-account private key is required by this token-verification flow.
+The public Web SDK configuration is loaded from `public/assets/firebase-init.js`. The browser loads the modular Firebase JavaScript SDK v13.4.0 from the official Firebase CDN. Firebase Web API keys identify the project and are not server credentials; keep service-account private keys and other secrets out of the repository. The test project ID is also set in `wrangler.test.jsonc`. Production currently uses the same Firebase Authentication project ID as test, as requested. Keep the D1 databases separate; authentication identity is shared, but business records remain environment-isolated. No service-account private key is required by this token-verification flow.
 
 API endpoints currently implemented:
 - `GET /api/health` — confirms D1 connectivity and checks whether all expected migrations have been applied.
