@@ -45,6 +45,8 @@ The D1 database IDs are stored in their respective Wrangler config files. Never 
 
 ## Cloudflare Git build settings
 
+The repository root contains `wrangler.jsonc` as the default production configuration. It explicitly declares `main: "src/index.js"`, the production D1 database and the `ASSETS` binding. This is necessary for the dashboard's `npx wrangler deploy` command to deploy a Worker with server code instead of an assets-only project.
+
 Test Worker:
 - Branch: `staging`
 - Build command: `npm run build`
@@ -54,10 +56,14 @@ Test Worker:
 Production Worker:
 - Branch: `main`
 - Build command: `npm run build`
-- Deploy command: `npm run deploy:production`
+- Deploy command: `npx wrangler deploy` (uses the root `wrangler.jsonc`) or `npm run deploy:production`
 - Root directory: repository root
 
 The `assets.html_handling` setting uses automatic trailing-slash handling. Tool directory URLs resolve to their matching `index.html` files.
+
+## Google Analytics 4
+
+The Worker can inject Google Analytics 4 on public tool and legal pages after a visitor accepts optional analytics. It never loads GA4 on the private workspace or sign-in page. Set `GA_MEASUREMENT_ID` in the production Wrangler configuration to the site's GA4 web-stream ID (format `G-...`). The ID is not a secret. Analytics remains inactive until a valid measurement ID is supplied.
 
 ## D1 migrations
 
@@ -89,14 +95,14 @@ Never apply experimental migrations directly to production. Migrations are addit
 
 The Worker verifies Firebase ID tokens before accessing private business data. It checks RS256 signatures against Google's published Firebase signing certificates, and validates the token audience, issuer and time claims. The verified token subject is the only user identity used for ownership checks.
 
-Test Firebase project configured for this repository:
+Firebase project configured for both environments:
 
 - Project name: `Nexauren business`
 - Project ID: `studio-5739835328-59443`
 - Web app nickname: `Business studio`
 - Test Worker variable: `FIREBASE_PROJECT_ID=studio-5739835328-59443`
 
-The public Web SDK configuration is loaded from `public/assets/firebase-init.js`. The browser loads the modular Firebase JavaScript SDK v13.4.0 from the official Firebase CDN. Firebase Web API keys identify the project and are not server credentials; keep service-account private keys and other secrets out of the repository. The test project ID is also set in `wrangler.test.jsonc`. Production must use its own Firebase project and its own `FIREBASE_PROJECT_ID` variable before production deployment. No service-account private key is required by this token-verification flow.
+The public Web SDK configuration is loaded from `public/assets/firebase-init.js`. The browser loads the modular Firebase JavaScript SDK v13.4.0 from the official Firebase CDN. Firebase Web API keys identify the project and are not server credentials; keep service-account private keys and other secrets out of the repository. The same project ID is set in `wrangler.test.jsonc` and `wrangler.production.jsonc`, as requested. Firebase Authentication identity is shared; business records remain isolated in the separate test and production D1 databases. No service-account private key is required by this token-verification flow.
 
 API endpoints currently implemented:
 - `GET /api/health` — confirms D1 connectivity and checks whether all expected migrations have been applied.
@@ -108,7 +114,7 @@ API endpoints currently implemented:
 - `GET/POST /api/documents?businessId=...` — list or create documents and line items.
 - `GET /api/documents/:id` — read an owned document with its items, tax components and payments.\n- `POST /api/documents/:id/payments` — record an invoice payment, update the paid balance and mark the invoice paid when its balance reaches zero.
 
-Private API operations require a valid Firebase ID token in the `Authorization: Bearer` header. The workspace now loads the Firebase Web SDK, supports Google sign-in and email/password sign-in or account creation, creates or loads the user's business record in D1, syncs business profile edits, and saves documents and matching client records to D1. Before testing, open Firebase Console > Authentication > Sign-in method and enable Google and Email/Password. Then open Authentication > Settings > Authorized domains and add `businesstest.nexaurenstory.com` (or the exact hostname assigned to the test Worker). The Firebase project currently configured here is for test only; do not reuse it as the production identity project.
+Private API operations require a valid Firebase ID token in the `Authorization: Bearer` header. The workspace now loads the Firebase Web SDK, supports Google sign-in and email/password sign-in or account creation, creates or loads the user's business record in D1, syncs business profile edits, and saves documents and matching client records to D1. Before testing, open Firebase Console > Authentication > Sign-in method and enable Google and Email/Password. Then open Authentication > Settings > Authorized domains and add `businesstest.nexaurenstory.com` (or the exact hostname assigned to the test Worker). The same Authentication project is intentionally shared between test and production. Add both the test and production hostnames to Firebase Authentication's authorised domains.
 
 ## Local development
 

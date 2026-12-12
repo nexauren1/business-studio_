@@ -1,0 +1,74 @@
+.bs-consent-banner {
+  position: fixed;
+  z-index: 99999;
+  right: 24px;
+  bottom: 24px;
+  width: min(440px, calc(100vw - 32px));
+  padding: 22px;
+  color: #edf5fb;
+  background: #101923;
+  border: 1px solid rgba(151, 184, 207, .24);
+  border-radius: 18px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .38);
+  font: inherit;
+}
+.bs-consent-banner__title {
+  margin: 0 0 9px;
+  color: #fff;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.bs-consent-banner__message {
+  margin: 0 0 12px;
+  color: #c0ced9;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.bs-consent-banner__policy {
+  display: inline-block;
+  margin-bottom: 17px;
+  color: #8dd9ff;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bs-consent-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.bs-consent-banner__button {
+  min-height: 42px;
+  flex: 1 1 150px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bs-consent-banner__button--primary {
+  color: #07151d;
+  background: #8dd9ff;
+}
+.bs-consent-banner__button--secondary {
+  color: #e4edf4;
+  background: transparent;
+  border-color: rgba(195, 216, 231, .28);
+}
+.bs-consent-banner__button:focus-visible,
+.bs-consent-banner__policy:focus-visible {
+  outline: 2px solid #8dd9ff;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .bs-consent-banner {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: auto;
+    padding: 18px;
+    border-radius: 16px;
+  }
+}

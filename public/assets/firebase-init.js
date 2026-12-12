@@ -1,5 +1,5 @@
 /*
- * Public Firebase Web configuration for the Business Studio test environment.
+ * Public Firebase Web configuration shared by the Business Studio test and production environments.
  * Firebase API keys identify the web app; they are not server credentials.
  * Access to private data is enforced by Firebase Authentication and the Worker.
  */

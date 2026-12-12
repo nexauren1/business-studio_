@@ -1,0 +1,86 @@
+name: Production D1 migrations
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/production-d1-migrations.yml"
+      - "migrations/**"
+      - "wrangler.jsonc"
+      - "wrangler.production.jsonc"
+      - "package.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: business-studio-production-d1-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrate-production:
+    name: Apply migrations to business_production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Validate application
+        run: npm run build
+
+      - name: Confirm production database target
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const expectedId = "b41ff4f3-ad44-4580-850a-2f3f6907290b";
+          const production = JSON.parse(fs.readFileSync("wrangler.production.jsonc", "utf8"));
+          const defaultConfig = JSON.parse(fs.readFileSync("wrangler.jsonc", "utf8"));
+          const test = JSON.parse(fs.readFileSync("wrangler.test.jsonc", "utf8"));
+          for (const [label, config] of [["production", production], ["default", defaultConfig]]) {
+            const database = config.d1_databases?.[0];
+            if (config.name !== "business-studio" ||
+                config.vars?.APP_ENV !== "production" ||
+                config.d1_databases?.length !== 1 ||
+                database?.database_name !== "business_production" ||
+                database?.database_id !== expectedId) {
+              throw new Error("Safety check failed: " + label + " config does not target business_production.");
+            }
+          }
+          const testDatabase = test.d1_databases?.[0];
+          if (test.name !== "business-studio-test" ||
+              test.vars?.APP_ENV !== "test" ||
+              testDatabase?.database_name !== "business_test" ||
+              testDatabase?.database_id === expectedId) {
+            throw new Error("Safety check failed: test database is not isolated from production.");
+          }
+          if (!process.env.CLOUDFLARE_ACCOUNT_ID || !process.env.CLOUDFLARE_API_TOKEN) {
+            throw new Error("Cloudflare account credentials are missing from GitHub Actions secrets.");
+          }
+          console.log("Confirmed target: business-studio / business_production. Test database is separate.");
+          NODE
+
+      - name: Show pending production migrations
+        run: npx wrangler d1 migrations list business_production --remote --config wrangler.production.jsonc
+
+      - name: Apply production D1 migrations
+        run: npm run db:migrate:production
+
+      - name: Verify production migration state
+        run: npx wrangler d1 migrations list business_production --remote --config wrangler.production.jsonc
