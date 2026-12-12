@@ -1,0 +1,75 @@
+import fs from "node:fs";
+import path from "node:path";
+import { dictionaries, wordMaps, supportedLanguages } from "../src/i18n-data.js";
+import { getLocalePath, translateHtml, translateText } from "../src/i18n.js";
+
+const fail = message => { throw new Error("Site validation failed: " + message); };
+const assert = (condition,message) => { if (!condition) fail(message); };
+const read = file => fs.readFileSync(new URL("../" + file, import.meta.url),"utf8");
+
+const languages = ["en","pt","es","fr","zh"];
+assert(JSON.stringify(supportedLanguages) === JSON.stringify(languages),"expected exactly five supported languages");
+for (const language of languages.slice(1)) {
+  assert(Object.keys(dictionaries[language] || {}).length >= 500,language + " phrase dictionary is incomplete");
+  assert(Object.keys(wordMaps[language] || {}).length >= 350,language + " word map is incomplete");
+  assert(getLocalePath("/tools/",language) === "/" + language + "/tools/",language + " tools path is incorrect");
+  assert(translateText("Business tools",language) !== "Business tools",language + " phrase translation failed");
+  assert(translateText("First, sign in or create your account. Then you can open your workspace.",language) !== "First, sign in or create your account. Then you can open your workspace.",language + " login phrase was not translated");
+  const sample = '<!doctype html><html lang="en"><head><title>Free Business Tools</title><meta property="og:url" content="https://business.nexaurenstory.com/tools/"><meta name="description" content="Free business tools and calculators."></head><body><a href="/tools/">Business tools</a><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Free Business Tools","url":"https://business.nexaurenstory.com/tools/"}</script></body></html>';
+  const translated = translateHtml(sample,language,new URL("https://business.nexaurenstory.com/" + language + "/tools/"));
+  assert(translated.includes('<html lang="' + (language === "zh" ? "zh-CN" : language) + '">'),language + " HTML lang attribute is wrong");
+  assert(translated.includes('href="/' + language + '/tools/"'),language + " internal anchor was not localized in HTML");
+  assert(translated.includes('content="https://business.nexaurenstory.com/tools/"'),language + " metadata URL was corrupted");
+  assert(translated.includes('https://business.nexaurenstory.com/' + language + '/tools/'),language + " structured data URL was not localized");
+}
+
+const toolPaths = [
+ "free-invoice-generator","free-quote-generator","free-receipt-generator","profit-margin-calculator",
+ "markup-calculator","break-even-calculator","vat-calculator","hourly-rate-calculator","discount-calculator",
+ "commission-calculator","loan-payment-calculator","cash-runway-calculator","sales-growth-calculator",
+ "inventory-turnover-calculator","net-profit-calculator","unit-cost-calculator","sales-tax-calculator"
+];
+for (const slug of toolPaths) {
+  const html = read("public/tools/" + slug + "/index.html");
+  assert(/<title>[^<]+<\/title>/i.test(html),slug + " has no SEO title");
+  assert(/<meta\s+name="description"\s+content="[^"]+"/i.test(html),slug + " has no meta description");
+  assert(/<link\s+rel="canonical"/i.test(html),slug + " has no canonical URL");
+  assert(/<h1\b/i.test(html),slug + " has no H1");
+  assert(!/name="robots"\s+content="noindex/i.test(html),slug + " is blocked from indexing");
+}
+const collection = read("public/tools/index.html");
+assert((collection.match(/"@type":"ListItem"/g) || []).length === 17,"tool directory schema must list 17 tools");
+assert(collection.includes('"@type":"CollectionPage"'),"tool directory has no CollectionPage schema");
+
+const sitemap = read("public/sitemap.xml");
+const urlBlocks = sitemap.match(/<url>[\s\S]*?<\/url>/g) || [];
+assert(urlBlocks.length === 22,"sitemap must include the tools directory, 17 tools and four legal pages");
+for (const [index,block] of urlBlocks.entries()) {
+  for (const tag of ["en","pt","es","fr","zh-CN","x-default"]) {
+    assert(block.includes('hreflang="' + tag + '"'),"sitemap URL entry " + (index + 1) + " is missing " + tag);
+  }
+}
+assert(sitemap.includes("xmlns:xhtml="),"sitemap is missing the XHTML namespace required for hreflang alternates");
+
+const root = read("public/index.html");
+assert(root.includes('class="app-shell" style="visibility:hidden"'),"workspace shell must remain hidden before authentication");
+assert(/name="robots"\s+content="noindex,nofollow"/i.test(root),"private workspace entry must not be indexed");
+const app = read("public/assets/app.js");
+assert(app.includes('window.location.replace(loginUrl())'),"unauthenticated users must be redirected to login");
+assert(app.includes('if (shell) shell.style.visibility = "visible"'),"workspace is only revealed after auth state is confirmed");
+const loginPage = read("public/login/index.html");
+const loginScript = read("public/assets/login.js");
+assert(/name="robots"\s+content="noindex,follow"/i.test(loginPage),"login page must be noindex");
+assert(loginPage.includes('data-choice="signin"') && loginPage.includes('data-choice="signup"'),"login page must begin with sign-in or create-account choice");
+assert(loginScript.includes("signInWithEmailAndPassword") && loginScript.includes("createUserWithEmailAndPassword") && loginScript.includes("signInWithPopup"),"login methods are incomplete");
+
+const worker = read("src/index.js");
+assert(worker.includes("translateHtml(html, locale, publicUrl)"),"Worker is not server-rendering translations and metadata");
+assert(worker.includes('hreflang="'),"Worker is missing locale alternates");
+
+const testConfig = JSON.parse(read("wrangler.test.jsonc"));
+assert(testConfig.name === "business-studio-test","test deploy target changed");
+assert(testConfig.vars?.APP_ENV === "test","test environment variable is wrong");
+assert(testConfig.d1_databases?.[0]?.database_name === "business_test","test D1 database changed");
+
+console.log("Site validation passed: 17 tool pages, 4 legal pages, 22 sitemap entries, 5 languages, localized anchors, metadata, login gate and test-only deployment target.");
