@@ -83,7 +83,10 @@ function updateAccountUi(user) {
   avatar.textContent = user ? (user.displayName || user.email || "B").slice(0,1).toUpperCase() : "G";
   action.setAttribute("aria-label", user ? "Sign out of Business Studio" : "Sign in to Business Studio");
   const topAuth = document.getElementById("top-auth");
-  if (topAuth) topAuth.hidden = true;
+  if (topAuth) {
+    topAuth.hidden = Boolean(user);
+    topAuth.style.display = user ? "none" : "";
+  }
 }
 function showAuthDialog() {
   openModal("Sign in to Business Studio",
