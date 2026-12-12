@@ -82,7 +82,10 @@ export function translateHtml(html,locale,publicUrl){
  });
  output=output.replace(/>([^<>]+)</g,(whole,text)=>">"+translateText(text,locale)+"<");
  output=output.replace(/\b(placeholder|aria-label|alt|title|content|value)=(["'])(.*?)\2/gi,
-  (whole,attr,quote,value)=>attr+"="+quote+translateText(value,locale)+quote);
+  (whole,attr,quote,value)=>{
+    if (attr.toLowerCase()==="content" && /^(https?:\/\/|mailto:|tel:)/i.test(value.trim())) return whole;
+    return attr+"="+quote+translateText(value,locale)+quote;
+  });
  output=output.replace(/<html([^>]*)>/i,(whole,attrs)=>{
   const lang=locale==="zh"?"zh-CN":locale;
   return "<html"+attrs.replace(/\slang=["'][^"']*["']/i,"")+' lang="'+lang+'">';

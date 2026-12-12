@@ -83,6 +83,23 @@ function addSwitcher(){
 }
 function run(){if(!serverRendered)applyTranslation(document.body);setMeta();localizeLinks();addSwitcher();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
-const observer=new MutationObserver(records=>{records.forEach(r=>{r.addedNodes.forEach(n=>{if(n.nodeType===Node.TEXT_NODE){const t=translateText(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t;}else if(n.nodeType===Node.ELEMENT_NODE)applyTranslation(n);});});localizeLinks();});
+const observer=new MutationObserver(records=>{
+ records.forEach(record=>{
+  if(record.type==="characterData" && record.target.nodeType===Node.TEXT_NODE){
+   const node=record.target;
+   if(node.parentElement && !["SCRIPT","STYLE","NOSCRIPT","TEXTAREA","CODE","PRE"].includes(node.parentElement.tagName)){
+    const translated=translateText(node.nodeValue);
+    if(translated!==node.nodeValue)node.nodeValue=translated;
+   }
+  }
+  record.addedNodes.forEach(node=>{
+   if(node.nodeType===Node.TEXT_NODE){
+    const translated=translateText(node.nodeValue);
+    if(translated!==node.nodeValue)node.nodeValue=translated;
+   }else if(node.nodeType===Node.ELEMENT_NODE)applyTranslation(node);
+  });
+ });
+ localizeLinks();
+});
 observer.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
