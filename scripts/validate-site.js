@@ -43,7 +43,11 @@ for (const slug of toolPaths) {
   assert(/<h1\b/i.test(html),slug + " has no H1");
   assert(!/name="robots"\s+content="noindex/i.test(html),slug + " is blocked from indexing");
   assert((html.match(/class="faq-item"/g) || []).length >= 2,slug + " has fewer than two page-specific FAQs");
-  assert(html.includes('/assets/tools.js'),slug + " has no interactive public tool script");
+  if (["free-invoice-generator","free-quote-generator","free-receipt-generator"].includes(slug)) {
+    assert(html.includes('href="/workspace/"'),slug + " does not link to the authenticated document workspace");
+  } else {
+    assert(html.includes('/assets/tools.js'),slug + " has no interactive public calculator script");
+  }
   assert(!html.includes("/assets/login.js"),slug + " should not require account sign-in to open the tool page");
 }
 assert(new Set(seoTitles).size === toolPaths.length,"tool pages must have unique SEO titles");
