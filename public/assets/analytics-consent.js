@@ -1,8 +1,8 @@
 (() => {
   "use strict";
 
-  const measurementId = window.BUSINESS_STUDIO_GA_ID;
-  if (typeof measurementId !== "string" || !/^G-[A-Z0-9]+$/i.test(measurementId)) return;
+  const config = window.BUSINESS_STUDIO_FIREBASE_CONFIG;
+  if (!config || !config.projectId || !config.appId) return;
 
   const consentKey = "nexauren-business-studio.analytics-consent.v1";
   const language = (document.documentElement.lang || "en").toLowerCase();
@@ -44,6 +44,9 @@
     }
   };
   const labels = copy[language] || copy.en;
+  let analyticsSdk = null;
+  let analyticsInstance = null;
+  let initialization = null;
 
   function readConsent() {
     try { return window.localStorage.getItem(consentKey); }
@@ -55,38 +58,53 @@
     catch (_) { /* The choice still applies for this page session. */ }
   }
 
-  function updateGoogleConsent(value) {
-    if (typeof window.gtag === "function") {
-      window.gtag("consent", "update", {
-        analytics_storage: value === "granted" ? "granted" : "denied",
-        ad_storage: "denied",
-        ad_user_data: "denied",
-        ad_personalization: "denied"
-      });
-    }
-  }
-
-  function loadAnalytics() {
-    if (window.__businessStudioAnalyticsLoaded) {
-      updateGoogleConsent("granted");
-      return;
-    }
-    window.__businessStudioAnalyticsLoaded = true;
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { window.dataLayer.push(arguments); };
-    window.gtag("consent", "default", {
-      analytics_storage: "denied",
+  function consentSettings(value) {
+    return {
+      analytics_storage: value === "granted" ? "granted" : "denied",
       ad_storage: "denied",
       ad_user_data: "denied",
       ad_personalization: "denied"
-    });
-    window.gtag("js", new Date());
-    updateGoogleConsent("granted");
-    window.gtag("config", measurementId);
-    const script = document.createElement("script");
-    script.async = true;
-    script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);
-    document.head.appendChild(script);
+    };
+  }
+
+  function applyConsent(value) {
+    if (!analyticsSdk || !analyticsInstance) return;
+    analyticsSdk.setConsent(consentSettings(value));
+    analyticsSdk.setAnalyticsCollectionEnabled(analyticsInstance, value === "granted");
+  }
+
+  async function loadAnalytics() {
+    if (analyticsInstance) {
+      applyConsent("granted");
+      return true;
+    }
+    if (initialization) return initialization;
+
+    initialization = (async () => {
+      try {
+        const [appSdk, analyticsModule] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js")
+        ]);
+
+        if (!(await analyticsModule.isSupported())) return false;
+
+        const existingApp = appSdk.getApps().find((app) => app.name === "[DEFAULT]");
+        const app = existingApp || appSdk.initializeApp(config);
+        analyticsInstance = analyticsModule.getAnalytics(app);
+        analyticsSdk = analyticsModule;
+        applyConsent("granted");
+        window.__businessStudioAnalyticsLoaded = true;
+        return true;
+      } catch (error) {
+        console.warn("Business Studio Analytics could not initialize.", error);
+        return false;
+      } finally {
+        initialization = null;
+      }
+    })();
+
+    return initialization;
   }
 
   function makeButton(text, className, action) {
@@ -125,13 +143,13 @@
     actions.append(
       makeButton(labels.reject, "bs-consent-banner__button bs-consent-banner__button--secondary", () => {
         writeConsent("denied");
-        updateGoogleConsent("denied");
+        applyConsent("denied");
         panel.remove();
       }),
       makeButton(labels.accept, "bs-consent-banner__button bs-consent-banner__button--primary", () => {
         writeConsent("granted");
-        loadAnalytics();
         panel.remove();
+        void loadAnalytics();
       })
     );
 
@@ -141,8 +159,9 @@
 
   function manageConsent(event) {
     if (event) event.preventDefault();
+    writeConsent(null);
     try { window.localStorage.removeItem(consentKey); } catch (_) {}
-    updateGoogleConsent("denied");
+    applyConsent("denied");
     showBanner();
   }
 
@@ -152,8 +171,9 @@
     document.querySelectorAll("[data-manage-analytics]").forEach((link) => {
       link.addEventListener("click", manageConsent);
     });
+
     const consent = readConsent();
-    if (consent === "granted") loadAnalytics();
+    if (consent === "granted") void loadAnalytics();
     else if (consent !== "denied") showBanner();
   }
 
