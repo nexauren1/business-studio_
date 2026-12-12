@@ -14,6 +14,7 @@ on:
       - "wrangler.jsonc"
       - "package.json"
       - ".github/workflows/test-business-studio-pr.yml"
+      - ".github/workflows/deploy-business-studio-production.yml"
 
 permissions:
   contents: read

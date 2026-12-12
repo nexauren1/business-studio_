@@ -126,3 +126,44 @@ jobs:
           grep -Eiq '^x-robots-tag:[[:space:]]*noindex' workspace.headers
           grep -Eiq '<meta name="robots" content="noindex,nofollow"' workspace.html
           echo "Public homepage and tool page are indexable; private workspace is noindex in both HTML and response headers."
+      - name: Verify public pages are crawlable as Googlebot
+        shell: bash
+        run: |
+          set -euo pipefail
+          GOOGLEBOT="Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+          curl -fsS -A "$GOOGLEBOT" https://business.nexaurenstory.com/robots.txt -o robots.txt
+          grep -q "User-agent: \*" robots.txt
+          grep -q "Allow: /" robots.txt
+          grep -q "Sitemap: https://business.nexaurenstory.com/sitemap.xml" robots.txt
+          curl -fsS -A "$GOOGLEBOT" https://business.nexaurenstory.com/sitemap.xml -o sitemap.xml
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const xml = fs.readFileSync("sitemap.xml", "utf8");
+          const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+          if (urls.length !== 23) throw new Error("Expected 23 public sitemap URLs, got " + urls.length);
+          if (!urls.includes("https://business.nexaurenstory.com/")) throw new Error("Public homepage is missing from sitemap.");
+          for (const slug of ["free-invoice-generator","free-quote-generator","free-receipt-generator","profit-margin-calculator","markup-calculator","break-even-calculator","vat-calculator","hourly-rate-calculator","discount-calculator","commission-calculator","loan-payment-calculator","cash-runway-calculator","sales-growth-calculator","inventory-turnover-calculator","net-profit-calculator","unit-cost-calculator","sales-tax-calculator"]) {
+            if (!urls.includes("https://business.nexaurenstory.com/tools/" + slug + "/")) throw new Error("Missing tool in sitemap: " + slug);
+          }
+          fs.writeFileSync("public-urls.txt", urls.join("\n") + "\n");
+          console.log("Sitemap contains the public homepage, tools directory, 17 individual tools and legal pages.");
+          NODE
+          while IFS= read -r PAGE_URL; do
+            [ -n "$PAGE_URL" ] || continue
+            STATUS="$(curl -sS -L --max-redirs 8 --max-time 30 -A "$GOOGLEBOT" -D page.headers -o page.html -w '%{http_code}' "$PAGE_URL")"
+            echo "Googlebot $STATUS $PAGE_URL"
+            test "$STATUS" = "200"
+            if grep -Eiq '^x-robots-tag:.*noindex|^cf-mitigated:[[:space:]]*challenge' page.headers; then
+              echo "Public page is marked noindex or receives a Cloudflare challenge: $PAGE_URL"
+              cat page.headers
+              exit 1
+            fi
+            if grep -Eiq 'Just a moment|challenge-platform|Attention Required!|Access denied' page.html; then
+              echo "Crawler challenge or access-denied page detected: $PAGE_URL"
+              exit 1
+            fi
+            grep -Eiq '<meta name="robots" content="index,follow' page.html
+            grep -Eiq '<link rel="canonical"' page.html
+          done < public-urls.txt
+          echo "All 23 public URLs returned indexable HTML to a Googlebot User-Agent."
+
