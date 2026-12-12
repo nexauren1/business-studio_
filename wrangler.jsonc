@@ -24,7 +24,9 @@
       "/fr/*",
       "/zh/*",
       "/workspace/*",
-      "/login/*"
+      "/login/*",
+      "/workspace",
+      "/login"
     ],
     "html_handling": "auto-trailing-slash"
   },
