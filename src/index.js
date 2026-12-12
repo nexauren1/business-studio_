@@ -449,7 +449,18 @@ export default {
       }
     }
 
-    const response = await env.ASSETS.fetch(request);
+    // Resolve these directory routes explicitly so the Worker always gets the
+    // canonical index file even when asset-directory slash handling changes.
+    const assetRequestUrl = new URL(request.url);
+    if (url.pathname === "/workspace" || url.pathname === "/workspace/") {
+      assetRequestUrl.pathname = "/workspace/index.html";
+    } else if (url.pathname === "/login" || url.pathname === "/login/") {
+      assetRequestUrl.pathname = "/login/index.html";
+    }
+    const assetRequest = assetRequestUrl.toString() === request.url
+      ? request
+      : new Request(assetRequestUrl.toString(), request);
+    const response = await env.ASSETS.fetch(assetRequest);
     const headers = new Headers(response.headers);
     headers.set("X-Content-Type-Options","nosniff");
     headers.set("Referrer-Policy","strict-origin-when-cross-origin");
