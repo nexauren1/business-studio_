@@ -42,7 +42,8 @@ for (const slug of toolPaths) {
   assert(/<link\s+rel="canonical"/i.test(html),slug + " has no canonical URL");
   assert(/<h1\b/i.test(html),slug + " has no H1");
   assert(!/name="robots"\s+content="noindex/i.test(html),slug + " is blocked from indexing");
-  assert(html.includes('"@type":"WebPage"'),slug + " has no page-specific WebPage structured data");
+  assert((html.match(/class="faq-item"/g) || []).length >= 2,slug + " has fewer than two page-specific FAQs");
+  assert(html.includes('/assets/tools.js'),slug + " has no interactive public tool script");
   assert(!html.includes("/assets/login.js"),slug + " should not require account sign-in to open the tool page");
 }
 assert(new Set(seoTitles).size === toolPaths.length,"tool pages must have unique SEO titles");
@@ -87,6 +88,7 @@ assert(worker.includes("translateHtml(html, locale, publicUrl)"),"Worker is not 
 assert(worker.includes('url.pathname === "/"'),"Worker does not apply SEO metadata to the public homepage");
 assert(worker.includes('headers.set("X-Robots-Tag","noindex, nofollow")'),"private pages do not receive a noindex response header");
 assert(worker.includes('url.pathname.startsWith("/workspace/")'),"Worker does not recognise the private workspace route");
+assert(worker.includes('"@type":"WebApplication"'),"Worker is missing the per-tool WebApplication structured data");
 assert(worker.includes('hreflang="'),"Worker is missing locale alternates");
 assert(worker.includes('/assets/firebase-init.js'),"Worker is missing the shared Firebase Web configuration for Analytics");
 assert(worker.includes('id="bs-analytics-consent"'),"Worker is missing the consent-gated analytics script");
