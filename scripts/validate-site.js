@@ -33,15 +33,15 @@ const seoTitles = [];
 const seoDescriptions = [];
 for (const slug of toolPaths) {
   const html = read("public/tools/" + slug + "/index.html");
-  const title = (html.match(/<title>([^<]+)<\\/title>/i) || [,""])[1];
-  const description = (html.match(/<meta\\s+name="description"\\s+content="([^"]+)"/i) || [,""])[1];
+  const title = (html.match(/<title>([^<]+)<\/title>/i) || [,""])[1];
+  const description = (html.match(/<meta\s+name="description"\s+content="([^"]+)"/i) || [,""])[1];
   seoTitles.push(title);
   seoDescriptions.push(description);
   assert(title,slug + " has no SEO title");
   assert(description.length >= 90,slug + " has no useful meta description");
-  assert(/<link\\s+rel="canonical"/i.test(html),slug + " has no canonical URL");
-  assert(/<h1\\b/i.test(html),slug + " has no H1");
-  assert(!/name="robots"\\s+content="noindex/i.test(html),slug + " is blocked from indexing");
+  assert(/<link\s+rel="canonical"/i.test(html),slug + " has no canonical URL");
+  assert(/<h1\b/i.test(html),slug + " has no H1");
+  assert(!/name="robots"\s+content="noindex/i.test(html),slug + " is blocked from indexing");
   assert(html.includes('"@type":"WebPage"'),slug + " has no page-specific WebPage structured data");
   assert(!html.includes("/assets/login.js"),slug + " should not require account sign-in to open the tool page");
 }
@@ -65,13 +65,13 @@ assert(sitemap.includes("xmlns:xhtml="),"sitemap is missing the XHTML namespace 
 assert(urlBlocks[0].includes("<loc>https://business.nexaurenstory.com/</loc>"),"sitemap must include the public homepage first");
 
 const home = read("public/index.html");
-assert(/<title>[^<]*Business Tools[^<]*<\\/title>/i.test(home),"public homepage has no search-focused title");
-assert(/name="robots"\\s+content="index,follow/i.test(home),"public homepage must be indexable");
-assert(/<h1\\b/i.test(home),"public homepage must have an H1");
+assert(/<title>[^<]*Business Tools[^<]*<\/title>/i.test(home),"public homepage has no search-focused title");
+assert(/name="robots"\s+content="index,follow/i.test(home),"public homepage must be indexable");
+assert(/<h1\b/i.test(home),"public homepage must have an H1");
 assert(home.includes('rel="canonical" href="https://business.nexaurenstory.com/"'),"public homepage canonical URL is incorrect");
 const root = read("public/workspace/index.html");
 assert(root.includes('class="app-shell" style="visibility:hidden"'),"workspace shell must remain hidden before authentication");
-assert(/name="robots"\\s+content="noindex,nofollow"/i.test(root),"private workspace entry must not be indexed");
+assert(/name="robots"\s+content="noindex,nofollow"/i.test(root),"private workspace entry must not be indexed");
 assert(root.includes('canonical" href="https://business.nexaurenstory.com/workspace/"'),"workspace canonical URL is incorrect");
 const app = read("public/assets/app.js");
 assert(app.includes('window.location.replace(loginUrl())'),"unauthenticated users must be redirected to login");
