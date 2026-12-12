@@ -63,7 +63,7 @@ The `assets.html_handling` setting uses automatic trailing-slash handling. Tool 
 
 ## Google Analytics 4
 
-The Worker adds the consent interface only to public tool and legal pages. After a visitor accepts analytics, the site loads the Firebase Analytics Web SDK v13.4.0 for the shared Firebase project. Because Google Analytics is already linked to the Firebase project, the SDK can fetch the linked Web stream's Measurement ID during initialization; no second Analytics property and no separate `GA_MEASUREMENT_ID` Cloudflare variable are required. The SDK is not initialized before consent, and advertising-related consent remains denied. Analytics is not loaded on the private workspace or sign-in page.
+The Worker adds the consent interface to the public homepage, tool pages and legal pages. After a visitor accepts analytics, the site loads the Firebase Analytics Web SDK v13.4.0 for the shared Firebase project. Because Google Analytics is already linked to the Firebase project, the SDK can fetch the linked Web stream's Measurement ID during initialization; no second Analytics property and no separate `GA_MEASUREMENT_ID` Cloudflare variable are required. The SDK is not initialized before consent, and advertising-related consent remains denied. Analytics is not loaded on the private workspace or sign-in page.
 
 ## Public pages and authenticated workspace
 
