@@ -63,7 +63,7 @@ The `assets.html_handling` setting uses automatic trailing-slash handling. Tool 
 
 ## Google Analytics 4
 
-The Worker can inject Google Analytics 4 on public tool and legal pages after the visitor accepts optional analytics. It never loads GA4 on the private workspace or sign-in page. Set `GA_MEASUREMENT_ID` in the production Wrangler configuration to the site's GA4 web-stream ID (format `G-...`). The ID is not a secret. Analytics remains inactive until a valid measurement ID is supplied.
+The Worker adds the consent interface only to public tool and legal pages. After a visitor accepts analytics, the site loads the Firebase Analytics Web SDK v13.4.0 for the shared Firebase project. Because Google Analytics is already linked to the Firebase project, the SDK can fetch the linked Web stream's Measurement ID during initialization; no second Analytics property and no separate `GA_MEASUREMENT_ID` Cloudflare variable are required. The SDK is not initialized before consent, and advertising-related consent remains denied. Analytics is not loaded on the private workspace or sign-in page.
 
 ## D1 migrations
 
