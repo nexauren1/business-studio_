@@ -29,31 +29,55 @@ const toolPaths = [
  "commission-calculator","loan-payment-calculator","cash-runway-calculator","sales-growth-calculator",
  "inventory-turnover-calculator","net-profit-calculator","unit-cost-calculator","sales-tax-calculator"
 ];
+const seoTitles = [];
+const seoDescriptions = [];
 for (const slug of toolPaths) {
   const html = read("public/tools/" + slug + "/index.html");
-  assert(/<title>[^<]+<\/title>/i.test(html),slug + " has no SEO title");
-  assert(/<meta\s+name="description"\s+content="[^"]+"/i.test(html),slug + " has no meta description");
+  const title = (html.match(/<title>([^<]+)<\/title>/i) || [,""])[1];
+  const description = (html.match(/<meta\s+name="description"\s+content="([^"]+)"/i) || [,""])[1];
+  seoTitles.push(title);
+  seoDescriptions.push(description);
+  assert(title,slug + " has no SEO title");
+  assert(description.length >= 70,slug + " has no useful meta description");
   assert(/<link\s+rel="canonical"/i.test(html),slug + " has no canonical URL");
   assert(/<h1\b/i.test(html),slug + " has no H1");
   assert(!/name="robots"\s+content="noindex/i.test(html),slug + " is blocked from indexing");
+  assert((html.match(/class="faq-item"/g) || []).length >= 2,slug + " has fewer than two page-specific FAQs");
+  if (["free-invoice-generator","free-quote-generator","free-receipt-generator"].includes(slug)) {
+    assert(html.includes('href="/workspace/"'),slug + " does not link to the authenticated document workspace");
+  } else {
+    assert(html.includes('/assets/tools.js'),slug + " has no interactive public calculator script");
+  }
+  assert(!html.includes("/assets/login.js"),slug + " should not require account sign-in to open the tool page");
 }
+assert(new Set(seoTitles).size === toolPaths.length,"tool pages must have unique SEO titles");
+assert(new Set(seoDescriptions).size === toolPaths.length,"tool pages must have unique SEO descriptions");
+assert(read("public/assets/tools.js").length > 1000,"public tool calculators are missing their client-side functionality");
+assert(!/Firebase|onAuthStateChanged|loginUrl/.test(read("public/assets/tools.js")),"public calculators must not depend on sign-in");
 const collection = read("public/tools/index.html");
 assert((collection.match(/"@type":"ListItem"/g) || []).length === 17,"tool directory schema must list 17 tools");
 assert(collection.includes('"@type":"CollectionPage"'),"tool directory has no CollectionPage schema");
 
 const sitemap = read("public/sitemap.xml");
 const urlBlocks = sitemap.match(/<url>[\s\S]*?<\/url>/g) || [];
-assert(urlBlocks.length === 22,"sitemap must include the tools directory, 17 tools and four legal pages");
+assert(urlBlocks.length === 23,"sitemap must include the public homepage, tools directory, 17 tools and four legal pages");
 for (const [index,block] of urlBlocks.entries()) {
   for (const tag of ["en","pt","es","fr","zh-CN","x-default"]) {
     assert(block.includes('hreflang="' + tag + '"'),"sitemap URL entry " + (index + 1) + " is missing " + tag);
   }
 }
 assert(sitemap.includes("xmlns:xhtml="),"sitemap is missing the XHTML namespace required for hreflang alternates");
+assert(urlBlocks[0].includes("<loc>https://business.nexaurenstory.com/</loc>"),"sitemap must include the public homepage first");
 
-const root = read("public/index.html");
+const home = read("public/index.html");
+assert(/<title>[^<]*Business Tools[^<]*<\/title>/i.test(home),"public homepage has no search-focused title");
+assert(/name="robots"\s+content="index,follow/i.test(home),"public homepage must be indexable");
+assert(/<h1\b/i.test(home),"public homepage must have an H1");
+assert(home.includes('rel="canonical" href="https://business.nexaurenstory.com/"'),"public homepage canonical URL is incorrect");
+const root = read("public/workspace/index.html");
 assert(root.includes('class="app-shell" style="visibility:hidden"'),"workspace shell must remain hidden before authentication");
 assert(/name="robots"\s+content="noindex,nofollow"/i.test(root),"private workspace entry must not be indexed");
+assert(root.includes('canonical" href="https://business.nexaurenstory.com/workspace/"'),"workspace canonical URL is incorrect");
 const app = read("public/assets/app.js");
 assert(app.includes('window.location.replace(loginUrl())'),"unauthenticated users must be redirected to login");
 assert(app.includes('if (shell) shell.style.visibility = "visible"'),"workspace is only revealed after auth state is confirmed");
@@ -65,6 +89,11 @@ assert(loginScript.includes("signInWithEmailAndPassword") && loginScript.include
 
 const worker = read("src/index.js");
 assert(worker.includes("translateHtml(html, locale, publicUrl)"),"Worker is not server-rendering translations and metadata");
+assert(worker.includes('url.pathname === "/"'),"Worker does not apply SEO metadata to the public homepage");
+assert(worker.includes('const analyticsPage = url.pathname === "/"'),"Firebase Analytics consent is not included on the public homepage");
+assert(worker.includes('headers.set("X-Robots-Tag","noindex, nofollow")'),"private pages do not receive a noindex response header");
+assert(worker.includes('url.pathname.startsWith("/workspace/")'),"Worker does not recognise the private workspace route");
+assert(worker.includes('"@type":"WebApplication"'),"Worker is missing the per-tool WebApplication structured data");
 assert(worker.includes('hreflang="'),"Worker is missing locale alternates");
 assert(worker.includes('/assets/firebase-init.js'),"Worker is missing the shared Firebase Web configuration for Analytics");
 assert(worker.includes('id="bs-analytics-consent"'),"Worker is missing the consent-gated analytics script");
@@ -82,10 +111,12 @@ assert(productionConfig.vars?.FIREBASE_PROJECT_ID === "studio-5739835328-59443",
 const defaultConfig = JSON.parse(read("wrangler.jsonc"));
 assert(defaultConfig.name === "business-studio" && defaultConfig.main === "src/index.js","default Wrangler configuration does not target the production Worker");
 assert(defaultConfig.d1_databases?.[0]?.database_name === "business_production","default Wrangler configuration is not isolated to production D1");
+for (const route of ["/workspace/*","/login/*"]) assert(defaultConfig.assets?.run_worker_first?.includes(route),"default Worker is missing the route " + route);
 
 const testConfig = JSON.parse(read("wrangler.test.jsonc"));
 assert(testConfig.name === "business-studio-test","test deploy target changed");
 assert(testConfig.vars?.APP_ENV === "test","test environment variable is wrong");
 assert(testConfig.d1_databases?.[0]?.database_name === "business_test","test D1 database changed");
+for (const route of ["/workspace/*","/login/*"]) assert(testConfig.assets?.run_worker_first?.includes(route),"test Worker is missing the route " + route);
 
-console.log("Site validation passed: 17 tool pages, 4 legal pages, 22 sitemap entries, 5 languages, localized anchors, metadata, login gate and test-only deployment target.");
+console.log("Site validation passed: public homepage, private workspace route, 17 individual SEO tool pages, 4 legal pages, 23 sitemap entries, 5 languages, localization, account gate and separate D1 targets.");

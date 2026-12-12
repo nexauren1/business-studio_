@@ -1,0 +1,90 @@
+name: Verify Business Studio pull requests
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "public/**"
+      - "scripts/**"
+      - "migrations/**"
+      - "wrangler.test.jsonc"
+      - "wrangler.production.jsonc"
+      - "wrangler.jsonc"
+      - "package.json"
+      - ".github/workflows/test-business-studio-pr.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: business-studio-pr-test
+  cancel-in-progress: true
+
+jobs:
+  verify-and-deploy-test:
+    name: Validate changes and deploy test Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Validate application and SEO pages
+        run: npm run build
+
+      - name: Confirm test deployment target
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const config = JSON.parse(fs.readFileSync("wrangler.test.jsonc", "utf8"));
+          const database = config.d1_databases?.[0];
+          if (config.name !== "business-studio-test" ||
+              config.main !== "src/index.js" ||
+              config.vars?.APP_ENV !== "test" ||
+              config.d1_databases?.length !== 1 ||
+              database?.database_name !== "business_test" ||
+              database?.database_id !== "2bf41fa3-2ec1-44b3-bb90-e335b1e7b642") {
+            throw new Error("Refusing deployment: test Worker/database target does not match.");
+          }
+          if (!process.env.CLOUDFLARE_ACCOUNT_ID || !process.env.CLOUDFLARE_API_TOKEN) {
+            throw new Error("Cloudflare credentials are missing.");
+          }
+          console.log("Confirmed target: business-studio-test / business_test.");
+          NODE
+
+      - name: Deploy test Worker only
+        run: npm run deploy:test
+
+      - name: Verify test Worker and D1
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://business-studio-test.nexaurenstore.workers.dev/api/health"
+          for attempt in {1..12}; do
+            STATUS="$(curl -sS -o health.json -w '%{http_code}' "$URL" || true)"
+            echo "Test health check attempt $attempt: HTTP $STATUS"
+            if [ "$STATUS" = "200" ]; then
+              node -e 'const h=require("./health.json"); if(h.status!=="ok"||h.database!=="connected"||h.schemaReady!==true||h.environment!=="test") throw new Error("Test Worker health check did not confirm the expected test environment."); console.log("Test Worker and test D1 are healthy.");'
+              exit 0
+            fi
+            sleep 5
+          done
+          cat health.json || true
+          echo "Test Worker health check failed."
+          exit 1

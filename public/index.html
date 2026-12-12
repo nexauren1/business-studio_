@@ -1,86 +1,101 @@
 <!doctype html>
-<!-- Nexauren Business Studio staging deploy trigger -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b1015">
-  <meta name="robots" content="noindex,nofollow"><meta name="description" content="Free business tools and calculators for small businesses. Create professional quotes, invoices and receipts with Business Studio.">
-  <title>Business Studio — Free Business Tools, Calculators & Documents</title>
+  <meta name="description" content="Free online business tools and calculators for small businesses, freelancers and independent professionals. Calculate profit, VAT, pricing, sales and more.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <title>Free Business Tools & Calculators for Small Businesses | Business Studio</title>
   <link rel="canonical" href="https://business.nexaurenstory.com/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Business Studio">
-  <meta property="og:title" content="Business Studio — Free Business Tools & Document Generator">
-  <meta property="og:description" content="Free business tools, calculators and document generators for small businesses and independent professionals.">
+  <meta property="og:title" content="Free Business Tools & Calculators | Business Studio">
+  <meta property="og:description" content="Practical free calculators and document tools for small businesses, freelancers and independent professionals.">
   <meta property="og:url" content="https://business.nexaurenstory.com/">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/app.css">
-  <script src="/assets/firebase-init.js"></script>
-  <script type="module" src="/assets/app.js"></script>
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Free Business Tools & Calculators | Business Studio">
+  <meta name="twitter:description" content="Calculate profit, prices, VAT, sales and business costs with practical free online tools.">
+  <link rel="stylesheet" href="/assets/tools.css">
+  <link rel="stylesheet" href="/assets/home.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@graph":[
+    {"@type":"WebSite","@id":"https://business.nexaurenstory.com/#website","name":"Business Studio","url":"https://business.nexaurenstory.com/","description":"Free online business tools and calculators for small businesses and independent professionals."},
+    {"@type":"Organization","@id":"https://business.nexaurenstory.com/#organization","name":"Nexauren","url":"https://www.nexaurenstory.com/"},
+    {"@type":"WebPage","@id":"https://business.nexaurenstory.com/#webpage","name":"Free Business Tools and Calculators","url":"https://business.nexaurenstory.com/","isPartOf":{"@id":"https://business.nexaurenstory.com/#website"},"about":{"@id":"https://business.nexaurenstory.com/#organization"}}
+  ]}
+  </script>
 </head>
 <body>
-  <div class="app-shell" style="visibility:hidden">
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="/" aria-label="Business Studio home">
-        <span class="brand-mark">b<span>.</span></span>
-        <span class="brand-copy"><strong>business studio</strong><small>WORKSPACE</small></span>
-      </a>
-      <div class="workspace-label">WORKSPACE</div>
-      <nav class="side-nav" aria-label="Main navigation">
-        <button class="nav-link active" data-page="overview"><span class="nav-icon">⌂</span>Overview</button>
-        <button class="nav-link" data-page="create"><span class="nav-icon">＋</span>Create document</button>
-        <button class="nav-link" data-page="documents"><span class="nav-icon">▤</span>My documents</button>
-        <button class="nav-link" data-page="clients"><span class="nav-icon">♧</span>Clients</button>
-        <button class="nav-link" data-page="profile"><span class="nav-icon">◉</span>Business profile</button>
-        <a class="nav-link" href="/tools/"><span class="nav-icon">⚒</span>Business tools</a>
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="plan-card">
-          <span class="plan-orbit"></span>
-          <div class="plan-kicker">SIMPLE TOOLS. REAL WORK.</div>
-          <strong>Built for your next step.</strong>
-          <p>Professional documents, without the unnecessary complexity.</p>
-        </div>
-        <button class="account-row" id="auth-action" type="button" aria-label="Sign in to Business Studio">
-          <div class="avatar" id="account-avatar">G</div>
-          <div class="account-copy"><strong id="account-name">Guest workspace</strong><small id="account-status">Not signed in</small></div>
-          <span class="account-dots">↗</span>
-        </button>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="Business Studio home">
+    <span class="brand-mark">b<span>.</span></span>
+    <span><strong>business studio</strong><small>TOOLS FOR BUSINESS</small></span>
+  </a>
+  <nav aria-label="Main navigation">
+    <a href="/tools/">Business tools</a>
+    <a href="/workspace/">Workspace</a>
+    <a class="header-cta" href="/login/">Open workspace</a>
+  </nav>
+</header>
+<main class="home-main">
+  <section class="home-hero">
+    <div class="home-hero-copy">
+      <div class="eyebrow">PRACTICAL TOOLS FOR EVERYDAY BUSINESS</div>
+      <h1>Clear numbers.<br><span>Better business decisions.</span></h1>
+      <p>Free online business calculators and document tools for small businesses, freelancers and independent professionals. Work out prices, check profit, estimate costs and prepare everyday business documents.</p>
+      <div class="home-actions">
+        <a class="tool-button primary" href="/tools/">Explore free business tools <span>→</span></a>
+        <a class="tool-button secondary" href="/login/">Open your workspace</a>
       </div>
-    </aside>
-    <main class="main-panel">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="mobile-menu" id="mobile-menu" aria-label="Open menu">☰</button>
-          <div class="breadcrumbs"><span>BUSINESS STUDIO</span><i>/</i><strong id="page-title">Overview</strong></div>
-        </div>
-        <div class="topbar-right">
-          <div class="connection-pill" id="connection-pill"><span class="connection-dot"></span><span id="connection-text">Checking workspace</span></div>
-          <a class="button button-secondary button-small top-auth" id="top-auth" href="/login/" hidden>Sign in</a><button class="button button-primary button-small" id="top-create"><span>＋</span> New document</button>
-        </div>
-      </header>
-      <section id="page-root" class="page-content" aria-live="polite" style="visibility:hidden">
-        <div class="hero-panel"><div class="hero-content"><div class="eyebrow">FREE BUSINESS WORKSPACE</div>
-          <h1>Your business,<br><span>organized.</span></h1>
-          <p>Free business calculators and professional document tools for small businesses, freelancers and independent professionals.</p>
-          <div class="hero-actions"><a class="button button-primary" href="/tools/">Explore business tools</a><a class="button button-secondary" href="/tools/profit-margin-calculator/">Calculate profit margin</a></div>
-        </div></div>
-        <h2>Free business tools and calculators</h2>
-        <p>Calculate profit margin, markups, break-even targets, VAT, freelance hourly rates and discounts.</p>
-        <p><a href="/tools/">Explore all free business tools</a></p>
-      </section>
-      <footer class="app-footer"><span>Business Studio · Practical tools for independent businesses</span><nav><a href="/login/">Sign in</a><a href="/tools/">All tools</a><a href="/legal/privacy-policy/">Privacy</a><a href="/legal/terms-of-use/">Terms</a><a href="/legal/cookie-policy/">Cookies</a><a href="/legal/disclaimer/">Disclaimer</a></nav></footer>
-    </main>
-  </div>
-  <div class="modal-backdrop" id="modal" aria-hidden="true">
-    <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div class="modal-head">
-        <div><div class="eyebrow">BUSINESS STUDIO</div><h2 id="modal-title">Create document</h2></div>
-        <button class="icon-button" id="modal-close" aria-label="Close">×</button>
-      </div>
-      <div id="modal-content"></div>
-    </section>
-  </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="home-proof"><span>Free online calculators</span><span>No account needed for calculators</span><span>Works on mobile</span></div>
+    </div>
+    <div class="home-hero-visual" aria-hidden="true">
+      <div class="home-visual-top"><span>BUSINESS SNAPSHOT</span><i>LIVE TOOLKIT</i></div>
+      <div class="home-metric-label">Profit margin</div>
+      <div class="home-metric">24.8<span>%</span></div>
+      <div class="home-chart"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="home-visual-bottom"><div><small>PRICE</small><strong>Calculator</strong></div><div><small>VAT</small><strong>Calculator</strong></div><div><small>SALES</small><strong>Insights</strong></div></div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="home-section-head">
+      <div><div class="eyebrow">BUSINESS CALCULATORS</div><h2>Get the numbers you need</h2></div>
+      <a href="/tools/">View all 17 tools <span>→</span></a>
+    </div>
+    <div class="home-tool-grid">
+      <a class="home-tool-card" href="/tools/profit-margin-calculator/"><span>↗</span><strong>Profit margin calculator</strong><small>Work out profit, margin and markup from your prices and costs.</small></a>
+      <a class="home-tool-card" href="/tools/vat-calculator/"><span>%</span><strong>VAT calculator</strong><small>Add VAT to a net amount or remove VAT from a gross price.</small></a>
+      <a class="home-tool-card" href="/tools/break-even-calculator/"><span>◎</span><strong>Break-even calculator</strong><small>Estimate the sales and units needed to cover your costs.</small></a>
+      <a class="home-tool-card" href="/tools/markup-calculator/"><span>⌁</span><strong>Markup calculator</strong><small>Set a selling price from unit cost and target markup.</small></a>
+      <a class="home-tool-card" href="/tools/hourly-rate-calculator/"><span>◷</span><strong>Freelance hourly rate</strong><small>Estimate a rate from your income target and billable time.</small></a>
+      <a class="home-tool-card" href="/tools/sales-growth-calculator/"><span>↗</span><strong>Sales growth calculator</strong><small>Compare two periods and calculate the percentage change.</small></a>
+    </div>
+  </section>
+
+  <section class="home-workspace">
+    <div><div class="eyebrow">DOCUMENT WORKSPACE</div><h2>Prepare business documents in one place.</h2><p>Create quotes, invoices and receipts, keep client details together and save your documents to your private account.</p></div>
+    <div class="home-document-links">
+      <a href="/tools/free-invoice-generator/">Invoice generator <span>→</span></a>
+      <a href="/tools/free-quote-generator/">Quote generator <span>→</span></a>
+      <a href="/tools/free-receipt-generator/">Receipt generator <span>→</span></a>
+      <a class="home-workspace-cta" href="/login/">Enter the workspace <span>→</span></a>
+    </div>
+  </section>
+
+  <section class="home-copy">
+    <div class="eyebrow">BUILT FOR INDEPENDENT BUSINESSES</div>
+    <h2>Useful tools, without unnecessary complexity.</h2>
+    <p>Business Studio brings practical calculators and everyday document tools together in one straightforward place. Use the public calculators without creating an account. When you need to save business documents, sign in to your private workspace to manage your business profile, clients, quotes, invoices and receipts.</p>
+    <p>Tax rates, accounting rules and business requirements vary by country. The calculators let you enter the rate and figures that apply to your own situation, so you can use them for planning and estimates.</p>
+  </section>
+</main>
+<footer class="home-footer">
+  <a class="footer-brand" href="/">Business Studio</a>
+  <span>Free business tools for independent professionals and small businesses.</span>
+  <nav><a href="/tools/">All tools</a><a href="/legal/privacy-policy/">Privacy</a><a href="/legal/terms-of-use/">Terms</a><a href="/legal/cookie-policy/">Cookies</a><a href="/legal/disclaimer/">Disclaimer</a></nav>
+</footer>
 </body>
 </html>

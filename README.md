@@ -63,7 +63,16 @@ The `assets.html_handling` setting uses automatic trailing-slash handling. Tool 
 
 ## Google Analytics 4
 
-The Worker adds the consent interface only to public tool and legal pages. After a visitor accepts analytics, the site loads the Firebase Analytics Web SDK v13.4.0 for the shared Firebase project. Because Google Analytics is already linked to the Firebase project, the SDK can fetch the linked Web stream's Measurement ID during initialization; no second Analytics property and no separate `GA_MEASUREMENT_ID` Cloudflare variable are required. The SDK is not initialized before consent, and advertising-related consent remains denied. Analytics is not loaded on the private workspace or sign-in page.
+The Worker adds the consent interface to the public homepage, tool pages and legal pages. After a visitor accepts analytics, the site loads the Firebase Analytics Web SDK v13.4.0 for the shared Firebase project. Because Google Analytics is already linked to the Firebase project, the SDK can fetch the linked Web stream's Measurement ID during initialization; no second Analytics property and no separate `GA_MEASUREMENT_ID` Cloudflare variable are required. The SDK is not initialized before consent, and advertising-related consent remains denied. Analytics is not loaded on the private workspace or sign-in page.
+
+## Public pages and authenticated workspace
+
+- `/` is the public, indexable Business Studio homepage.
+- `/tools/` and each `/tools/<tool>/` URL are public. Opening or using public calculators does not require an account.
+- `/workspace/` contains the private document workspace and requires a Firebase-authenticated session.
+- `/login/` is the sign-in/create-account route. Successful sign-in redirects to `/workspace/`.
+- The workspace and login routes send `X-Robots-Tag: noindex, nofollow`; they are not included in the XML sitemap.
+- The sitemap contains the public homepage, tools directory, 17 individual tool pages and four legal pages, with five-language alternates.
 
 ## D1 migrations
 
