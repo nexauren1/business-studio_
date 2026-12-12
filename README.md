@@ -45,6 +45,8 @@ The D1 database IDs are stored in their respective Wrangler config files. Never 
 
 ## Cloudflare Git build settings
 
+The repository root contains `wrangler.jsonc` as the default production configuration. It explicitly declares `main: "src/index.js"`, the production D1 database and the `ASSETS` binding. This is important when the Cloudflare dashboard runs `npx wrangler deploy` without a `--config` argument: Wrangler must load a config with a Worker entry point rather than infer an assets-only deployment.
+
 Test Worker:
 - Branch: `staging`
 - Build command: `npm run build`
@@ -54,10 +56,14 @@ Test Worker:
 Production Worker:
 - Branch: `main`
 - Build command: `npm run build`
-- Deploy command: `npm run deploy:production`
+- Deploy command: `npx wrangler deploy` (uses the root `wrangler.jsonc`) or `npm run deploy:production`
 - Root directory: repository root
 
 The `assets.html_handling` setting uses automatic trailing-slash handling. Tool directory URLs resolve to their matching `index.html` files.
+
+## Google Analytics 4
+
+The Worker can inject Google Analytics 4 on public tool and legal pages after the visitor accepts optional analytics. It never loads GA4 on the private workspace or sign-in page. Set `GA_MEASUREMENT_ID` in the production Wrangler configuration to the site's GA4 web-stream ID (format `G-...`). The ID is not a secret. Analytics remains inactive until a valid measurement ID is supplied.
 
 ## D1 migrations
 
@@ -95,6 +101,8 @@ Test Firebase project configured for this repository:
 - Project ID: `studio-5739835328-59443`
 - Web app nickname: `Business studio`
 - Test Worker variable: `FIREBASE_PROJECT_ID=studio-5739835328-59443`
+
+The same Firebase Authentication project is used by the current test and production configurations; each environment still writes business records to its own D1 database. The production Worker receives `FIREBASE_PROJECT_ID=studio-5739835328-59443`.
 
 The public Web SDK configuration is loaded from `public/assets/firebase-init.js`. The browser loads the modular Firebase JavaScript SDK v13.4.0 from the official Firebase CDN. Firebase Web API keys identify the project and are not server credentials; keep service-account private keys and other secrets out of the repository. The test project ID is also set in `wrangler.test.jsonc`. Production must use its own Firebase project and its own `FIREBASE_PROJECT_ID` variable before production deployment. No service-account private key is required by this token-verification flow.
 

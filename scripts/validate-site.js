@@ -66,6 +66,19 @@ assert(loginScript.includes("signInWithEmailAndPassword") && loginScript.include
 const worker = read("src/index.js");
 assert(worker.includes("translateHtml(html, locale, publicUrl)"),"Worker is not server-rendering translations and metadata");
 assert(worker.includes('hreflang="'),"Worker is missing locale alternates");
+assert(worker.includes("env.GA_MEASUREMENT_ID"),"Worker is missing the GA4 measurement ID integration");
+assert(worker.includes('id="bs-analytics-consent"'),"Worker is missing the consent-gated analytics script");
+const analytics = read("public/assets/analytics-consent.js");
+assert(analytics.includes("nexauren-business-studio.analytics-consent.v1"),"analytics consent preference is not persisted");
+assert(analytics.includes('writeConsent("denied")') && analytics.includes('writeConsent("granted")'),"analytics consent controls are incomplete");
+assert(analytics.includes('document.querySelectorAll("[data-manage-analytics]")'),"cookie policy cannot reopen analytics settings");
+const productionConfig = JSON.parse(read("wrangler.production.jsonc"));
+assert(productionConfig.name === "business-studio","production Worker name changed");
+assert(productionConfig.main === "src/index.js","production Worker entry point is not configured");
+assert(productionConfig.vars?.FIREBASE_PROJECT_ID === "studio-5739835328-59443","production Firebase project ID is missing");
+const defaultConfig = JSON.parse(read("wrangler.jsonc"));
+assert(defaultConfig.name === "business-studio" && defaultConfig.main === "src/index.js","default Wrangler configuration does not target the production Worker");
+assert(defaultConfig.d1_databases?.[0]?.database_name === "business_production","default Wrangler configuration is not isolated to production D1");
 
 const testConfig = JSON.parse(read("wrangler.test.jsonc"));
 assert(testConfig.name === "business-studio-test","test deploy target changed");

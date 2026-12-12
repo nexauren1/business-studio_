@@ -514,6 +514,17 @@ export default {
       if (!html.includes('id="bs-language-runtime"')) {
         html = html.replace(/<\/head>/i, '<script id="bs-language-runtime" src="/assets/i18n.js" defer></script></head>');
       }
+
+      const measurementId = text(env.GA_MEASUREMENT_ID, 40);
+      const analyticsPage = url.pathname.startsWith("/tools/") || url.pathname.startsWith("/legal/");
+      if (env.APP_ENV === "production" && analyticsPage && measurementId &&
+          /^G-[A-Z0-9]+$/i.test(measurementId) && !html.includes('id="bs-ga-config"')) {
+        const analyticsIntegration =
+          '<script id="bs-ga-config">window.BUSINESS_STUDIO_GA_ID=' + JSON.stringify(measurementId) + ';</script>' +
+          '<link rel="stylesheet" href="/assets/analytics-consent.css">' +
+          '<script id="bs-analytics-consent" src="/assets/analytics-consent.js" defer></script>';
+        html = html.replace(/<\/head>/i, analyticsIntegration + "</head>");
+      }
       body = html;
       headers.delete("content-length");
       headers.delete("content-encoding");
