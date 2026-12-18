@@ -14,3 +14,23 @@ footer{border-top:1px solid var(--line);padding:22px max(24px,calc((100vw - 1120
 @media(max-width:850px){.tool-layout{grid-template-columns:1fr}.tool-aside{min-height:0}.content-section{grid-template-columns:1fr}.related-card{position:static}.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-intro{grid-template-columns:1fr}.related-card>a{display:inline-block;width:49%;vertical-align:top}}
 @media(max-width:600px){.site-header{height:66px;padding:0 16px}.site-header nav{gap:13px;font-size:10px}.site-header nav a:nth-child(2){display:none}.header-cta{padding:8px 9px}.tool-page{width:calc(100% - 30px);padding-top:20px}.breadcrumbs{font-size:10px;margin-bottom:22px}.tool-hero{margin-bottom:24px}h1{font-size:33px}.lead{font-size:13px}.hero-meta{gap:9px 13px}.calculator-card{padding:18px}.calculator-heading h2{font-size:17px}.field-grid{grid-template-columns:1fr}.tool-aside{padding:18px}.content-section{margin-top:39px;gap:17px}.content-main h2{font-size:18px}.tool-grid{grid-template-columns:1fr}.tool-card{min-height:170px}.bottom-cta{align-items:flex-start;flex-direction:column;padding:20px}.bottom-cta h2{font-size:18px}footer{padding:19px 16px;flex-wrap:wrap}footer span{order:3;flex-basis:100%}.related-card>a{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Shared responsive navigation and compact mobile tool cards */
+.site-header nav a:focus-visible,.tool-card:focus-visible,.tool-button:focus-visible,.breadcrumbs a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.tool-card{background:linear-gradient(145deg,#141f25,#10181e);box-shadow:0 10px 28px rgba(0,0,0,.10)}
+.tool-card:hover{box-shadow:0 16px 34px rgba(0,0,0,.18)}
+@media(max-width:600px){
+  .site-header{height:auto;min-height:66px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 12px}
+  .site-header nav{width:100%;display:flex;justify-content:space-between;align-items:center;gap:7px 12px;flex-wrap:wrap;padding-top:9px;border-top:1px solid var(--line);font-size:10px}
+  .site-header nav a:nth-child(2){display:inline-flex}
+  .site-header nav a{white-space:nowrap}
+  .site-header nav .header-cta{padding:7px 9px}
+  .tool-card{min-height:0;padding:15px;display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;row-gap:2px}
+  .tool-card-icon{grid-column:1;grid-row:1 / span 4;width:38px;height:38px;margin:2px 0 0}
+  .tool-card-label,.tool-card h2,.tool-card p,.tool-card-link{grid-column:2}
+  .tool-card-label{align-self:end}
+  .tool-card h2{margin:3px 0 2px}
+  .tool-card p{margin:0 0 7px}
+  .tool-card-link{margin-top:0}
+}
