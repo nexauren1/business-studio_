@@ -25,8 +25,10 @@
         <span class="brand-mark">b<span>.</span></span>
         <span class="brand-copy"><strong>business studio</strong><small>WORKSPACE</small></span>
       </a>
+      <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Close navigation menu">Close menu <span>×</span></button>
       <div class="workspace-label">WORKSPACE</div>
       <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link" href="/"><span class="nav-icon">↗</span>Business Studio home</a>
         <button class="nav-link active" data-page="overview"><span class="nav-icon">⌂</span>Overview</button>
         <button class="nav-link" data-page="create"><span class="nav-icon">＋</span>Create document</button>
         <button class="nav-link" data-page="documents"><span class="nav-icon">▤</span>My documents</button>
@@ -48,10 +50,11 @@
         </button>
       </div>
     </aside>
+    <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="Close navigation menu" hidden></button>
     <main class="main-panel">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="mobile-menu" id="mobile-menu" aria-label="Open menu">☰</button>
+          <button class="mobile-menu" id="mobile-menu" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
           <div class="breadcrumbs"><span>BUSINESS STUDIO</span><i>/</i><strong id="page-title">Overview</strong></div>
         </div>
         <div class="topbar-right">
@@ -69,7 +72,7 @@
         <p>Calculate profit margin, markups, break-even targets, VAT, freelance hourly rates and discounts.</p>
         <p><a href="/tools/">Explore all free business tools</a></p>
       </section>
-      <footer class="app-footer"><span>Business Studio · Practical tools for independent businesses</span><nav><a href="/tools/">All tools</a><a href="/legal/privacy-policy/">Privacy</a><a href="/legal/terms-of-use/">Terms</a><a href="/legal/cookie-policy/">Cookies</a><a href="/legal/disclaimer/">Disclaimer</a></nav></footer>
+      <footer class="app-footer"><span>Business Studio · Practical tools for independent businesses</span><nav><a href="/">Home</a><a href="/tools/">All tools</a><a href="/legal/privacy-policy/">Privacy</a><a href="/legal/terms-of-use/">Terms</a><a href="/legal/cookie-policy/">Cookies</a><a href="/legal/disclaimer/">Disclaimer</a></nav></footer>
     </main>
   </div>
   <div class="modal-backdrop" id="modal" aria-hidden="true">
