@@ -30,7 +30,9 @@ const connectionText = document.getElementById("connection-text");
 const toast = document.getElementById("toast");
 
 const pageNames = { overview: "Overview", create: "Create document", documents: "My documents", clients: "Clients", profile: "Business profile" };
-const state = { page: "overview", profile: readProfile(), draft: null, authUser: null, businessId: null, authReady: false };
+const initialPage = window.location.hash.replace(/^#/, "");
+const state = { page: pageNames[initialPage] ? initialPage : "overview", profile: readProfile(), draft: null, authUser: null, businessId: null, authReady: false };
+let modalHistoryOpen = false;
 function loginUrl() {
   const firstPathSegment = window.location.pathname.split("/")[1];
   return ["pt","es","fr","zh"].includes(firstPathSegment) ? "/" + firstPathSegment + "/login/" : "/login/";
@@ -204,11 +206,23 @@ async function checkApi() {
     connectionText.textContent = "Connection unavailable";
   }
 }
-function setPage(page) {
-  state.page = pageNames[page] ? page : "overview";
+function setPage(page, options) {
+  options = options || {};
+  const nextPage = pageNames[page] ? page : "overview";
+  if (!options.fromHistory && nextPage !== state.page) {
+    const nextUrl = new URL(window.location.href);
+    nextUrl.hash = nextPage === "overview" ? "" : nextPage;
+    window.history.pushState(Object.assign({}, window.history.state || {}, { bsPage: nextPage }), "", nextUrl);
+  }
+  state.page = nextPage;
   document.getElementById("page-title").textContent = pageNames[state.page];
   document.querySelectorAll(".nav-link").forEach(function (b) { b.classList.toggle("active", b.dataset.page === state.page); });
   document.getElementById("sidebar").classList.remove("open");
+  const menuButton = document.getElementById("mobile-menu");
+  if (menuButton) { menuButton.setAttribute("aria-expanded", "false"); menuButton.setAttribute("aria-label", "Open menu"); }
+  const backdrop = document.getElementById("sidebar-backdrop");
+  if (backdrop) backdrop.hidden = true;
+  document.body.classList.remove("menu-open");
   renderPage();
 }
 function renderPage() {
@@ -336,11 +350,21 @@ function renderProfile() {
 function openModal(title, html) {
   modalTitle.textContent = title;
   modalContent.innerHTML = html;
+  if (!modal.classList.contains("open")) {
+    window.history.pushState(Object.assign({}, window.history.state || {}, { bsPage: state.page, bsModal: true }), "", window.location.href);
+    modalHistoryOpen = true;
+  }
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
 }
-function closeModal() {
+function closeModal(options) {
+  options = options || {};
+  if (modal.classList.contains("open") && modalHistoryOpen && !options.fromHistory) {
+    window.history.back();
+    return;
+  }
+  modalHistoryOpen = false;
   modal.classList.remove("open");
   modal.setAttribute("aria-hidden", "true");
   document.body.style.overflow = "";
@@ -537,7 +561,25 @@ document.addEventListener("click", function (event) {
 document.getElementById("top-create").addEventListener("click", chooseDocument);
 document.getElementById("modal-close").addEventListener("click", closeModal);
 modal.addEventListener("click", function (event) { if (event.target === modal) closeModal(); });
-document.getElementById("mobile-menu").addEventListener("click", function () { document.getElementById("sidebar").classList.toggle("open"); });
+document.getElementById("mobile-menu").addEventListener("click", function () {
+  const sidebar = document.getElementById("sidebar");
+  const opening = !sidebar.classList.contains("open");
+  sidebar.classList.toggle("open", opening);
+  document.getElementById("mobile-menu").setAttribute("aria-expanded", String(opening));
+  document.getElementById("mobile-menu").setAttribute("aria-label", opening ? "Close menu" : "Open menu");
+  document.getElementById("sidebar-backdrop").hidden = !opening;
+  document.body.classList.toggle("menu-open", opening);
+});
+document.getElementById("sidebar-close").addEventListener("click", function () {
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("mobile-menu").setAttribute("aria-expanded", "false");
+  document.getElementById("mobile-menu").setAttribute("aria-label", "Open menu");
+  document.getElementById("sidebar-backdrop").hidden = true;
+  document.body.classList.remove("menu-open");
+});
+document.getElementById("sidebar-backdrop").addEventListener("click", function () {
+  document.getElementById("sidebar-close").click();
+});
 document.addEventListener("submit", async function (event) {
   if (event.target.id === "auth-form") {
     event.preventDefault();
@@ -603,7 +645,19 @@ document.addEventListener("submit", async function (event) {
   } else notify("Business profile saved on this device. Sign in to sync it.");
   renderProfile();
 });
-document.addEventListener("keydown", function (event) { if (event.key === "Escape" && modal.classList.contains("open")) closeModal(); });
+document.addEventListener("keydown", function (event) {
+  if (event.key !== "Escape") return;
+  if (modal.classList.contains("open")) { closeModal(); return; }
+  if (document.getElementById("sidebar").classList.contains("open")) document.getElementById("sidebar-close").click();
+});
+window.addEventListener("popstate", function (event) {
+  if (modal.classList.contains("open")) {
+    closeModal({ fromHistory: true });
+    return;
+  }
+  const restoredPage = event.state && event.state.bsPage ? event.state.bsPage : window.location.hash.replace(/^#/, "");
+  setPage(restoredPage, { fromHistory: true });
+});
 
 
 document.getElementById("auth-action").addEventListener("click", async function(){
