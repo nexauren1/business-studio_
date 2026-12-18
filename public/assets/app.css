@@ -57,3 +57,27 @@ body{background:radial-gradient(ellipse at 82% -12%,rgba(73,154,112,.09),transpa
   .main-panel{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.sidebar,.quick-card,.type-card,.button{transition:none!important}}
+
+
+/* Workspace dashboard: fewer, clearer actions */
+.dashboard-section-head{align-items:flex-end;margin-top:32px}
+.dashboard-section-head>div{min-width:0}
+.dashboard-section-head p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.55}
+.workspace-shortcut-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.workspace-shortcut{display:flex;align-items:center;gap:11px;min-width:0;padding:15px 14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#141f24,#10191e);color:var(--text);text-align:left;transition:transform .18s,border .18s,background .18s}
+.workspace-shortcut:hover{transform:translateY(-2px);border-color:rgba(166,239,197,.3);background:#152229}
+.workspace-shortcut:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.workspace-shortcut-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:rgba(166,239,197,.09);color:var(--accent);font-size:18px}
+.workspace-shortcut-copy{display:grid;gap:4px;min-width:0;flex:1}
+.workspace-shortcut-copy strong{font:700 11px Manrope,sans-serif}
+.workspace-shortcut-copy small{color:var(--muted);font-size:9px;line-height:1.45}
+.workspace-shortcut-arrow{color:var(--accent);font-size:16px}
+.dashboard-notice{margin-top:14px}
+@media(max-width:760px){
+  .dashboard-section-head{margin-top:28px}
+  .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .workspace-shortcut-grid{grid-template-columns:1fr}
+}
+@media(max-width:390px){
+  .quick-grid{grid-template-columns:1fr}
+}
