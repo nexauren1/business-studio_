@@ -241,38 +241,34 @@ function tip(n, title, description) {
 }
 function renderOverview() {
   const business = state.profile.name ? esc(state.profile.name) : "your business";
-  const recentCopy = state.authUser
-    ? "Your saved documents are stored in your Business Studio account and can be opened from My Documents."
-    : "Guest documents can be prepared and exported. Sign in when you are ready to sync your business data.";
+  const profileReady = Boolean(state.profile.name && state.profile.email);
   root.innerHTML =
-    '<div class="hero-panel"><div class="hero-content"><div class="eyebrow">A CLEARER WAY TO WORK</div><h1>Your business,<br><span>organized.</span></h1>' +
-    '<p>Create professional quotes, invoices and receipts in one focused workspace. Start with a document and keep the details simple.</p>' +
-    '<div class="hero-actions"><button class="button button-primary" data-action="create">＋ Create a document</button><button class="button button-secondary" data-page="profile">Set up business profile</button>' + (state.authUser ? "" : '<a class="button button-quiet" href="/login/">Sign in / Create account</a>') + '</div></div>' +
-    '<div class="hero-note">A workspace for ' + business + '</div></div>' +
-    '<div class="stats-grid"><div class="stat-card"><div class="stat-label">Documents created</div><div class="stat-value">—</div><div class="stat-foot">Available with an account</div></div>' +
-    '<div class="stat-card"><div class="stat-label">Saved clients</div><div class="stat-value">—</div><div class="stat-foot">Your client list stays private</div></div>' +
-    '<div class="stat-card"><div class="stat-label">Business profile</div><div class="stat-value">' + (state.profile.name ? "Ready" : "Not set") + '</div><div class="stat-foot">Stored in this browser for now</div></div></div>' +
-    '<div class="section-head"><h2>Start with a document</h2><button class="text-link" data-page="create">View all document types →</button></div>' +
-    '<div class="quick-grid">' + card("quote", "Q", "Quote", "Outline a price before work begins.", true) +
-    card("invoice", "↗", "Invoice", "Request payment with clear details.", true) +
-    card("receipt", "✓", "Receipt", "Confirm that a payment was received.", true) + '</div>' +
-    '<div class="section-head"><h2>Business tools</h2><a class="text-link" href="/tools/">Explore all tools →</a></div>' +
-    '<div class="quick-grid">' +
-    '<a class="quick-card" href="/tools/profit-margin-calculator/"><span class="quick-icon">%</span><strong>Profit margin</strong><small>Check profit and markup from your costs.</small></a>' +
-    '<a class="quick-card" href="/tools/break-even-calculator/"><span class="quick-icon">⌁</span><strong>Break-even point</strong><small>Estimate the sales you need to cover costs.</small></a>' +
-    '<a class="quick-card" href="/tools/vat-calculator/"><span class="quick-icon">▤</span><strong>VAT calculator</strong><small>Add or remove a tax rate you choose.</small></a>' +
-    '<a class="quick-card" href="/tools/commission-calculator/"><span class="quick-icon">％</span><strong>Commission</strong><small>Estimate sales commission and payout.</small></a>' +
-    '<a class="quick-card" href="/tools/net-profit-calculator/"><span class="quick-icon">＋</span><strong>Net profit</strong><small>Subtract costs from revenue.</small></a>' +
-    '<a class="quick-card" href="/tools/cash-runway-calculator/"><span class="quick-icon">◷</span><strong>Cash runway</strong><small>Estimate how long cash may last.</small></a>' +
+    '<div class="hero-panel"><div class="hero-content"><div class="eyebrow">YOUR BUSINESS WORKSPACE</div><h1>Make business<br><span>paperwork simpler.</span></h1>' +
+    '<p>Create a quote, invoice or receipt, keep customer details together and return to your documents whenever you need them.</p>' +
+    '<div class="hero-actions"><button class="button button-primary" data-action="create">＋ Create a document</button><button class="button button-secondary" data-page="documents">View my documents</button></div></div>' +
+    '<div class="hero-note">Workspace for ' + business + '</div></div>' +
+    '<div class="section-head dashboard-section-head"><div><h2>Start with a document</h2><p>Choose what you need to prepare for your customer.</p></div><button class="text-link" data-page="create">All document types →</button></div>' +
+    '<div class="document-type-grid">' +
+    card("quote", "Q", "Quote", "Set out the work and price before a customer agrees.", false) +
+    card("invoice", "↗", "Invoice", "Request payment with clear item and due-date details.", false) +
+    card("receipt", "✓", "Receipt", "Confirm a payment received with a clear record.", false) +
     '</div>' +
-    '<div class="section-head"><h2>Your workspace</h2></div><div class="lower-grid">'
-    '<div class="content-card"><div class="section-head"><h2>Recent documents</h2><button class="text-link" data-page="documents">View all</button></div>' +
-    '<div class="empty-state"><div class="empty-illustration">▤</div><strong>Your document list starts here</strong><p>' + recentCopy + '</p><button class="button button-secondary" data-action="create">Create your first document</button></div></div>' +
-    '<div class="content-card"><div class="section-head"><h2>Getting started</h2></div><div class="tip-list">' +
-    tip("1", "Add your business details", "Your name and contact details appear on documents.") +
-    tip("2", "Choose a document", "Start with a quote, invoice or receipt.") +
-    tip("3", "Export when ready", "Use the print dialog to save a PDF.") +
-    '</div><div class="notice">' + (state.authUser ? "Your account is connected. Save each document from its preview to store it in D1." : "Guest documents stay in this browser until exported. Sign in to save business records to your private account.") + '</div></div></div>';
+    '<div class="section-head dashboard-section-head"><div><h2>Popular business tools</h2><p>Useful calculations for pricing and day-to-day planning.</p></div><a class="text-link" href="/tools/">Explore all 17 tools →</a></div>' +
+    '<div class="quick-grid">' +
+    '<a class="quick-card" href="/tools/profit-margin-calculator/"><span class="quick-icon">%</span><strong>Profit margin</strong><small>Check profit and margin on a sale.</small></a>' +
+    '<a class="quick-card" href="/tools/markup-calculator/"><span class="quick-icon">↗</span><strong>Markup</strong><small>Set a selling price from your cost.</small></a>' +
+    '<a class="quick-card" href="/tools/vat-calculator/"><span class="quick-icon">▤</span><strong>VAT calculator</strong><small>Add or remove a tax rate you enter.</small></a>' +
+    '<a class="quick-card" href="/tools/break-even-calculator/"><span class="quick-icon">⌁</span><strong>Break-even</strong><small>Estimate the sales needed to cover costs.</small></a>' +
+    '<a class="quick-card" href="/tools/hourly-rate-calculator/"><span class="quick-icon">◷</span><strong>Hourly rate</strong><small>Estimate a sustainable freelance rate.</small></a>' +
+    '<a class="quick-card" href="/tools/cash-runway-calculator/"><span class="quick-icon">↗</span><strong>Cash runway</strong><small>Estimate how long available cash may last.</small></a>' +
+    '</div>' +
+    '<div class="section-head dashboard-section-head"><div><h2>Workspace shortcuts</h2><p>Move directly to the area you need.</p></div></div>' +
+    '<div class="workspace-shortcut-grid">' +
+    '<button class="workspace-shortcut" type="button" data-page="documents"><span class="workspace-shortcut-icon">▤</span><span class="workspace-shortcut-copy"><strong>My documents</strong><small>Open saved quotes, invoices and receipts.</small></span><span class="workspace-shortcut-arrow">→</span></button>' +
+    '<button class="workspace-shortcut" type="button" data-page="clients"><span class="workspace-shortcut-icon">♧</span><span class="workspace-shortcut-copy"><strong>Clients</strong><small>Review and manage customer details.</small></span><span class="workspace-shortcut-arrow">→</span></button>' +
+    '<button class="workspace-shortcut" type="button" data-page="profile"><span class="workspace-shortcut-icon">◉</span><span class="workspace-shortcut-copy"><strong>Business profile</strong><small>' + (profileReady ? "Your business details are set up." : "Add details that appear on your documents.") + '</small></span><span class="workspace-shortcut-arrow">→</span></button>' +
+    '</div>' +
+    '<div class="notice dashboard-notice">' + (profileReady ? "Your business profile is ready. You can update your details at any time." : "Next step: add your business name and contact details so they can appear on the documents you create.") + '</div>';
 }
 function renderCreate() {
   root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">DOCUMENT WORKSPACE</div><h1>Create a document</h1><p>Choose the document that matches the next step in your business.</p></div></div>' +
