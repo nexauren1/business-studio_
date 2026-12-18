@@ -34,3 +34,26 @@
 .account-row:hover{border-color:rgba(166,239,197,.3);background:linear-gradient(145deg,rgba(31,53,47,.85),rgba(18,30,35,.95));transform:translateY(-1px)}
 .avatar{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:linear-gradient(145deg,#d9f9e6,#74dca4);color:#10251a;font-size:13px;box-shadow:0 4px 16px rgba(111,219,157,.12)}
 .account-copy strong{font-size:12px;color:#e5f0e9}.account-copy small{font-size:10px;color:#91aa9e}.account-dots{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.045);font-size:15px;color:var(--accent)}
+
+
+/* Business Studio refinement: clearer hierarchy and safer mobile navigation */
+body{background:radial-gradient(ellipse at 82% -12%,rgba(73,154,112,.09),transparent 34%),var(--bg)}
+.sidebar{background:linear-gradient(180deg,#10191e 0%,#0d1419 100%)}
+.topbar{position:sticky;top:0;z-index:3;backdrop-filter:blur(16px);background:rgba(11,16,21,.88)}
+.stat-card,.content-card,.quick-card,.type-card{box-shadow:0 10px 32px rgba(0,0,0,.10)}
+.stat-card{background:linear-gradient(145deg,rgba(23,36,41,.96),rgba(16,25,31,.98))}
+.quick-card,.type-card{background:linear-gradient(145deg,#141f24,#10191e)}
+.quick-card:focus-visible,.type-card:focus-visible,.nav-link:focus-visible,.button:focus-visible,.text-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.sidebar-close{display:none}
+.sidebar-backdrop{display:none}
+@media(max-width:760px){
+  body.menu-open{overflow:hidden}
+  .sidebar{z-index:31}
+  .sidebar-close{display:flex;width:100%;align-items:center;justify-content:space-between;margin:-18px 0 23px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#131f24;color:#c5d5cd;font-size:12px;font-weight:700}
+  .sidebar-close span{font-size:20px;line-height:1;color:var(--accent)}
+  .sidebar-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:30;width:100%;height:100%;border:0;background:rgba(1,6,8,.68);backdrop-filter:blur(3px)}
+  .sidebar{overflow-y:auto;padding-bottom:24px}
+  .topbar{z-index:2}
+  .main-panel{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.sidebar,.quick-card,.type-card,.button{transition:none!important}}
