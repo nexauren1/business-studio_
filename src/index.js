@@ -58,6 +58,83 @@ async function getFirebaseCerts(force = false) {
   return certs;
 }
 
+
+function ecosystemMenuMarkup(locale) {
+  const copy = {
+    en: { title: "Nexauren sites", hub: "Nexauren Hub", tools: "Online Tools", business: "Business Studio", artist: "Nexauren Artist", discover: "Discover (paused)", market: "Marketplace", pt: "Portuguese Blog", blog: "English Blog" },
+    pt: { title: "Sites Nexauren", hub: "Hub Nexauren", tools: "Ferramentas Online", business: "Business Studio", artist: "Nexauren Artist", discover: "Discover (em pausa)", market: "Marketplace", pt: "Blog em Português", blog: "Blog em Inglês" },
+    es: { title: "Sitios Nexauren", hub: "Hub Nexauren", tools: "Herramientas Online", business: "Business Studio", artist: "Nexauren Artist", discover: "Discover (en pausa)", market: "Marketplace", pt: "Blog en Portugués", blog: "Blog en Inglés" },
+    fr: { title: "Sites Nexauren", hub: "Hub Nexauren", tools: "Outils en ligne", business: "Business Studio", artist: "Nexauren Artist", discover: "Discover (en pause)", market: "Marketplace", pt: "Blog en portugais", blog: "Blog en anglais" },
+    zh: { title: "Nexauren 网站", hub: "Nexauren Hub", tools: "在线工具", business: "Business Studio", artist: "Nexauren Artist", discover: "Discover（暂停）", market: "Marketplace", pt: "葡萄牙语博客", blog: "英语博客" }
+  }[locale] || { title: "Nexauren sites", hub: "Nexauren Hub", tools: "Online Tools", business: "Business Studio", artist: "Nexauren Artist", discover: "Discover (paused)", market: "Marketplace", pt: "Portuguese Blog", blog: "English Blog" };
+  const items = [
+    ["https://nexaurenstory.com/", copy.hub],
+    ["https://tools.nexaurenstory.com/", copy.tools],
+    ["https://business.nexaurenstory.com/", copy.business],
+    ["https://artist.nexaurenstory.com/", copy.artist],
+    ["https://discover.nexaurenstory.com/", copy.discover],
+    ["https://marketplace.nexaurenstory.com/", copy.market],
+    ["https://pt.nexaurenstory.com/", copy.pt],
+    ["https://en.nexaurenstory.com/", copy.blog]
+  ];
+  return '<details class="nx-ecosystem-nav" id="nx-ecosystem-menu"><summary>' + copy.title + ' ▾</summary><div class="nx-ecosystem-nav-panel">' +
+    items.map(([href,label]) => '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + label + ' ↗</a>').join("") +
+    '</div></details>';
+}
+
+function injectEcosystemNavigation(html, locale) {
+  if (html.includes('id="nx-ecosystem-menu"')) return html;
+  const menu = ecosystemMenuMarkup(locale);
+  const sideNav = html.match(/<nav\b[^>]*class=["'][^"']*\bside-nav\b[^"']*["'][^>]*>/i);
+  let navOpen = sideNav?.[0] || "";
+  let navIndex = sideNav ? sideNav.index : -1;
+
+  if (!sideNav) {
+    const headerIndex = html.search(/<header\b/i);
+    if (headerIndex >= 0) {
+      const candidate = /<nav\b[^>]*>/ig;
+      candidate.lastIndex = headerIndex;
+      const match = candidate.exec(html);
+      if (match) { navOpen = match[0]; navIndex = match.index; }
+    }
+  }
+  if (navIndex >= 0) {
+    const closeIndex = html.indexOf("</nav>", navIndex + navOpen.length);
+    if (closeIndex >= 0) html = html.slice(0, closeIndex) + menu + html.slice(closeIndex);
+  }
+
+  const styles = '<style id="nx-ecosystem-menu-styles">' +
+    '.nx-ecosystem-nav{position:relative;display:inline-block;flex:0 0 auto;margin-left:8px}' +
+    '.nx-ecosystem-nav>summary{list-style:none;cursor:pointer;color:#b6c4bd;font-size:12px;font-weight:700;white-space:nowrap}' +
+    '.nx-ecosystem-nav>summary::-webkit-details-marker{display:none}' +
+    '.nx-ecosystem-nav[open]>summary,.nx-ecosystem-nav>summary:hover{color:var(--accent,#a6efc5)}' +
+    '.nx-ecosystem-nav-panel{position:absolute;top:calc(100% + 10px);right:0;z-index:250;min-width:225px;padding:8px;border:1px solid var(--line,rgba(222,239,231,.12));border-radius:13px;background:#111b21;box-shadow:0 18px 42px rgba(0,0,0,.38);display:grid;gap:3px}' +
+    '.nx-ecosystem-nav-panel a{display:block!important;padding:9px 10px;border-radius:8px;color:#dce9e1!important;font-size:12px!important;font-weight:650;white-space:nowrap}' +
+    '.nx-ecosystem-nav-panel a:hover{background:rgba(255,255,255,.07);color:var(--accent,#a6efc5)!important}' +
+    '.side-nav .nx-ecosystem-nav{margin:7px 4px 0;padding:11px 9px;border-top:1px solid var(--line)}' +
+    '.side-nav .nx-ecosystem-nav>summary{font-size:11px;color:#a9b7b1}' +
+    '.side-nav .nx-ecosystem-nav-panel{position:static;min-width:0;margin-top:10px;box-shadow:none;background:#0c1419}' +
+    '@media(max-width:600px){.site-header .nx-ecosystem-nav{margin-left:0}.site-header .nx-ecosystem-nav-panel{right:0;min-width:205px}.side-nav .nx-ecosystem-nav-panel{position:static}}' +
+    '</style>';
+  if (!html.includes('id="nx-ecosystem-menu-styles"')) html = html.replace(/<\/head>/i, styles + '</head>');
+
+  const footerMatch = /<footer\b[^>]*>[\s\S]*?<nav\b[^>]*>/i.exec(html);
+  if (footerMatch && !html.slice(footerMatch.index, footerMatch.index + 1800).includes('nx-ecosystem-footer')) {
+    const footerLinks = '<span class="nx-ecosystem-footer" style="display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:10px">' +
+      '<a href="https://nexaurenstory.com/" target="_blank" rel="noopener noreferrer">Nexauren Hub ↗</a>' +
+      '<a href="https://tools.nexaurenstory.com/" target="_blank" rel="noopener noreferrer">Tools ↗</a>' +
+      '<a href="https://business.nexaurenstory.com/" target="_blank" rel="noopener noreferrer">Business Studio ↗</a>' +
+      '<a href="https://artist.nexaurenstory.com/" target="_blank" rel="noopener noreferrer">Nexauren Artist ↗</a>' +
+      '<a href="https://discover.nexaurenstory.com/" target="_blank" rel="noopener noreferrer">Discover ↗</a>' +
+      '<a href="https://marketplace.nexaurenstory.com/" target="_blank" rel="noopener noreferrer">Marketplace ↗</a>' +
+      '<a href="https://pt.nexaurenstory.com/" target="_blank" rel="noopener noreferrer">Blog PT ↗</a>' +
+      '<a href="https://en.nexaurenstory.com/" target="_blank" rel="noopener noreferrer">Blog EN ↗</a></span>';
+    const navEnd = html.indexOf("</nav>", footerMatch.index + footerMatch[0].length);
+    if (navEnd >= 0) html = html.slice(0, navEnd) + footerLinks + html.slice(navEnd);
+  }
+  return html;
+}
+
 async function verifyFirebaseUser(request, env) {
   const projectId = text(env.FIREBASE_PROJECT_ID, 160);
   if (!projectId) {
@@ -467,6 +544,7 @@ export default {
     if (response.ok && contentType.includes("text/html")) {
       let html = await response.text();
       html = html.replaceAll('content="#f4f8ff"', 'content="#0b1015"');
+      html = injectEcosystemNavigation(html, locale);
 
       const titleText = (html.match(/<title>([\s\S]*?)<\/title>/i) || [,"Business Studio"])[1].replace(/<[^>]+>/g,"").trim();
       const descriptionText = (html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i) || [,"Free business tools and calculators for small businesses."])[1];
