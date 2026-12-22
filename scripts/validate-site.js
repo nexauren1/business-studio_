@@ -90,6 +90,12 @@ assert(loginPage.includes('data-choice="signin"') && loginPage.includes('data-ch
 assert(loginScript.includes("signInWithEmailAndPassword") && loginScript.includes("createUserWithEmailAndPassword") && loginScript.includes("signInWithPopup"),"login methods are incomplete");
 
 const worker = read("src/index.js");
+assert(worker.includes("injectEcosystemNavigation(html, locale)"),"shared Nexauren navigation is not injected into HTML pages");
+for (const domain of ["nexaurenstory.com","tools.nexaurenstory.com","business.nexaurenstory.com","artist.nexaurenstory.com","discover.nexaurenstory.com","marketplace.nexaurenstory.com","pt.nexaurenstory.com","en.nexaurenstory.com"]) {
+  assert(worker.includes("https://" + domain), "ecosystem menu is missing " + domain);
+}
+assert(worker.includes("Discover (em pausa)"),"Discover must be visibly labelled as paused in Portuguese");
+assert(worker.includes('id="nx-ecosystem-menu-styles"'),"ecosystem menu styling is missing");
 assert(worker.includes("translateHtml(html, locale, publicUrl)"),"Worker is not server-rendering translations and metadata");
 assert(worker.includes('url.pathname === "/"'),"Worker does not apply SEO metadata to the public homepage");
 assert(worker.includes('const analyticsPage = url.pathname === "/"'),"Firebase Analytics consent is not included on the public homepage");
