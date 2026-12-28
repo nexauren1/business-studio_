@@ -93,7 +93,7 @@ jobs:
               404) echo "Temporary PayPal setup token was already absent." ;;
               *) echo "Warning: temporary PayPal setup token cleanup returned HTTP $status." ;;
             esac
-            rm -f "$RUNNER_TEMP/paypal-token-delete.json" "$RUNNER_TEMP/paypal-setup-result.json" "$RUNNER_TEMP/paypal-resource-secrets.json" "$RUNNER_TEMP/paypal-setup-body.json"
+            rm -f "$RUNNER_TEMP/paypal-token-delete.json" "$RUNNER_TEMP/paypal-setup-result.json" "$RUNNER_TEMP/paypal-resource-secrets.json" "$RUNNER_TEMP/paypal-setup-body.json" "$RUNNER_TEMP/paypal-setup-fingerprint.txt"
           }
           trap cleanup_paypal_setup_token EXIT
           PREFLIGHT_STATUS="$(curl --silent --show-error --request POST \
@@ -133,14 +133,15 @@ jobs:
           echo "Exact temporary PayPal setup token version is active on the test Worker."
 
           SETUP_TOKEN_FINGERPRINT="$(printf '%s' "$SETUP_TOKEN" | sha256sum | cut -d ' ' -f1)"
-          node -e 'const f=process.argv[1]||""; if(!/^[a-f0-9]{64}$/.test(f)) throw new Error("PayPal setup fingerprint is not a 64-character SHA-256 digest."); process.stdout.write(JSON.stringify({setupTokenFingerprint:f}));' "$SETUP_TOKEN_FINGERPRINT" > "$RUNNER_TEMP/paypal-setup-body.json"
-          node -e 'const b=require(process.env.RUNNER_TEMP+"/paypal-setup-body.json"); const f=b.setupTokenFingerprint||""; if(!/^[a-f0-9]{64}$/.test(f)) throw new Error("PayPal setup request body is malformed."); console.log("PayPal setup request body validated:", f.length, "hex characters.");'
+          node -e 'const f=process.argv[1]||""; if(!/^[a-f0-9]{64}$/.test(f)) throw new Error("PayPal setup fingerprint is not a 64-character SHA-256 digest."); console.log("PayPal setup fingerprint validated:", f.length, "hex characters.");' "$SETUP_TOKEN_FINGERPRINT"
+          printf '%s' "$SETUP_TOKEN_FINGERPRINT" > "$RUNNER_TEMP/paypal-setup-fingerprint.txt"
           SETUP_COMPLETE="false"
           for attempt in {1..12}; do
             HTTP_STATUS="$(curl --silent --show-error --request POST \
               --header "Content-Type: application/json" \
               --header "Accept: application/json" \
-              --data-binary "@$RUNNER_TEMP/paypal-setup-body.json" \
+              --header "x-business-studio-setup-fingerprint: $(cat "$RUNNER_TEMP/paypal-setup-fingerprint.txt")" \
+              --data '{}' \
               --output "$RUNNER_TEMP/paypal-setup-result.json" \
               --write-out "%{http_code}" \
               "https://business-studio-test.nexaurenstore.workers.dev/api/admin/paypal/sandbox-setup")"
