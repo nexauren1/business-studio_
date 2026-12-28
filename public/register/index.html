@@ -9,5 +9,5 @@
 <link rel="canonical" href="https://business.nexaurenstory.com/login/?mode=signup">
 <style>:root{color-scheme:dark;font-family:Arial,sans-serif}body{min-height:100vh;margin:0;display:grid;place-items:center;background:#0b1015;color:#edf5f1;text-align:center}.notice{max-width:440px;padding:30px}.notice a{color:#a6efc5}</style>
 </head>
-<body><main class="notice"><h1>Creating your Business Studio account</h1><p>You are being redirected to secure account registration.</p><a href="/login/?mode=signup">Continue to registration</a></main><script>location.replace("/login/?mode=signup"+location.search.replace(/(?:^|[?&])mode=[^&]*/,"").replace(/^&/,"?"));</script></body>
+<body><main class="notice"><h1>Creating your Business Studio account</h1><p>You are being redirected to secure account registration.</p><a href="/login/?mode=signup">Continue to registration</a></main><script>const params=new URLSearchParams(location.search);params.set("mode","signup");location.replace("/login/?"+params.toString());</script></body>
 </html>
