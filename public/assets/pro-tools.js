@@ -83,8 +83,8 @@ function renderScenarios() {
 }
 function csvCell(value) {
   let text = String(value ?? "");
-  if (/^\\s*[=+@-]/.test(text)) text = "'" + text;
-  return '"' + text.replace(/"/g, '""').replace(/[\\r\\n]+/g, " ") + '"';
+  if (/^\s*[=+@-]/.test(text)) text = "'" + text;
+  return '"' + text.replace(/"/g, '""').replace(/[\r\n]+/g, " ") + '"';
 }
 function exportScenarios() {
   const saved = getScenarios();
@@ -94,7 +94,7 @@ function exportScenarios() {
   }
   const rows = [["Scenario", "Saved at", "Result", "Value", "Details"]];
   for (const item of saved) rows.push([item.name, item.createdAt, item.result?.title, item.result?.value, item.result?.detail]);
-  const csv = "\\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\\r\\n");
+  const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
