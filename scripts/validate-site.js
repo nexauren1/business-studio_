@@ -95,7 +95,7 @@ assert(urlBlocks[0].includes("<loc>https://business.nexaurenstory.com/</loc>"),"
 const pricing = read("public/pricing/index.html");
 assert(pricing.includes("$4.99") && pricing.includes("$9.99") && pricing.includes("Starter"),"pricing page is missing one or more planned tiers");
 assert(pricing.includes("30 free business tools") && pricing.includes("Three advanced Pro planners"),"pricing page is not aligned with the expanded free and Pro tool catalog");
-assert(pricing.includes("Up to 10 scenario snapshots per planner") && pricing.includes("No fixed per-planner scenario cap"),"pricing page is missing the Pro and Business scenario limits");
+assert(pricing.includes("Save up to 10 scenario snapshots per planner") && pricing.includes("No fixed per-planner scenario cap"),"pricing page is missing the Pro and Business scenario limits");
 assert(pricing.includes("Scenario snapshots are stored in this browser") && pricing.includes("storage capacity depends on browser storage"),"pricing page does not disclose local browser storage for scenarios");
 assert(pricing.includes('data-plan="pro"') && pricing.includes('data-plan="business"'),"pricing page is missing paid plan checkout controls");
 assert(pricing.includes("/assets/pricing.js"),"pricing page is not connected to the billing controller");
