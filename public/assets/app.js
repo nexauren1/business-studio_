@@ -30,7 +30,7 @@ const connectionText = document.getElementById("connection-text");
 const toast = document.getElementById("toast");
 
 const pageNames = { overview: "Overview", create: "Create document", documents: "My documents", clients: "Clients", profile: "Business profile" };
-const state = { page: "overview", profile: readProfile(), draft: null, authUser: null, businessId: null, authReady: false, plan: "starter" };
+const state = { page: "overview", profile: readProfile(), draft: null, authUser: null, businessId: null, authReady: false, plan: "starter", planSubscription: null };
 function loginUrl() {
   const firstPathSegment = window.location.pathname.split("/")[1];
   return ["pt","es","fr","zh"].includes(firstPathSegment) ? "/" + firstPathSegment + "/login/" : "/login/";
@@ -86,6 +86,46 @@ function updateAccountUi(user) {
   if (topAuth) {
     topAuth.hidden = Boolean(user);
     topAuth.style.display = user ? "none" : "";
+  }
+}
+function updatePlanCard(billing) {
+  state.plan = billing?.plan || "starter";
+  state.planSubscription = billing?.subscription || null;
+  const kicker = document.getElementById("workspace-plan-kicker");
+  const name = document.getElementById("workspace-plan-name");
+  const detail = document.getElementById("workspace-plan-detail");
+  const link = document.getElementById("workspace-plan-link");
+  if (!kicker || !name || !detail || !link) return;
+
+  const labels = { starter: "Starter", pro: "Pro", business: "Business" };
+  const subscription = state.planSubscription;
+  const active = Boolean(subscription && subscription.status === "ACTIVE" && state.plan !== "starter");
+  name.textContent = active ? labels[state.plan] + " plan" : "Starter · Free";
+  if (active) {
+    kicker.textContent = "PAID SUBSCRIPTION · ACTIVE";
+    detail.textContent = subscription.next_billing_time
+      ? "Next billing date: " + new Date(subscription.next_billing_time).toLocaleDateString() + " · Monthly billing via PayPal."
+      : "Your paid features are enabled. Monthly billing via PayPal.";
+    link.textContent = "Manage subscription →";
+  } else if (subscription && ["APPROVAL_PENDING", "APPROVED"].includes(subscription.status)) {
+    kicker.textContent = "PAYPAL APPROVAL";
+    name.textContent = labels[subscription.plan_key] + " · Pending";
+    detail.textContent = "PayPal has not confirmed activation yet. Refresh the plan status on Plans & Billing.";
+    link.textContent = "Check plan status →";
+  } else if (subscription && subscription.status === "PAYMENT_FAILED") {
+    kicker.textContent = "PAYMENT NEEDS ATTENTION";
+    name.textContent = "Starter · Free";
+    detail.textContent = "The latest PayPal subscription payment failed. Review Plans & Billing.";
+    link.textContent = "Review billing →";
+  } else if (subscription && ["CANCELLED", "EXPIRED", "SUSPENDED"].includes(subscription.status)) {
+    kicker.textContent = "CURRENT PLAN";
+    name.textContent = "Starter · Free";
+    detail.textContent = "The previous paid subscription is " + subscription.status.toLowerCase() + ".";
+    link.textContent = "View billing history →";
+  } else {
+    kicker.textContent = "CURRENT PLAN";
+    detail.textContent = "Free workspace with Starter limits. Upgrade whenever your business needs more.";
+    link.textContent = "Compare plans →";
   }
 }
 function showAuthDialog() {
@@ -230,7 +270,10 @@ function renderOverview() {
   const recentCopy = state.authUser
     ? "Your saved documents are stored in your Business Studio account and can be opened from My Documents."
     : "Guest documents can be prepared and exported. Sign in when you are ready to sync your business data.";
-  root.innerHTML =
+  const paidPlanBanner = state.plan !== "starter"
+    ? '<section class="account-plan-banner"><div><span class="eyebrow">YOUR SUBSCRIPTION</span><strong>' + state.plan.toUpperCase() + ' PLAN · ACTIVE</strong><p>Paid workspace features are enabled for this account.</p></div><a href="/pricing/">Manage subscription →</a></section>'
+    : "";
+  root.innerHTML = paidPlanBanner +
     '<div class="hero-panel"><div class="hero-content"><div class="eyebrow">A CLEARER WAY TO WORK</div><h1>Your business,<br><span>organized.</span></h1>' +
     '<p>Create professional quotes, invoices and receipts in one focused workspace. Start with a document and keep the details simple.</p>' +
     '<div class="hero-actions"><button class="button button-primary" data-action="create">＋ Create a document</button><button class="button button-secondary" data-page="profile">Set up business profile</button>' + (state.authUser ? "" : '<a class="button button-quiet" href="/login/">Sign in / Create account</a>') + '</div></div>' +
@@ -736,9 +779,9 @@ if (authInstance()) {
     catch (error) { notify("Account is signed in, but cloud sync needs attention: " + error.message); }
     try {
       const billing = await apiRequest("/api/billing");
-      state.plan = billing.plan || "starter";
+      updatePlanCard(billing);
     } catch (error) {
-      state.plan = "starter";
+      updatePlanCard({ plan: "starter", subscription: null });
       console.warn("Business Studio plan status could not be loaded.", error);
     }
     const shell = document.querySelector(".app-shell");
