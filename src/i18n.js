@@ -23,10 +23,13 @@ export function translateText(text,locale){
   }
  }
  const words=wordMaps[locale]||{};
- value=value.replace(/\b[A-Za-z][A-Za-z'-]*\b/g,token=>{
-  const translated=words[token.toLowerCase()];if(!translated)return token;
-  return token[0]===token[0].toUpperCase()?translated.charAt(0).toUpperCase()+translated.slice(1):translated;
- });
+ const wordCount=(value.match(/\S+/g)||[]).length;
+ if(wordCount<=4){
+  value=value.replace(/\b[A-Za-z][A-Za-z'-]*\b/g,token=>{
+   const translated=words[token.toLowerCase()];if(!translated)return token;
+   return token[0]===token[0].toUpperCase()?translated.charAt(0).toUpperCase()+translated.slice(1):translated;
+  });
+ }
  return restore(value);
 }
 export function getLocalePath(pathname,locale,origin=""){
