@@ -119,3 +119,5 @@ footer nav a:hover{color:#c3f4d4}
 @media(max-width:600px){.pro-tools-section{padding:15px;margin:20px 0 25px}}
 
 .tool-utility-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:11px}.tool-action-status{min-height:18px;color:var(--muted);font-size:10px;flex-basis:100%}.pro-scenario-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pro-load-scenario,.pro-remove-scenario{border:1px solid var(--line);border-radius:8px;background:#17252a;color:var(--text);padding:8px 10px;font-size:10px;font-weight:700;cursor:pointer}.pro-load-scenario{color:var(--accent);border-color:rgba(166,239,197,.22)}.pro-load-scenario:hover,.pro-remove-scenario:hover{border-color:rgba(166,239,197,.5)}
+
+.tool-utility-actions{grid-column:1/-1;width:100%;min-width:0}.tool-utility-actions .tool-button{min-height:40px}.tool-action-status{overflow-wrap:anywhere}

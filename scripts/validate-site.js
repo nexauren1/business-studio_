@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { runInNewContext } from "node:vm";
 import { dictionaries, wordMaps, supportedLanguages } from "../src/i18n-data.js";
 import { getLocalePath, translateHtml, translateText } from "../src/i18n.js";
 
@@ -107,7 +108,7 @@ assert(pricing.includes("/assets/pricing.js"),"pricing page is not connected to 
 const pricingController = read("public/assets/pricing.js");
 assert(pricingController.includes("/api/billing/subscribe") && pricingController.includes("/api/billing/confirm"),"pricing controller is missing checkout or confirmation");
 assert(pricingController.includes("/api/billing/cancel"),"pricing controller is missing cancellation");
-assert(read("public/index.html").includes("home-new-tools") && read("public/index.html").includes("JUST ADDED"),"homepage does not highlight the nine newly added free and Pro tools");
+assert(read("public/index.html").includes("home-new-tools") && read("public/index.html").includes("JUST ADDED"),"homepage does not highlight the 13 featured new tools");
 assert(read("public/tools/index.html").includes("new-tools-section"),"tool catalogue does not show the featured tools near the top");
 assert((read("public/tools/index.html").match(/data-access="pro"/g) || []).length === 4,"tool catalogue must identify all four Pro scenario planners");
 const proController = read("public/assets/pro-tools.js");
@@ -129,6 +130,34 @@ const calculators = read("public/assets/tools.js");
 for (const type of ["ordervalue","churn","processing","proretention"]) assert(calculators.includes('type==="' + type + '"'),"calculator formula is missing for " + type);
 assert(calculators.includes("Copy result") && calculators.includes("Download CSV") && calculators.includes("safeCsvCell"),"free result copy or protected CSV export is missing");
 assert(read("public/assets/pro-tools.js").includes("data-load-scenario") && read("public/assets/pro-tools.js").includes("selected.inputs"),"Pro saved scenario assumptions cannot be restored");
+
+const calculatorSource = read("public/assets/tools.js");
+const calculateStart = calculatorSource.indexOf("function calculate(form){");
+const calculateEnd = calculatorSource.indexOf("\\nfunction update(form){",calculateStart);
+assert(calculateStart >= 0 && calculateEnd > calculateStart,"calculator implementation boundaries could not be identified");
+const calculatorRuntime = calculatorSource.slice(0,calculateEnd) + `
+const form = (type,values) => ({dataset:{tool:type},elements:Object.fromEntries(Object.entries(values).map(([key,value])=>[key,{value:String(value)}]))});
+({
+  averageOrderValue:calculate(form("ordervalue",{revenue:1200,orders:40})),
+  invalidAverageOrderValue:calculate(form("ordervalue",{revenue:1200,orders:0})),
+  churn:calculate(form("churn",{starting:500,lost:25})),
+  invalidChurn:calculate(form("churn",{starting:10,lost:11})),
+  paymentFee:calculate(form("processing",{amount:100,rate:2.9,fixedFee:0.30})),
+  excessivePaymentFee:calculate(form("processing",{amount:1,rate:2.9,fixedFee:1})),
+  retention:calculate(form("proretention",{starting:100,newCustomers:10,churnRate:4,averageRevenue:30,grossMargin:65,months:12})),
+  invalidRetention:calculate(form("proretention",{starting:100,newCustomers:10,churnRate:4,averageRevenue:30,grossMargin:65,months:25}))
+});
+`;
+const calculatorResults = runInNewContext(calculatorRuntime,{document:{documentElement:{lang:"en"}}});
+assert(calculatorResults.averageOrderValue.main === "30.00","Average Order Value calculation returned an unexpected result");
+assert(calculatorResults.invalidAverageOrderValue.main === "—","Average Order Value accepts an invalid order count");
+assert(calculatorResults.churn.main === "5.00%" && calculatorResults.churn.detail.includes("Customers retained: 475"),"Customer Churn calculation returned an unexpected result");
+assert(calculatorResults.invalidChurn.main === "—","Customer Churn accepts more losses than starting customers");
+assert(calculatorResults.paymentFee.main === "3.20" && calculatorResults.paymentFee.detail.includes("Net amount received: 96.80"),"Payment Processing Fee calculation returned an unexpected result");
+assert(calculatorResults.excessivePaymentFee.main === "—","Payment Processing Fee allows a fee higher than the transaction amount");
+assert(calculatorResults.retention.main === "158.09" && calculatorResults.retention.detail.includes("4,742.81") && calculatorResults.retention.detail.includes("31,312.22"),"Customer Retention forecast returned an unexpected result");
+assert(calculatorResults.invalidRetention.main === "—","Customer Retention forecast accepts more than 24 months");
+
 
 
 const backend = read("src/index.js");
