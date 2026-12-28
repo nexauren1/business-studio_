@@ -93,6 +93,13 @@ assert(csvHelper.includes(String.raw`replace(/[\r\n]+/g`), "CSV exports must nor
 assert(csvHelper.includes(`replace(/"/g, '""')`), "CSV exports must escape embedded quotation marks");
 const testConfigForBilling = JSON.parse(read("wrangler.test.jsonc"));
 assert(testConfigForBilling.vars?.PAYPAL_MODE === "sandbox","PAYPAL_MODE must be a plain-text Wrangler variable in test configuration");
+assert(testConfigForBilling.vars?.PAYPAL_SETUP_ENABLED === "true","PayPal Sandbox provisioning is not enabled in the test config");
+assert(testConfigForBilling.triggers?.crons?.includes("* * * * *"),"test Worker is missing the temporary PayPal setup cron");
+assert(backend.includes("async scheduled(controller, env, ctx)") && backend.includes("runPaypalSandboxSetup(env)"),"scheduled PayPal Sandbox setup handler is missing");
+assert(backend.includes("/v1/catalogs/products") && backend.includes("/v1/billing/plans") && backend.includes("/v1/notifications/webhooks"),"PayPal product, subscription plans or webhook creation is missing");
+assert(backend.includes("BILLING.SUBSCRIPTION.ACTIVATED") && backend.includes("PAYMENT.SALE.COMPLETED"),"PayPal webhook event subscriptions are incomplete");
+assert(read("migrations/0004_paypal_sandbox_setup.sql").includes("paypal_sandbox_setup"),"PayPal setup state migration is missing");
+
 const home = read("public/index.html");
 assert(/<title>Free Business Tools (?:&amp;|&) Calculators \| Business Studio<\/title>/i.test(home),"public homepage title is not search-focused");
 assert(/name="description"\s+content="Free online business calculators/i.test(home),"public homepage description does not describe the free calculator offer");
