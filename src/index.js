@@ -357,13 +357,18 @@ async function routeApi(request, env, url) {
       ).all();
       const found = new Set((schema.results || []).map((row) => row.name));
       const schemaReady = ["users","businesses","clients","documents","document_items","document_tax_components","document_payments","document_templates","business_subscriptions","paypal_webhook_events"].every((name) => found.has(name));
-      const paypalCheckoutReady = String(env.PAYPAL_MODE || "").toLowerCase() === "sandbox" &&
-        Boolean(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_PRO_PLAN_ID && env.PAYPAL_BUSINESS_PLAN_ID);
+      const paypalModeReady = String(env.PAYPAL_MODE || "").toLowerCase() === "sandbox";
+      const paypalCredentialsReady = Boolean(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET);
+      const paypalPlanIdsReady = Boolean(env.PAYPAL_PRO_PLAN_ID && env.PAYPAL_BUSINESS_PLAN_ID);
+      const paypalCheckoutReady = paypalModeReady && paypalCredentialsReady && paypalPlanIdsReady;
       return json({
         status: schemaReady ? "ok" : "needs_migrations",
         database: "connected",
         schemaReady,
         environment: env.APP_ENV || "unknown",
+        paypalModeReady,
+        paypalCredentialsReady,
+        paypalPlanIdsReady,
         paypalCheckoutReady,
         paypalWebhookReady: Boolean(env.PAYPAL_WEBHOOK_ID),
         product: "Business Studio"
@@ -396,6 +401,9 @@ async function routeApi(request, env, url) {
     return json({
       plan,
       subscription: subscription || null,
+      modeReady: String(env.PAYPAL_MODE || "").toLowerCase() === "sandbox",
+      credentialsReady: Boolean(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET),
+      planIdsReady: Boolean(env.PAYPAL_PRO_PLAN_ID && env.PAYPAL_BUSINESS_PLAN_ID),
       checkoutReady: String(env.PAYPAL_MODE || "").toLowerCase() === "sandbox" &&
         Boolean(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_PRO_PLAN_ID && env.PAYPAL_BUSINESS_PLAN_ID),
       webhookReady: Boolean(env.PAYPAL_WEBHOOK_ID)
