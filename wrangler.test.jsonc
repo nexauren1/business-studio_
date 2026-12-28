@@ -13,9 +13,6 @@
     "PAYPAL_MODE": "sandbox",
     "PAYPAL_SETUP_ENABLED": "true"
   },
-  "triggers": {
-    "crons": ["* * * * *"]
-  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
