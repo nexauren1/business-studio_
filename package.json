@@ -10,7 +10,8 @@
     "deploy:test": "wrangler deploy --config wrangler.test.jsonc",
     "deploy:production": "wrangler deploy --config wrangler.production.jsonc",
     "db:migrate:test": "wrangler d1 migrations apply business_test --remote --config wrangler.test.jsonc",
-    "db:migrate:production": "wrangler d1 migrations apply business_production --remote --config wrangler.production.jsonc"
+    "db:migrate:production": "wrangler d1 migrations apply business_production --remote --config wrangler.production.jsonc",
+    "paypal:setup": "node scripts/paypal-setup.js"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
