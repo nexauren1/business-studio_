@@ -623,7 +623,7 @@ async function routeApi(request, env, url) {
     let recoveredFromPending = false;
     if (!subscriptionId) {
       const pending = await env.DB.prepare(
-        "SELECT paypal_subscription_id FROM business_subscriptions WHERE firebase_uid=? AND status IN ('APPROVAL_PENDING','APPROVED') AND created_at > datetime('now','-24 hours') ORDER BY created_at DESC LIMIT 1"
+        "SELECT paypal_subscription_id FROM business_subscriptions WHERE firebase_uid=? AND status IN ('APPROVAL_PENDING','APPROVED') AND julianday(created_at) > julianday('now','-24 hours') ORDER BY created_at DESC LIMIT 1"
       ).bind(user.uid).first();
       subscriptionId = text(pending?.paypal_subscription_id, 120);
       recoveredFromPending = Boolean(subscriptionId);
