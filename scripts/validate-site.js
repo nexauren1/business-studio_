@@ -107,7 +107,7 @@ assert(read("public/tools/index.html").includes("new-tools-section"),"tool catal
 assert((read("public/tools/index.html").match(/data-access="pro"/g) || []).length === 3,"tool catalogue must identify all three Pro scenario planners");
 const proController = read("public/assets/pro-tools.js");
 assert(proController.includes("/api/billing") && proController.includes("localStorage"),"Pro scenario tools must verify subscription and store scenario snapshots locally");
-assert(proController.includes("pro-tool-status") && proController.includes("replace(/[\\\\r\\\\n]+/g"),"Pro planner feedback or CSV line-break handling is missing");
+assert(proController.includes("pro-tool-status") && proController.includes(String.raw`replace(/[\\r\\n]+/g`),"Pro planner feedback or CSV line-break handling is missing");
 assert(proController.includes("test(text)") && proController.includes("const csv ="),"Pro CSV export is missing formula injection protection or CSV output");
 assert(read("public/workspace/index.html").includes('href="/pricing/"'),"workspace is missing the Plans and Billing link");
 
