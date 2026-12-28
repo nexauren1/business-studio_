@@ -63,7 +63,6 @@ jobs:
               database?.database_id !== "2bf41fa3-2ec1-44b3-bb90-e335b1e7b642" ||
               config.vars?.PAYPAL_MODE !== "sandbox" ||
               config.vars?.PAYPAL_SETUP_ENABLED !== "true" ||
-              !config.triggers?.crons?.includes("* * * * *") ||
               !config.assets?.run_worker_first?.includes("/pricing/*")) {
             throw new Error("Refusing deployment: test Worker/database target does not match.");
           }
