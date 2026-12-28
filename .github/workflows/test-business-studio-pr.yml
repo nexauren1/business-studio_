@@ -15,6 +15,7 @@ on:
       - "package.json"
       - ".github/workflows/test-business-studio-pr.yml"
       - ".github/workflows/deploy-business-studio-production.yml"
+      - ".github/workflows/production-d1-migrations.yml"
 
 permissions:
   contents: read
