@@ -12,6 +12,20 @@ assert(JSON.stringify(supportedLanguages) === JSON.stringify(languages),"expecte
 for (const language of languages.slice(1)) {
   assert(Object.keys(dictionaries[language] || {}).length >= 500,language + " phrase dictionary is incomplete");
   assert(Object.keys(wordMaps[language] || {}).length >= 350,language + " word map is incomplete");
+  assert(Object.values(dictionaries[language] || {}).every(value => typeof value === "string" && value.trim().length > 0),language + " contains an empty or invalid phrase translation");
+  for (const phrase of [
+    "Free Contribution Margin Calculator",
+    "Free Cash Conversion Cycle Calculator",
+    "Free Inventory Carrying Cost Calculator",
+    "Free Operating Expense Ratio Calculator",
+    "Free Days Sales Outstanding Calculator",
+    "Free Project Profitability Calculator",
+    "Pro Pricing Scenario Planner",
+    "Pro Break-Even Scenario Planner",
+    "Pro Cash Flow Scenario Planner"
+  ]) {
+    assert(translateText(phrase,language) !== phrase,language + " has no translation for " + phrase);
+  }
   assert(getLocalePath("/tools/",language) === "/" + language + "/tools/",language + " tools path is incorrect");
   assert(translateText("Business tools",language) !== "Business tools",language + " phrase translation failed");
   assert(translateText("First, sign in or create your account. Then you can open your workspace.",language) !== "First, sign in or create your account. Then you can open your workspace.",language + " login phrase was not translated");
@@ -81,7 +95,8 @@ assert(urlBlocks[0].includes("<loc>https://business.nexaurenstory.com/</loc>"),"
 const pricing = read("public/pricing/index.html");
 assert(pricing.includes("$4.99") && pricing.includes("$9.99") && pricing.includes("Starter"),"pricing page is missing one or more planned tiers");
 assert(pricing.includes("30 free business tools") && pricing.includes("Three advanced Pro planners"),"pricing page is not aligned with the expanded free and Pro tool catalog");
-assert(pricing.includes("Up to 10 scenario snapshots per planner") && pricing.includes("Unlimited Pro scenario snapshots"),"pricing page is missing the Pro and Business scenario limits");
+assert(pricing.includes("Up to 10 scenario snapshots per planner") && pricing.includes("No fixed per-planner scenario cap"),"pricing page is missing the Pro and Business scenario limits");
+assert(pricing.includes("Scenario snapshots are stored in this browser") && pricing.includes("storage capacity depends on browser storage"),"pricing page does not disclose local browser storage for scenarios");
 assert(pricing.includes('data-plan="pro"') && pricing.includes('data-plan="business"'),"pricing page is missing paid plan checkout controls");
 assert(pricing.includes("/assets/pricing.js"),"pricing page is not connected to the billing controller");
 const pricingController = read("public/assets/pricing.js");
@@ -90,7 +105,10 @@ assert(pricingController.includes("/api/billing/cancel"),"pricing controller is 
 assert(read("public/index.html").includes("home-new-tools") && read("public/index.html").includes("JUST ADDED"),"homepage does not highlight the nine newly added free and Pro tools");
 assert(read("public/tools/index.html").includes("new-tools-section"),"tool catalogue does not show the featured tools near the top");
 assert((read("public/tools/index.html").match(/data-access="pro"/g) || []).length === 3,"tool catalogue must identify all three Pro scenario planners");
-assert(read("public/assets/pro-tools.js").includes("/api/billing") && read("public/assets/pro-tools.js").includes("localStorage"),"Pro scenario tools must verify subscription and store scenario snapshots locally");
+const proController = read("public/assets/pro-tools.js");
+assert(proController.includes("/api/billing") && proController.includes("localStorage"),"Pro scenario tools must verify subscription and store scenario snapshots locally");
+assert(proController.includes("pro-tool-status") && proController.includes("replace(/[\\\\r\\\\n]+/g"),"Pro planner feedback or CSV line-break handling is missing");
+assert(proController.includes("test(text)") && proController.includes("const csv ="),"Pro CSV export is missing formula injection protection or CSV output");
 assert(read("public/workspace/index.html").includes('href="/pricing/"'),"workspace is missing the Plans and Billing link");
 
 const backend = read("src/index.js");
