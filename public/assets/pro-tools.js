@@ -5,7 +5,8 @@ const config = window.BUSINESS_STUDIO_FIREBASE_CONFIG || null;
 const gate = document.getElementById("pro-gate");
 const loading = document.getElementById("pro-loading");
 const calculator = document.getElementById("pro-calculator");
-const status = document.getElementById("pro-access-status");
+const gateStatus = document.getElementById("pro-access-status");
+const activeStatus = document.getElementById("pro-tool-status");
 const form = document.querySelector("form[data-tool]");
 const saveButton = document.getElementById("save-scenario");
 const exportButton = document.getElementById("export-scenarios");
@@ -18,10 +19,11 @@ let activePlan = "starter";
 let maxScenarios = 0;
 
 function showStatus(message, isError = false) {
-  if (!status) return;
-  status.textContent = message;
-  status.hidden = !message;
-  status.classList.toggle("error", isError);
+  const target = calculator && !calculator.hidden ? (activeStatus || gateStatus) : (gateStatus || activeStatus);
+  if (!target) return;
+  target.textContent = message;
+  target.hidden = !message;
+  target.classList.toggle("error", isError);
 }
 function storageKey() {
   return "business-studio-pro-scenarios:" + slug + ":" + (activeUser?.uid || "guest");
@@ -29,7 +31,7 @@ function storageKey() {
 function getScenarios() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey()) || "[]");
-    return Array.isArray(saved) ? saved.filter(item => item && typeof item === "object").slice(0, 1000) : [];
+    return Array.isArray(saved) ? saved.filter(item => item && typeof item === "object") : [];
   } catch {
     return [];
   }
@@ -100,7 +102,7 @@ function exportScenarios() {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
   showStatus("Scenario comparison exported as CSV.");
 }
 function saveScenario() {
@@ -127,9 +129,13 @@ function saveScenario() {
     inputs: formValues(),
     result
   });
-  localStorage.setItem(storageKey(), JSON.stringify(saved));
-  renderScenarios();
-  showStatus("Scenario saved in this browser. It is not uploaded to your account or cloud storage.");
+  try {
+    localStorage.setItem(storageKey(), JSON.stringify(saved));
+    renderScenarios();
+    showStatus("Scenario saved in this browser. It is not uploaded to your account or cloud storage.");
+  } catch {
+    showStatus("This browser does not have enough storage for another scenario. Export your saved scenarios or remove an older one.", true);
+  }
 }
 function unlock(plan) {
   activePlan = plan;
@@ -187,6 +193,11 @@ scenarioList?.addEventListener("click", event => {
   if (!button) return;
   const id = button.dataset.removeScenario;
   const next = getScenarios().filter(item => item.id !== id);
-  localStorage.setItem(storageKey(), JSON.stringify(next));
-  renderScenarios();
+  try {
+    localStorage.setItem(storageKey(), JSON.stringify(next));
+    renderScenarios();
+    showStatus("Scenario removed.");
+  } catch {
+    showStatus("The scenario could not be removed from browser storage. Reload the page and try again.", true);
+  }
 });
