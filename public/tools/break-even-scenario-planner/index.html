@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1015">
+<meta name="description" content="Compare low, planned and high sales volumes against fixed costs and unit contribution to understand break-even sensitivity."><meta name="robots" content="index,follow,max-image-preview:large">
+<title>Pro Break-Even Scenario Planner | Business Studio</title>
+<link rel="canonical" href="https://business.nexaurenstory.com/tools/break-even-scenario-planner/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Business Studio"><meta property="og:title" content="Pro Break-Even Scenario Planner | Business Studio"><meta property="og:description" content="Compare low, planned and high sales volumes against fixed costs and unit contribution to understand break-even sensitivity."><meta property="og:url" content="https://business.nexaurenstory.com/tools/break-even-scenario-planner/">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Pro Break-Even Scenario Planner | Business Studio"><meta name="twitter:description" content="Compare low, planned and high sales volumes against fixed costs and unit contribution to understand break-even sensitivity.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Pro Break-Even Scenario Planner","applicationCategory":"BusinessApplication","operatingSystem":"Any modern browser","description":"Compare low, planned and high sales volumes against fixed costs and unit contribution to understand break-even sensitivity.","url":"https://business.nexaurenstory.com/tools/break-even-scenario-planner/","offers":{"@type":"Offer","price":"4.99","priceCurrency":"USD","category":"subscription"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why compare three sales volumes?","acceptedAnswer":{"@type":"Answer","text":"A low, planned and high case helps show how sensitive a result is to sales volume without implying that one outcome is certain."}},{"@type":"Question","name":"Can I include different price points?","acceptedAnswer":{"@type":"Answer","text":"Save separate scenarios with different prices or costs, then compare the results in the saved scenario list."}}]}</script>
+<link rel="stylesheet" href="/assets/tools.css">
+</head><body data-pro-tool="break-even-scenario-planner">
+<header class="site-header"><a class="brand" href="/"><span class="brand-mark">b<span>.</span></span><span><strong>business studio</strong><small>TOOLS FOR BUSINESS</small></span></a><nav><a href="/tools/" aria-current="page">Business tools</a><a href="/pricing/">Plans &amp; pricing</a><a href="/workspace/">Workspace</a><a href="/login/">Sign in</a><a class="header-cta" href="/tools/">All tools</a></nav></header>
+<main class="tool-page">
+<div class="breadcrumbs"><a href="/">Home</a><span>›</span><a href="/tools/">Business tools</a><span>›</span><span>Pro Break-Even Scenario Planner</span></div>
+<section class="tool-hero"><div class="eyebrow">PRO · BUSINESS PLANNING</div><h1>Pro Break-Even Scenario Planner</h1><p class="lead">Test how different sales volumes affect profit around your break-even point. Enter price, variable cost and fixed costs, then compare low, planned and high monthly sales assumptions.</p><div class="hero-meta"><span>Pro and Business plans</span><span>Sign in to verify your plan</span><span>Mobile friendly</span></div></section>
+<section class="tool-layout">
+<div class="calculator-card"><div class="calculator-heading"><div><div class="eyebrow">ADVANCED SCENARIO PLANNER</div><h2>Enter your business figures</h2></div><span class="live-tag"><i></i> Live result</span></div>
+
+ <section class="pro-access-wrap">
+  <div class="pro-loading" id="pro-loading">Checking your Business Studio plan…</div>
+  <div class="pro-gate" id="pro-gate" hidden>
+   <div class="pro-gate-mark">PRO</div><h2>Included with Pro and Business</h2>
+   <p>Sign in with an active paid subscription to use this advanced planner, save scenario snapshots and export comparisons.</p>
+   <div class="tool-actions"><a class="tool-button primary" href="/login/">Sign in to unlock</a><a class="tool-button secondary" href="/pricing/">Compare plans</a></div>
+   <div class="pro-access-status" id="pro-access-status" role="status" aria-live="polite"></div>
+  </div>
+  <div id="pro-calculator" hidden>
+   <div class="pro-feature-bar"><span>PRO ACCESS VERIFIED</span><strong id="scenario-limit">Checking scenario limit…</strong></div>
+   
+  <form class="field-grid" data-tool="prosensitivity">
+    <label class="tool-field full">Scenario name<span class="field-input"><input type="text" name="scenarioName" maxlength="80" placeholder="e.g. Conservative case"></span></label>
+    <label class="tool-field">Fixed costs for the period<span class="field-input"><input type="number" name="fixed" value="8000" min="0" step="any" inputmode="decimal" required></span></label>
+<label class="tool-field">Selling price per unit<span class="field-input"><input type="number" name="price" value="80" min="0" step="any" inputmode="decimal" required></span></label>
+<label class="tool-field">Variable cost per unit<span class="field-input"><input type="number" name="variable" value="42" min="0" step="any" inputmode="decimal" required></span></label>
+<label class="tool-field">Low sales volume (units)<span class="field-input"><input type="number" name="low" value="150" min="0" step="any" inputmode="decimal" required></span></label>
+<label class="tool-field">Planned sales volume (units)<span class="field-input"><input type="number" name="base" value="220" min="0" step="any" inputmode="decimal" required></span></label>
+<label class="tool-field">High sales volume (units)<span class="field-input"><input type="number" name="high" value="300" min="0" step="any" inputmode="decimal" required></span></label>
+    <div class="tool-result full"><div class="result-label" id="result-label">Your result</div><div class="result-main" id="result-main">—</div><div class="result-detail" id="result-detail">Change a value to calculate.</div></div>
+    <div class="tool-actions full"><button class="tool-button secondary" type="reset">Reset values</button><button class="tool-button primary" type="button" id="save-scenario">Save scenario</button><button class="tool-button secondary" type="button" id="export-scenarios">Export saved CSV</button></div>
+  </form>
+   <div class="pro-scenarios"><div class="eyebrow">SAVED COMPARISONS</div><h2>Scenario snapshots</h2><p>Snapshots are stored in this browser only. Export a CSV copy before clearing browser data or switching devices.</p><div id="scenario-list" class="pro-scenario-list"></div></div>
+  </div>
+ </section>
+</div>
+<aside class="tool-aside"><div class="aside-icon">✦</div><h2>Compare more than one outcome</h2><p>The three volume scenarios are estimates, not predictions. Change the assumptions to test the range of outcomes your business may need to plan for.</p><a href="/tools/">Explore all business tools <span>→</span></a></aside>
+</section>
+<section class="content-section"><div class="content-main">
+<div class="eyebrow">FORMULA &amp; EXPLANATION</div><h2>How this calculation works</h2><p>Contribution per unit = Selling price − Variable cost. Break-even units = Fixed costs ÷ Contribution per unit. Scenario profit = (Units × Contribution per unit) − Fixed costs.</p>
+<h2>How to use this planner</h2><ol><li>Enter fixed costs for the chosen period.</li><li>Enter selling price and variable cost per unit.</li><li>Add low, planned and high sales-volume assumptions.</li><li>Compare break-even volume and estimated profit for each case.</li></ol>
+<div class="example-box"><strong>Worked example</strong><p>With $8,000 of fixed costs and $38 contribution per unit, break-even is about 211 units. The planner then estimates profit or loss at each volume entered.</p></div>
+<p>This advanced planner is included with active Pro and Business subscriptions. Results are estimates based on the values you enter. Check your assumptions and local tax, accounting or employment requirements before relying on them.</p>
+<h2>Frequently asked questions</h2><div class="faq-item"><h3>Why compare three sales volumes?</h3><p>A low, planned and high case helps show how sensitive a result is to sales volume without implying that one outcome is certain.</p></div><div class="faq-item"><h3>Can I include different price points?</h3><p>Save separate scenarios with different prices or costs, then compare the results in the saved scenario list.</p></div>
+</div><aside class="related-card"><div class="eyebrow">RELATED TOOLS</div><h2>Explore more</h2><a href="/tools/profit-margin-calculator/">Profit margin calculator</a><a href="/tools/break-even-calculator/">Break-even calculator</a><a href="/tools/cash-flow-forecast-calculator/">Cash flow forecast</a><a href="/pricing/">Compare plans</a></aside></section>
+<section class="bottom-cta"><div><div class="eyebrow">BUSINESS STUDIO WORKSPACE</div><h2>Keep your business paperwork organised.</h2><p>Create quotes, invoices and receipts in one workspace.</p></div><a class="tool-button primary" href="/workspace/">Open workspace <span>→</span></a></section>
+</main>
+<footer><a class="footer-brand" href="/">Business Studio</a><span>Practical tools for small businesses and independent professionals.</span><a href="/workspace/">Workspace</a><nav class="footer-links"><a href="/tools/">All tools</a><a href="/pricing/">Plans &amp; pricing</a><a href="/legal/privacy-policy/">Privacy</a><a href="/legal/terms-of-use/">Terms</a><a href="/legal/disclaimer/">Disclaimer</a></nav></footer>
+<script src="/assets/firebase-init.js"></script><script defer src="/assets/tools.js"></script><script type="module" src="/assets/pro-tools.js"></script>
+</body></html>
