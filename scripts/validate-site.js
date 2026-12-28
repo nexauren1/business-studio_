@@ -73,8 +73,22 @@ assert(urlBlocks[0].includes("<loc>https://business.nexaurenstory.com/</loc>"),"
 
 const pricing = read("public/pricing/index.html");
 assert(pricing.includes("$4.99") && pricing.includes("$9.99") && pricing.includes("Starter"),"pricing page is missing one or more planned tiers");
-assert(pricing.includes("paid checkout is not active yet"),"pricing page must disclose that paid checkout is not active in this test preview");
+assert(pricing.includes('data-plan="pro"') && pricing.includes('data-plan="business"'),"pricing page is missing paid plan checkout controls");
+assert(pricing.includes("/assets/pricing.js"),"pricing page is not connected to the billing controller");
+const pricingController = read("public/assets/pricing.js");
+assert(pricingController.includes("/api/billing/subscribe") && pricingController.includes("/api/billing/confirm"),"pricing controller is missing checkout or confirmation");
+assert(pricingController.includes("/api/billing/cancel"),"pricing controller is missing cancellation");
+assert(read("public/index.html").includes("home-new-tools") && read("public/index.html").includes("JUST ADDED"),"homepage does not highlight the seven new calculators");
+assert(read("public/tools/index.html").includes("new-tools-section"),"tool catalogue does not show the new tools near the top");
+assert(read("public/workspace/index.html").includes('href="/pricing/"'),"workspace is missing the Plans and Billing link");
 
+const backend = read("src/index.js");
+assert(backend.includes("/api/paypal/webhook") && backend.includes("verify-webhook-signature"),"PayPal webhook signature verification is missing");
+assert(backend.includes("/api/billing/subscribe") && backend.includes("/api/billing/confirm") && backend.includes("/api/billing/cancel"),"PayPal subscription lifecycle endpoints are incomplete");
+assert(backend.includes("STARTER_CLIENT_LIMIT") && backend.includes("STARTER_DOCUMENT_LIMIT") && backend.includes("STARTER_BUSINESS_LIMIT"),"Starter limits are not enforced by the server");
+assert(backend.includes("/api/exports/clients.csv") && backend.includes("/api/exports/documents.csv") && backend.includes("BUSINESS_PLAN_REQUIRED"),"Business CSV exports are not plan-gated");
+const testConfigForBilling = JSON.parse(read("wrangler.test.jsonc"));
+assert(testConfigForBilling.vars?.PAYPAL_MODE === "sandbox","PAYPAL_MODE must be a plain-text Wrangler variable in test configuration");
 const home = read("public/index.html");
 assert(/<title>Free Business Tools (?:&amp;|&) Calculators \| Business Studio<\/title>/i.test(home),"public homepage title is not search-focused");
 assert(/name="description"\s+content="Free online business calculators/i.test(home),"public homepage description does not describe the free calculator offer");
