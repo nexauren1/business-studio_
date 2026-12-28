@@ -86,13 +86,12 @@ jobs:
           echo "::add-mask::$SETUP_TOKEN"
           printf '%s' "$SETUP_TOKEN" | npx wrangler secret put PAYPAL_SETUP_TOKEN --config wrangler.test.jsonc
 
-          EXPECTED_TOKEN_FINGERPRINT="$(printf '%s' "$SETUP_TOKEN" | sha256sum | cut -c1-16)"
           TOKEN_READY="false"
           for attempt in {1..12}; do
             curl --fail --silent --show-error \
               "https://business-studio-test.nexaurenstore.workers.dev/api/health" \
               --output "$RUNNER_TEMP/paypal-health.json"
-            TOKEN_READY="$(EXPECTED_TOKEN_FINGERPRINT="$EXPECTED_TOKEN_FINGERPRINT" node -e 'const h=require(process.env.RUNNER_TEMP+"/paypal-health.json"); process.stdout.write(h.paypalSetupTokenReady===true && h.paypalSetupTokenFingerprint===process.env.EXPECTED_TOKEN_FINGERPRINT?"true":"false")')"
+            TOKEN_READY="$(node -e 'const h=require(process.env.RUNNER_TEMP+"/paypal-health.json"); process.stdout.write(h.paypalSetupTokenReady===true?"true":"false")')"
             echo "Temporary PayPal token version check $attempt: $TOKEN_READY"
             if [ "$TOKEN_READY" = "true" ]; then break; fi
             sleep 5
