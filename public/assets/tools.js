@@ -123,7 +123,7 @@ function calculate(form){
   if(type==="roi"){
     const investment=value(form,"initial"),returned=value(form,"returned"),additional=value(form,"additional");
     if(investment<=0||returned<0||additional<0)return result("Check the investment figures","—","Initial investment must be greater than zero. Other values cannot be negative.");
-    const net=returned-investment-additional,roi=net/investment*100;
+    const totalCost=investment+additional,net=returned-totalCost,roi=net/totalCost*100;
     return result("Return on investment",fmt(roi)+"%","Estimated net gain: "+fmt(net)+" · Total cost basis: "+fmt(investment+additional));
   }
   if(type==="reorder"){
