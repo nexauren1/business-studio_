@@ -45,7 +45,8 @@ async function api(path, method = "GET", body = null) {
 function setBilling(subscription, plan) {
   if (!billingPanel) return;
   billingPanel.hidden = false;
-  const current = plan || "starter";
+  const current = (subscription && subscription.status === "APPROVAL_PENDING" && subscription.plan_key)
+    ? subscription.plan_key : (plan || "starter");
   const labels = { starter: "Starter", pro: "Pro", business: "Business" };
   planName.textContent = (labels[current] || "Starter") + " plan";
   if (subscription && subscription.status === "ACTIVE") {
