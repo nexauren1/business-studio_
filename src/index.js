@@ -524,7 +524,7 @@ async function routeApi(request, env, url) {
     const setupBody = await readJson(request);
     const suppliedFingerprint = text(setupBody.setupTokenFingerprint, 64) || "";
     const expectedFingerprint = await shortSecretFingerprint(env.PAYPAL_SETUP_TOKEN);
-    if (!expectedFingerprint) return fail("The temporary setup token is not bound to the test Worker.", 503, "SETUP_TOKEN_MISSING");
+    if (!expectedFingerprint) return fail("The setup token fingerprint is missing or malformed.", 401, "SETUP_TOKEN_FINGERPRINT_INVALID");
     if (!/^[a-f0-9]{64}$/i.test(suppliedFingerprint)) return fail("The setup token fingerprint is missing or malformed.", 401, "SETUP_TOKEN_FINGERPRINT_INVALID");
     if (suppliedFingerprint.length !== expectedFingerprint.length) return fail("The setup token fingerprint does not match.", 401, "SETUP_TOKEN_FINGERPRINT_MISMATCH");
     let mismatch = 0;
