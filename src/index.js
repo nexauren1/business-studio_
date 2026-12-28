@@ -502,7 +502,7 @@ async function routeApi(request, env, url) {
     if (env.APP_ENV !== "test" || String(env.PAYPAL_SETUP_ENABLED || "").trim().toLowerCase() !== "true") {
       return fail("Sandbox setup is disabled.", 404, "NOT_FOUND");
     }
-    const supplied = (request.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "");
+    const supplied = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     const expected = text(env.PAYPAL_SETUP_TOKEN, 256);
     if (!expected || supplied.length !== expected.length) return fail("Unauthorized.", 401, "UNAUTHORIZED");
     let mismatch = 0;
