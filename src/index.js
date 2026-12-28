@@ -245,14 +245,26 @@ function csvDownload(filename, rows) {
   });
 }
 
+function paypalModeMatchesEnvironment(env) {
+  const mode = String(env.PAYPAL_MODE || "").trim().toLowerCase();
+  return (env.APP_ENV === "test" && mode === "sandbox") ||
+    (env.APP_ENV === "production" && mode === "live");
+}
+
+function paypalApiBase(env) {
+  return String(env.PAYPAL_MODE || "").trim().toLowerCase() === "live"
+    ? "https://api-m.paypal.com"
+    : "https://api-m.sandbox.paypal.com";
+}
+
 async function paypalAccessToken(env) {
-  if (String(env.PAYPAL_MODE || "").trim().toLowerCase() !== "sandbox") {
-    throw new Error("PayPal Sandbox is disabled. Set PAYPAL_MODE=sandbox as a plain-text Worker variable.");
+  if (!paypalModeMatchesEnvironment(env)) {
+    throw new Error("PayPal billing mode does not match this Worker environment.");
   }
   const clientId = text(env.PAYPAL_CLIENT_ID, 2048);
   const clientSecret = text(env.PAYPAL_CLIENT_SECRET, 2048);
-  if (!clientId || !clientSecret) throw new Error("PayPal Sandbox credentials are not configured on this Worker.");
-  const response = await fetch("https://api-m.sandbox.paypal.com/v1/oauth2/token", {
+  if (!clientId || !clientSecret) throw new Error("PayPal REST credentials are not configured on this Worker.");
+  const response = await fetch(paypalApiBase(env) + "/v1/oauth2/token", {
     method: "POST",
     headers: {
       authorization: "Basic " + btoa(clientId + ":" + clientSecret),
@@ -263,7 +275,7 @@ async function paypalAccessToken(env) {
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok || !payload.access_token) {
-    throw new Error("PayPal authentication failed (" + response.status + "). Check the Sandbox REST app credentials.");
+    throw new Error("PayPal authentication failed (" + response.status + "). Check the REST app credentials for this environment.");
   }
   return payload.access_token;
 }
@@ -273,7 +285,7 @@ async function paypalApi(env, path, method = "GET", body = null, requestId = nul
   const headers = { authorization: "Bearer " + token, accept: "application/json" };
   if (body !== null) headers["content-type"] = "application/json";
   if (requestId) headers["PayPal-Request-Id"] = requestId;
-  const response = await fetch("https://api-m.sandbox.paypal.com" + path, {
+  const response = await fetch(paypalApiBase(env) + path, {
     method,
     headers,
     body: body === null ? undefined : JSON.stringify(body)
@@ -308,7 +320,7 @@ async function storePaypalSubscription(db, user, subscription, planKey) {
 }
 
 async function handlePaypalWebhook(request, env) {
-  if (String(env.PAYPAL_MODE || "").trim().toLowerCase() !== "sandbox") return fail("PayPal Sandbox is not enabled.", 503, "PAYPAL_DISABLED");
+  if (!paypalModeMatchesEnvironment(env)) return fail("PayPal billing is disabled for this Worker environment.", 503, "PAYPAL_DISABLED");
   const webhookId = text(env.PAYPAL_WEBHOOK_ID, 200);
   if (!webhookId) return fail("PAYPAL_WEBHOOK_ID has not been configured on this Worker.", 503, "PAYPAL_WEBHOOK_NOT_CONFIGURED");
   const headers = {
@@ -472,6 +484,97 @@ async function runPaypalSandboxSetup(env) {
   }
 }
 
+async function runPaypalLiveSetup(env) {
+  if (env.APP_ENV !== "production" || !paypalModeMatchesEnvironment(env)) {
+    throw new Error("PayPal Live provisioning is restricted to the production Worker.");
+  }
+  const db = env.DB;
+  await db.prepare("INSERT OR IGNORE INTO paypal_live_setup (id,status) VALUES (1,'pending')").run();
+  const claim = await db.prepare(
+    "UPDATE paypal_live_setup SET status='running',attempts=attempts+1,started_at=COALESCE(started_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),last_error=NULL " +
+    "WHERE id=1 AND (status IN ('pending','failed') OR (status='running' AND updated_at < datetime('now','-10 minutes')))"
+  ).run();
+  if (!claim.meta || Number(claim.meta.changes || 0) < 1) return;
+  try {
+    const state = await db.prepare("SELECT * FROM paypal_live_setup WHERE id=1").first();
+    let productId = state.product_id;
+    let proPlanId = state.pro_plan_id;
+    let businessPlanId = state.business_plan_id;
+    const requestBase = "nexauren-business-studio-live-20261229";
+    if (!productId) {
+      const product = await paypalApi(env, "/v1/catalogs/products", "POST", {
+        name: "Business Studio",
+        description: "Business Studio online business calculators and business workspace.",
+        type: "SERVICE",
+        category: "SOFTWARE",
+        home_url: "https://business.nexaurenstory.com/"
+      }, requestBase + "-product");
+      productId = text(product.id, 80);
+      if (!productId) throw new Error("PayPal did not return a Live product ID.");
+      await db.prepare("UPDATE paypal_live_setup SET product_id=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=1").bind(productId).run();
+    }
+    async function ensurePlan(existingId, planKey, planName, amount, requestId) {
+      let id = existingId;
+      let plan;
+      if (id) {
+        plan = await paypalApi(env, "/v1/billing/plans/" + encodeURIComponent(id));
+      } else {
+        plan = await paypalApi(env, "/v1/billing/plans", "POST", {
+          product_id: productId,
+          name: planName,
+          description: planName + " monthly subscription for Business Studio.",
+          billing_cycles: [{
+            frequency: { interval_unit: "MONTH", interval_count: 1 },
+            tenure_type: "REGULAR",
+            sequence: 1,
+            total_cycles: 0,
+            pricing_scheme: { fixed_price: { value: amount, currency_code: "USD" } }
+          }],
+          payment_preferences: { auto_bill_outstanding: true, payment_failure_threshold: 3 }
+        }, requestId);
+        id = text(plan.id, 80);
+        if (!id) throw new Error("PayPal did not return the Live " + planKey + " plan ID.");
+        await db.prepare(
+          "UPDATE paypal_live_setup SET " + (planKey === "pro" ? "pro_plan_id=?" : "business_plan_id=?") + ",updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=1"
+        ).bind(id).run();
+      }
+      if (plan && plan.status !== "ACTIVE") {
+        await paypalApi(env, "/v1/billing/plans/" + encodeURIComponent(id) + "/activate", "POST", {});
+      }
+      return id;
+    }
+    proPlanId = await ensurePlan(proPlanId, "pro", "Business Studio Pro", "4.99", requestBase + "-pro-plan");
+    businessPlanId = await ensurePlan(businessPlanId, "business", "Business Studio Business", "9.99", requestBase + "-business-plan");
+    const webhookUrl = "https://business.nexaurenstory.com/api/paypal/webhook";
+    const listing = await paypalApi(env, "/v1/notifications/webhooks?page_size=100&page=1");
+    let webhook = (Array.isArray(listing.webhooks) ? listing.webhooks : []).find(item => item.url === webhookUrl);
+    if (!webhook) {
+      webhook = await paypalApi(env, "/v1/notifications/webhooks", "POST", {
+        url: webhookUrl,
+        event_types: [
+          "BILLING.SUBSCRIPTION.CREATED","BILLING.SUBSCRIPTION.ACTIVATED","BILLING.SUBSCRIPTION.UPDATED",
+          "BILLING.SUBSCRIPTION.CANCELLED","BILLING.SUBSCRIPTION.SUSPENDED","BILLING.SUBSCRIPTION.EXPIRED",
+          "BILLING.SUBSCRIPTION.PAYMENT.FAILED","PAYMENT.SALE.COMPLETED"
+        ].map(name => ({ name }))
+      }, requestBase + "-webhook");
+    }
+    const webhookId = text(webhook.id, 120);
+    if (!webhookId) throw new Error("PayPal did not return a Live webhook ID.");
+    await db.prepare(
+      "UPDATE paypal_live_setup SET webhook_id=?,webhook_url=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=1"
+    ).bind(webhookId,webhookUrl).run();
+    await db.prepare(
+      "UPDATE paypal_live_setup SET status='completed',last_error=NULL,completed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=1"
+    ).run();
+  } catch (error) {
+    const message = error && typeof error.message === "string" ? error.message.slice(0, 500) : "Unknown PayPal Live setup error.";
+    await db.prepare(
+      "UPDATE paypal_live_setup SET status='failed',last_error=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=1"
+    ).bind(message).run();
+    console.error("PayPal Live resource setup failed:", message);
+  }
+}
+
 async function routeApi(request, env, url) {
   const path = url.pathname;
   const method = request.method.toUpperCase();
@@ -481,11 +584,11 @@ async function routeApi(request, env, url) {
     try {
       await env.DB.prepare("SELECT 1 AS ok").first();
       const schema = await env.DB.prepare(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('users','businesses','clients','documents','document_items','document_tax_components','document_payments','document_templates','business_subscriptions','paypal_webhook_events','paypal_sandbox_setup')"
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('users','businesses','clients','documents','document_items','document_tax_components','document_payments','document_templates','business_subscriptions','paypal_webhook_events','paypal_sandbox_setup','paypal_live_setup')"
       ).all();
       const found = new Set((schema.results || []).map((row) => row.name));
-      const schemaReady = ["users","businesses","clients","documents","document_items","document_tax_components","document_payments","document_templates","business_subscriptions","paypal_webhook_events","paypal_sandbox_setup"].every((name) => found.has(name));
-      const paypalModeReady = String(env.PAYPAL_MODE || "").trim().toLowerCase() === "sandbox";
+      const schemaReady = ["users","businesses","clients","documents","document_items","document_tax_components","document_payments","document_templates","business_subscriptions","paypal_webhook_events","paypal_sandbox_setup","paypal_live_setup"].every((name) => found.has(name));
+      const paypalModeReady = paypalModeMatchesEnvironment(env);
       const paypalCredentialsReady = Boolean(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET);
       const paypalPlanIdsReady = Boolean(env.PAYPAL_PRO_PLAN_ID && env.PAYPAL_BUSINESS_PLAN_ID);
       const paypalCheckoutReady = paypalModeReady && paypalCredentialsReady && paypalPlanIdsReady;
@@ -548,6 +651,25 @@ async function routeApi(request, env, url) {
     });
   }
 
+  if (path === "/api/admin/paypal/live-setup") {
+    if (method !== "POST") return fail("Method not allowed.", 405, "METHOD_NOT_ALLOWED");
+    if (env.APP_ENV !== "production" || !paypalModeMatchesEnvironment(env)) return fail("PayPal Live setup is disabled.", 404, "NOT_FOUND");
+    const setupBody = await readJson(request);
+    const headerFingerprint = text(request.headers.get("x-business-studio-setup-fingerprint"), 64) || "";
+    const suppliedFingerprint = headerFingerprint || text(setupBody.setupTokenFingerprint, 64) || "";
+    const expectedFingerprint = await shortSecretFingerprint(env.PAYPAL_SETUP_TOKEN);
+    if (!expectedFingerprint) return fail("The setup token fingerprint is missing or malformed.", 401, "SETUP_TOKEN_FINGERPRINT_INVALID");
+    if (!/^[a-f0-9]{64}$/i.test(suppliedFingerprint)) return fail("The setup token fingerprint is missing or malformed.", 401, "SETUP_TOKEN_FINGERPRINT_INVALID");
+    if (suppliedFingerprint.length !== expectedFingerprint.length) return fail("The setup token fingerprint does not match.", 401, "SETUP_TOKEN_FINGERPRINT_MISMATCH");
+    let mismatch = 0;
+    for (let i = 0; i < expectedFingerprint.length; i++) mismatch |= suppliedFingerprint.charCodeAt(i) ^ expectedFingerprint.charCodeAt(i);
+    if (mismatch !== 0) return fail("The setup token fingerprint does not match.", 401, "SETUP_TOKEN_FINGERPRINT_MISMATCH");
+    await runPaypalLiveSetup(env);
+    const state = await env.DB.prepare("SELECT status,product_id,pro_plan_id,business_plan_id,webhook_id,last_error FROM paypal_live_setup WHERE id=1").first();
+    if (!state || state.status !== "completed") return fail(state?.last_error || "PayPal Live setup has not completed.", 502, "PAYPAL_LIVE_SETUP_FAILED");
+    return json({status:"completed",productId:state.product_id,proPlanId:state.pro_plan_id,businessPlanId:state.business_plan_id,webhookId:state.webhook_id});
+  }
+
   if (!path.startsWith("/api/")) return fail("API route not found.", 404, "NOT_FOUND");
 
   const auth = await verifyFirebaseUser(request, env);
@@ -564,10 +686,10 @@ async function routeApi(request, env, url) {
       plan,
       subscription: subscription || null,
       modeValue: String(env.PAYPAL_MODE || "").trim() || "unset",
-      modeReady: String(env.PAYPAL_MODE || "").trim().toLowerCase() === "sandbox",
+      modeReady: paypalModeMatchesEnvironment(env),
       credentialsReady: Boolean(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET),
       planIdsReady: Boolean(env.PAYPAL_PRO_PLAN_ID && env.PAYPAL_BUSINESS_PLAN_ID),
-      checkoutReady: String(env.PAYPAL_MODE || "").trim().toLowerCase() === "sandbox" &&
+      checkoutReady: paypalModeMatchesEnvironment(env) &&
         Boolean(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_PRO_PLAN_ID && env.PAYPAL_BUSINESS_PLAN_ID),
       webhookReady: Boolean(env.PAYPAL_WEBHOOK_ID)
     });
@@ -577,7 +699,7 @@ async function routeApi(request, env, url) {
     const body = await readJson(request);
     const planKey = String(body.plan || "").toLowerCase();
     if (!["pro", "business"].includes(planKey)) return fail("Choose a valid paid plan.", 400, "INVALID_PLAN");
-    if (String(env.PAYPAL_MODE || "").trim().toLowerCase() !== "sandbox") return fail("PayPal Sandbox is not enabled. Set PAYPAL_MODE=sandbox as a plain-text Worker variable.", 503, "PAYPAL_DISABLED");
+    if (!paypalModeMatchesEnvironment(env)) return fail("PayPal billing is disabled for this Worker environment.", 503, "PAYPAL_DISABLED");
     const planId = planKey === "pro" ? text(env.PAYPAL_PRO_PLAN_ID, 128) : text(env.PAYPAL_BUSINESS_PLAN_ID, 128);
     if (!planId) return fail("The PayPal plan ID for this tier is missing from Worker secrets.", 503, "PAYPAL_PLAN_NOT_CONFIGURED");
     const current = await env.DB.prepare(
