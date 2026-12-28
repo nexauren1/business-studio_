@@ -132,7 +132,7 @@ assert(read("migrations/0004_paypal_sandbox_setup.sql").includes("paypal_sandbox
 
 const home = read("public/index.html");
 assert(/<title>Free Business Tools (?:&amp;|&) Calculators \| Business Studio<\/title>/i.test(home),"public homepage title is not search-focused");
-assert(/name="description"\s+content="Free online business calculators/i.test(home),"public homepage description does not describe the free calculator offer");
+assert(/name="description"\s+content="(?:Use )?30 free online business calculators/i.test(home),"public homepage description does not describe the 30 free calculator offer");
 assert(/name="robots"\s+content="index,follow/i.test(home),"public homepage must be indexable");
 assert(/<h1\b[^>]*>Free business tools\./i.test(home),"public homepage H1 must identify the site as business tools");
 assert(home.includes('"@type":"ItemList"') && home.includes("Featured Free Business Calculators"),"public homepage is missing its featured calculator ItemList schema");
