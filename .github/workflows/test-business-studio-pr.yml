@@ -86,17 +86,23 @@ jobs:
           echo "::add-mask::$SETUP_TOKEN"
           printf '%s' "$SETUP_TOKEN" | npx wrangler secret put PAYPAL_SETUP_TOKEN --config wrangler.test.jsonc
 
-          curl --fail --silent --show-error \
-            "https://business-studio-test.nexaurenstore.workers.dev/api/health" \
-            --output "$RUNNER_TEMP/paypal-health.json"
-          node --input-type=module <<'NODE'
-          import fs from "node:fs";
-          const health = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/paypal-health.json", "utf8"));
-          if (health.paypalSetupTokenReady !== true) {
-            throw new Error("Cloudflare did not bind the temporary PayPal setup token to the test Worker.");
-          }
-          console.log("Temporary PayPal setup token is bound to the test Worker.");
-          NODE
+          TOKEN_READY="false"
+          for attempt in {1..12}; do
+            curl --fail --silent --show-error \
+              "https://business-studio-test.nexaurenstore.workers.dev/api/health" \
+              --output "$RUNNER_TEMP/paypal-health.json"
+            TOKEN_READY="$(node -e 'const h=require(process.env.RUNNER_TEMP+"/paypal-health.json"); process.stdout.write(h.paypalSetupTokenReady===true?"true":"false")')"
+            echo "Temporary PayPal token binding check $attempt: $TOKEN_READY"
+            if [ "$TOKEN_READY" = "true" ]; then break; fi
+            sleep 5
+          done
+          if [ "$TOKEN_READY" != "true" ]; then
+            cat "$RUNNER_TEMP/paypal-health.json"
+            throw_error="Cloudflare did not bind the temporary PayPal setup token to the test Worker."
+            echo "$throw_error"
+            exit 1
+          fi
+          echo "Temporary PayPal setup token is bound to the test Worker."
 
           HTTP_STATUS="$(curl --silent --show-error --request POST \
             --header "Authorization: Bearer $SETUP_TOKEN" \
