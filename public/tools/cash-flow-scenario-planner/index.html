@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1015">
+<meta name="description" content="Model monthly cash flow across up to 24 months with opening cash, incoming revenue, outflows and a changing inflow assumption."><meta name="robots" content="index,follow,max-image-preview:large">
+<title>Pro Cash Flow Scenario Planner | Business Studio</title>
+<link rel="canonical" href="https://business.nexaurenstory.com/tools/cash-flow-scenario-planner/"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Business Studio"><meta property="og:title" content="Pro Cash Flow Scenario Planner | Business Studio"><meta property="og:description" content="Model monthly cash flow across up to 24 months with opening cash, incoming revenue, outflows and a changing inflow assumption."><meta property="og:url" content="https://business.nexaurenstory.com/tools/cash-flow-scenario-planner/">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Pro Cash Flow Scenario Planner | Business Studio"><meta name="twitter:description" content="Model monthly cash flow across up to 24 months with opening cash, incoming revenue, outflows and a changing inflow assumption.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Pro Cash Flow Scenario Planner","applicationCategory":"BusinessApplication","operatingSystem":"Any modern browser","description":"Model monthly cash flow across up to 24 months with opening cash, incoming revenue, outflows and a changing inflow assumption.","url":"https://business.nexaurenstory.com/tools/cash-flow-scenario-planner/","offers":{"@type":"Offer","price":"4.99","priceCurrency":"USD","category":"subscription"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this create a bank-backed forecast?","acceptedAnswer":{"@type":"Answer","text":"No. It is an assumption-based model and does not connect to a bank account or import transactions."}},{"@type":"Question","name":"Can I save several cash-flow cases?","acceptedAnswer":{"@type":"Answer","text":"Yes. Save separate assumptions such as conservative, expected and growth cases, then export the snapshots to CSV."}}]}</script>
+<link rel="stylesheet" href="/assets/tools.css">
+</head><body data-pro-tool="cash-flow-scenario-planner">
+<header class="site-header"><a class="brand" href="/"><span class="brand-mark">b<span>.</span></span><span><strong>business studio</strong><small>TOOLS FOR BUSINESS</small></span></a><nav><a href="/tools/" aria-current="page">Business tools</a><a href="/pricing/">Plans &amp; pricing</a><a href="/workspace/">Workspace</a><a href="/login/">Sign in</a><a class="header-cta" href="/tools/">All tools</a></nav></header>
+<main class="tool-page">
+<div class="breadcrumbs"><a href="/">Home</a><span>›</span><a href="/tools/">Business tools</a><span>›</span><span>Pro Cash Flow Scenario Planner</span></div>
+<section class="tool-hero"><div class="eyebrow">PRO · CASH FLOW PLANNING</div><h1>Pro Cash Flow Scenario Planner</h1><p class="lead">Explore how a change in monthly inflows affects your projected cash balance. Enter opening cash, monthly inflows, fixed and variable outflows, forecast length and an optional inflow growth assumption.</p><div class="hero-meta"><span>Pro and Business plans</span><span>Sign in to verify your plan</span><span>Mobile friendly</span></div></section>
+<section class="tool-layout">
+<div class="calculator-card"><div class="calculator-heading"><div><div class="eyebrow">ADVANCED SCENARIO PLANNER</div><h2>Enter your business figures</h2></div><span class="live-tag"><i></i> Live result</span></div>
+
+ <section class="pro-access-wrap">
+  <div class="pro-loading" id="pro-loading">Checking your Business Studio plan…</div>
+  <div class="pro-gate" id="pro-gate" hidden>
+   <div class="pro-gate-mark">PRO</div><h2>Included with Pro and Business</h2>
+   <p>Sign in with an active paid subscription to use this advanced planner, save scenario snapshots and export comparisons.</p>
+   <div class="tool-actions"><a class="tool-button primary" href="/login/">Sign in to unlock</a><a class="tool-button secondary" href="/pricing/">Compare plans</a></div>
+   <div class="pro-access-status" id="pro-access-status" role="status" aria-live="polite"></div>
+  </div>
+  <div id="pro-calculator" hidden>
+   <div class="pro-feature-bar"><span>PRO ACCESS VERIFIED</span><strong id="scenario-limit">Checking scenario limit…</strong></div>
+   
+  <form class="field-grid" data-tool="procash">
+    <label class="tool-field full">Scenario name<span class="field-input"><input type="text" name="scenarioName" maxlength="80" placeholder="e.g. Conservative case"></span></label>
+    <label class="tool-field">Opening cash balance<span class="field-input"><input type="number" name="opening" value="15000" min="0" step="any" inputmode="decimal" required></span></label>
+<label class="tool-field">Starting monthly inflows<span class="field-input"><input type="number" name="inflows" value="10000" min="0" step="any" inputmode="decimal" required></span></label>
+<label class="tool-field">Monthly fixed outflows<span class="field-input"><input type="number" name="fixed" value="5000" min="0" step="any" inputmode="decimal" required></span></label>
+<label class="tool-field">Monthly variable outflows<span class="field-input"><input type="number" name="variable" value="3000" min="0" step="any" inputmode="decimal" required></span></label>
+<label class="tool-field">Forecast period (1–24 months)<span class="field-input"><input type="number" name="months" value="12" min="0" step="any" inputmode="decimal" required></span></label>
+<label class="tool-field">Monthly inflow change (%)<span class="field-input"><input type="number" name="growth" value="2" min="0" step="any" inputmode="decimal" required></span></label>
+    <div class="tool-result full"><div class="result-label" id="result-label">Your result</div><div class="result-main" id="result-main">—</div><div class="result-detail" id="result-detail">Change a value to calculate.</div></div>
+    <div class="tool-actions full"><button class="tool-button secondary" type="reset">Reset values</button><button class="tool-button primary" type="button" id="save-scenario">Save scenario</button><button class="tool-button secondary" type="button" id="export-scenarios">Export saved CSV</button></div>
+  </form>
+   <div class="pro-scenarios"><div class="eyebrow">SAVED COMPARISONS</div><h2>Scenario snapshots</h2><p>Snapshots are stored in this browser only. Export a CSV copy before clearing browser data or switching devices.</p><div id="scenario-list" class="pro-scenario-list"></div></div>
+  </div>
+ </section>
+</div>
+<aside class="tool-aside"><div class="aside-icon">✦</div><h2>Compare more than one outcome</h2><p>This is a simplified planning model. It does not automatically account for payment timing, tax dates, debt schedules or seasonal patterns unless you adjust the assumptions yourself.</p><a href="/tools/">Explore all business tools <span>→</span></a></aside>
+</section>
+<section class="content-section"><div class="content-main">
+<div class="eyebrow">FORMULA &amp; EXPLANATION</div><h2>How this calculation works</h2><p>Each month: Closing cash = Previous closing cash + Monthly inflows − Fixed outflows − Variable outflows. Monthly inflows change by the growth assumption.</p>
+<h2>How to use this planner</h2><ol><li>Enter cash available at the start of the forecast.</li><li>Estimate starting monthly inflows and regular outflows.</li><li>Choose a forecast horizon from 1 to 24 months.</li><li>Set a possible monthly inflow change and review the ending and lowest cash balance.</li></ol>
+<div class="example-box"><strong>Worked example</strong><p>The planner projects each month using the opening balance, monthly inflows and two outflow categories. A positive or negative growth assumption compounds the inflow estimate over the selected horizon.</p></div>
+<p>This advanced planner is included with active Pro and Business subscriptions. Results are estimates based on the values you enter. Check your assumptions and local tax, accounting or employment requirements before relying on them.</p>
+<h2>Frequently asked questions</h2><div class="faq-item"><h3>Does this create a bank-backed forecast?</h3><p>No. It is an assumption-based model and does not connect to a bank account or import transactions.</p></div><div class="faq-item"><h3>Can I save several cash-flow cases?</h3><p>Yes. Save separate assumptions such as conservative, expected and growth cases, then export the snapshots to CSV.</p></div>
+</div><aside class="related-card"><div class="eyebrow">RELATED TOOLS</div><h2>Explore more</h2><a href="/tools/profit-margin-calculator/">Profit margin calculator</a><a href="/tools/break-even-calculator/">Break-even calculator</a><a href="/tools/cash-flow-forecast-calculator/">Cash flow forecast</a><a href="/pricing/">Compare plans</a></aside></section>
+<section class="bottom-cta"><div><div class="eyebrow">BUSINESS STUDIO WORKSPACE</div><h2>Keep your business paperwork organised.</h2><p>Create quotes, invoices and receipts in one workspace.</p></div><a class="tool-button primary" href="/workspace/">Open workspace <span>→</span></a></section>
+</main>
+<footer><a class="footer-brand" href="/">Business Studio</a><span>Practical tools for small businesses and independent professionals.</span><a href="/workspace/">Workspace</a><nav class="footer-links"><a href="/tools/">All tools</a><a href="/pricing/">Plans &amp; pricing</a><a href="/legal/privacy-policy/">Privacy</a><a href="/legal/terms-of-use/">Terms</a><a href="/legal/disclaimer/">Disclaimer</a></nav></footer>
+<script src="/assets/firebase-init.js"></script><script defer src="/assets/tools.js"></script><script type="module" src="/assets/pro-tools.js"></script>
+</body></html>
