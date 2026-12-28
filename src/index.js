@@ -201,6 +201,123 @@ async function ownedBusiness(db, businessId, uid) {
   return Boolean(row);
 }
 
+async function paypalAccessToken(env) {
+  if (String(env.PAYPAL_MODE || "").toLowerCase() !== "sandbox") {
+    throw new Error("PayPal Sandbox is disabled. Set PAYPAL_MODE=sandbox as a plain-text Worker variable.");
+  }
+  const clientId = text(env.PAYPAL_CLIENT_ID, 2048);
+  const clientSecret = text(env.PAYPAL_CLIENT_SECRET, 2048);
+  if (!clientId || !clientSecret) throw new Error("PayPal Sandbox credentials are not configured on this Worker.");
+  const response = await fetch("https://api-m.sandbox.paypal.com/v1/oauth2/token", {
+    method: "POST",
+    headers: {
+      authorization: "Basic " + btoa(clientId + ":" + clientSecret),
+      "content-type": "application/x-www-form-urlencoded",
+      accept: "application/json"
+    },
+    body: "grant_type=client_credentials"
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || !payload.access_token) {
+    throw new Error("PayPal authentication failed (" + response.status + "). Check the Sandbox REST app credentials.");
+  }
+  return payload.access_token;
+}
+
+async function paypalApi(env, path, method = "GET", body = null, requestId = null) {
+  const token = await paypalAccessToken(env);
+  const headers = { authorization: "Bearer " + token, accept: "application/json" };
+  if (body !== null) headers["content-type"] = "application/json";
+  if (requestId) headers["PayPal-Request-Id"] = requestId;
+  const response = await fetch("https://api-m.sandbox.paypal.com" + path, {
+    method,
+    headers,
+    body: body === null ? undefined : JSON.stringify(body)
+  });
+  const raw = await response.text();
+  let payload = {};
+  try { payload = raw ? JSON.parse(raw) : {}; } catch { payload = {}; }
+  if (!response.ok) {
+    const issue = text(payload.message || payload.name || payload.error_description, 220) || "PayPal returned an error.";
+    throw new Error("PayPal request failed (" + response.status + "): " + issue);
+  }
+  return payload;
+}
+
+async function storePaypalSubscription(db, user, subscription, planKey) {
+  const allowed = ["APPROVAL_PENDING", "APPROVED", "ACTIVE", "SUSPENDED", "CANCELLED", "EXPIRED", "PAYMENT_FAILED"];
+  const status = allowed.includes(subscription.status) ? subscription.status : "APPROVAL_PENDING";
+  await db.prepare(
+    "INSERT INTO business_subscriptions (id,firebase_uid,paypal_subscription_id,paypal_plan_id,plan_key,status,payer_email,started_at,next_billing_time,last_payment_at) " +
+    "VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(paypal_subscription_id) DO UPDATE SET " +
+    "paypal_plan_id=excluded.paypal_plan_id,plan_key=excluded.plan_key,status=excluded.status,payer_email=COALESCE(excluded.payer_email,business_subscriptions.payer_email)," +
+    "started_at=COALESCE(excluded.started_at,business_subscriptions.started_at),next_billing_time=COALESCE(excluded.next_billing_time,business_subscriptions.next_billing_time)," +
+    "last_payment_at=COALESCE(excluded.last_payment_at,business_subscriptions.last_payment_at),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') " +
+    "WHERE business_subscriptions.firebase_uid=excluded.firebase_uid"
+  ).bind(
+    crypto.randomUUID(), user.uid, subscription.id, subscription.plan_id, planKey, status,
+    text(subscription.subscriber?.email_address, 320), text(subscription.start_time, 40),
+    text(subscription.billing_info?.next_billing_time, 40), text(subscription.billing_info?.last_payment?.time, 40)
+  ).run();
+  const saved = await db.prepare("SELECT firebase_uid FROM business_subscriptions WHERE paypal_subscription_id=?").bind(subscription.id).first();
+  return Boolean(saved && saved.firebase_uid === user.uid);
+}
+
+async function handlePaypalWebhook(request, env) {
+  if (String(env.PAYPAL_MODE || "").toLowerCase() !== "sandbox") return fail("PayPal Sandbox is not enabled.", 503, "PAYPAL_DISABLED");
+  const webhookId = text(env.PAYPAL_WEBHOOK_ID, 200);
+  if (!webhookId) return fail("PAYPAL_WEBHOOK_ID has not been configured on this Worker.", 503, "PAYPAL_WEBHOOK_NOT_CONFIGURED");
+  const headers = {
+    auth_algo: request.headers.get("paypal-auth-algo"),
+    cert_url: request.headers.get("paypal-cert-url"),
+    transmission_id: request.headers.get("paypal-transmission-id"),
+    transmission_sig: request.headers.get("paypal-transmission-sig"),
+    transmission_time: request.headers.get("paypal-transmission-time")
+  };
+  if (Object.values(headers).some(value => !value)) return fail("PayPal webhook signature headers are incomplete.", 400, "INVALID_WEBHOOK_HEADERS");
+  const event = await readJson(request);
+  if (!text(event.id, 120) || !text(event.event_type, 160)) return fail("PayPal webhook event is missing its ID or type.", 400, "INVALID_WEBHOOK_EVENT");
+  const verification = await paypalApi(env, "/v1/notifications/verify-webhook-signature", "POST", {
+    auth_algo: headers.auth_algo,
+    cert_url: headers.cert_url,
+    transmission_id: headers.transmission_id,
+    transmission_sig: headers.transmission_sig,
+    transmission_time: headers.transmission_time,
+    webhook_id: webhookId,
+    webhook_event: event
+  });
+  if (verification.verification_status !== "SUCCESS") return fail("PayPal webhook signature verification failed.", 401, "INVALID_WEBHOOK_SIGNATURE");
+
+  const type = event.event_type;
+  const resource = event.resource || {};
+  const subscriptionId = type.startsWith("BILLING.SUBSCRIPTION.")
+    ? text(resource.id, 120)
+    : text(resource.billing_agreement_id || resource.subscription_id, 120);
+  const statusByEvent = {
+    "BILLING.SUBSCRIPTION.CREATED": "APPROVAL_PENDING",
+    "BILLING.SUBSCRIPTION.ACTIVATED": "ACTIVE",
+    "BILLING.SUBSCRIPTION.CANCELLED": "CANCELLED",
+    "BILLING.SUBSCRIPTION.SUSPENDED": "SUSPENDED",
+    "BILLING.SUBSCRIPTION.EXPIRED": "EXPIRED",
+    "BILLING.SUBSCRIPTION.PAYMENT.FAILED": "PAYMENT_FAILED"
+  };
+  const nextStatus = statusByEvent[type] || null;
+  const paymentAt = type === "PAYMENT.SALE.COMPLETED"
+    ? text(resource.update_time || resource.create_time || event.create_time, 40)
+    : null;
+  if (subscriptionId) {
+    await env.DB.batch([
+      env.DB.prepare("INSERT OR IGNORE INTO paypal_webhook_events (event_id,event_type) VALUES (?,?)").bind(event.id, type),
+      env.DB.prepare(
+        "UPDATE business_subscriptions SET status=COALESCE(?,status),last_payment_at=COALESCE(?,last_payment_at),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE paypal_subscription_id=?"
+      ).bind(nextStatus, paymentAt, subscriptionId)
+    ]);
+  } else {
+    await env.DB.prepare("INSERT OR IGNORE INTO paypal_webhook_events (event_id,event_type) VALUES (?,?)").bind(event.id, type).run();
+  }
+  return json({ received: true });
+}
+
 async function routeApi(request, env, url) {
   const path = url.pathname;
   const method = request.method.toUpperCase();
@@ -210,19 +327,31 @@ async function routeApi(request, env, url) {
     try {
       await env.DB.prepare("SELECT 1 AS ok").first();
       const schema = await env.DB.prepare(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('users','businesses','clients','documents','document_items','document_tax_components','document_payments','document_templates')"
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('users','businesses','clients','documents','document_items','document_tax_components','document_payments','document_templates','business_subscriptions','paypal_webhook_events')"
       ).all();
       const found = new Set((schema.results || []).map((row) => row.name));
-      const schemaReady = ["users","businesses","clients","documents","document_items","document_tax_components","document_payments","document_templates"].every((name) => found.has(name));
+      const schemaReady = ["users","businesses","clients","documents","document_items","document_tax_components","document_payments","document_templates","business_subscriptions","paypal_webhook_events"].every((name) => found.has(name));
+      const paypalCheckoutReady = String(env.PAYPAL_MODE || "").toLowerCase() === "sandbox" &&
+        Boolean(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_PRO_PLAN_ID && env.PAYPAL_BUSINESS_PLAN_ID);
       return json({
         status: schemaReady ? "ok" : "needs_migrations",
         database: "connected",
         schemaReady,
         environment: env.APP_ENV || "unknown",
+        paypalCheckoutReady,
+        paypalWebhookReady: Boolean(env.PAYPAL_WEBHOOK_ID),
         product: "Business Studio"
       }, schemaReady ? 200 : 503);
     } catch (error) {
       return fail("The D1 database binding could not be queried.", 503, "DATABASE_UNAVAILABLE");
+    }
+  }
+
+  if (path === "/api/paypal/webhook" && method === "POST") {
+    try { return await handlePaypalWebhook(request, env); }
+    catch (error) {
+      const message = error && typeof error.message === "string" ? error.message : "";
+      return fail(message || "PayPal webhook could not be processed.", 502, "PAYPAL_WEBHOOK_ERROR");
     }
   }
 
@@ -232,6 +361,96 @@ async function routeApi(request, env, url) {
   if (auth.response) return auth.response;
   const user = auth.user;
   await ensureUser(env.DB, user);
+
+  if (path === "/api/billing" && method === "GET") {
+    const subscription = await env.DB.prepare(
+      "SELECT plan_key,status,payer_email,started_at,next_billing_time,last_payment_at,created_at FROM business_subscriptions WHERE firebase_uid=? ORDER BY updated_at DESC,created_at DESC LIMIT 1"
+    ).bind(user.uid).first();
+    const plan = subscription && subscription.status === "ACTIVE" ? subscription.plan_key : "starter";
+    return json({ plan, subscription: subscription || null, checkoutReady:
+      String(env.PAYPAL_MODE || "").toLowerCase() === "sandbox" &&
+      Boolean(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_PRO_PLAN_ID && env.PAYPAL_BUSINESS_PLAN_ID) });
+  }
+
+  if (path === "/api/billing/subscribe" && method === "POST") {
+    const body = await readJson(request);
+    const planKey = String(body.plan || "").toLowerCase();
+    if (!["pro", "business"].includes(planKey)) return fail("Choose a valid paid plan.", 400, "INVALID_PLAN");
+    if (String(env.PAYPAL_MODE || "").toLowerCase() !== "sandbox") return fail("PayPal Sandbox is not enabled. Set PAYPAL_MODE=sandbox as a plain-text Worker variable.", 503, "PAYPAL_DISABLED");
+    const planId = planKey === "pro" ? text(env.PAYPAL_PRO_PLAN_ID, 128) : text(env.PAYPAL_BUSINESS_PLAN_ID, 128);
+    if (!planId) return fail("The PayPal plan ID for this tier is missing from Worker secrets.", 503, "PAYPAL_PLAN_NOT_CONFIGURED");
+    const current = await env.DB.prepare(
+      "SELECT paypal_subscription_id,status FROM business_subscriptions WHERE firebase_uid=? AND status IN ('APPROVAL_PENDING','APPROVED','ACTIVE','SUSPENDED') AND (status!='APPROVAL_PENDING' OR created_at > datetime('now','-30 minutes')) ORDER BY created_at DESC LIMIT 1"
+    ).bind(user.uid).first();
+    if (current) return fail("An existing subscription or PayPal approval is already in progress for this account.", 409, "SUBSCRIPTION_ALREADY_EXISTS");
+    const origin = url.origin;
+    const acceptLanguage = request.headers.get("accept-language") || "";
+    const paypalLocale = /^pt/i.test(acceptLanguage) ? "pt-BR" : (/^fr/i.test(acceptLanguage) ? "fr-FR" : (/^es/i.test(acceptLanguage) ? "es-ES" : "en-US"));
+    let created;
+    try {
+      created = await paypalApi(env, "/v1/billing/subscriptions", "POST", {
+        plan_id: planId,
+        custom_id: user.uid,
+        subscriber: user.email ? { email_address: user.email } : undefined,
+        application_context: {
+          brand_name: "Business Studio",
+          locale: paypalLocale,
+          user_action: "SUBSCRIBE_NOW",
+          shipping_preference: "NO_SHIPPING",
+          return_url: origin + "/pricing/?billing=return",
+          cancel_url: origin + "/pricing/?billing=cancel"
+        }
+      }, crypto.randomUUID());
+    } catch (error) {
+      return fail(error.message || "PayPal could not create the subscription.", 502, "PAYPAL_CREATE_FAILED");
+    }
+    const approvalUrl = (created.links || []).find(link => link.rel === "approve" || link.rel === "payer-action")?.href;
+    if (!created.id || !approvalUrl) return fail("PayPal did not return a subscription approval link.", 502, "PAYPAL_APPROVAL_LINK_MISSING");
+    const linked = await storePaypalSubscription(env.DB, user, {
+      id: created.id,
+      plan_id: created.plan_id || planId,
+      status: created.status || "APPROVAL_PENDING",
+      subscriber: created.subscriber || null,
+      start_time: created.start_time || null
+    }, planKey);
+    if (!linked) return fail("The PayPal subscription could not be linked to this account.", 409, "SUBSCRIPTION_LINK_FAILED");
+    return json({ subscriptionId: created.id, status: created.status || "APPROVAL_PENDING", approvalUrl });
+  }
+
+  if (path === "/api/billing/confirm" && method === "POST") {
+    const body = await readJson(request);
+    const subscriptionId = text(body.subscriptionId, 120);
+    if (!subscriptionId || !/^I-[A-Z0-9]+$/i.test(subscriptionId)) return fail("A valid PayPal subscription ID is required.", 400, "INVALID_SUBSCRIPTION_ID");
+    let subscription;
+    try { subscription = await paypalApi(env, "/v1/billing/subscriptions/" + encodeURIComponent(subscriptionId)); }
+    catch (error) { return fail(error.message || "PayPal could not verify the subscription.", 502, "PAYPAL_LOOKUP_FAILED"); }
+    if (subscription.custom_id !== user.uid) return fail("This PayPal subscription is not linked to the signed-in account.", 403, "SUBSCRIPTION_OWNER_MISMATCH");
+    const proPlanId = text(env.PAYPAL_PRO_PLAN_ID, 128);
+    const businessPlanId = text(env.PAYPAL_BUSINESS_PLAN_ID, 128);
+    const planKey = subscription.plan_id === proPlanId ? "pro" : (subscription.plan_id === businessPlanId ? "business" : null);
+    if (!planKey) return fail("The PayPal subscription uses an unknown Business Studio plan.", 400, "UNKNOWN_PAYPAL_PLAN");
+    const linked = await storePaypalSubscription(env.DB, user, subscription, planKey);
+    if (!linked) return fail("The subscription could not be linked to this account.", 409, "SUBSCRIPTION_LINK_FAILED");
+    return json({ subscriptionId, plan: planKey, status: subscription.status, active: subscription.status === "ACTIVE" });
+  }
+
+  if (path === "/api/billing/cancel" && method === "POST") {
+    const current = await env.DB.prepare(
+      "SELECT paypal_subscription_id FROM business_subscriptions WHERE firebase_uid=? AND status IN ('ACTIVE','APPROVED','SUSPENDED') ORDER BY updated_at DESC LIMIT 1"
+    ).bind(user.uid).first();
+    if (!current) return fail("There is no active subscription to cancel.", 404, "SUBSCRIPTION_NOT_FOUND");
+    try {
+      await paypalApi(env, "/v1/billing/subscriptions/" + encodeURIComponent(current.paypal_subscription_id) + "/cancel", "POST", {
+        reason: "Cancelled by the subscriber from Business Studio."
+      }, crypto.randomUUID());
+    } catch (error) {
+      return fail(error.message || "PayPal could not cancel the subscription.", 502, "PAYPAL_CANCEL_FAILED");
+    }
+    await env.DB.prepare(
+      "UPDATE business_subscriptions SET status='CANCELLED',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE firebase_uid=? AND paypal_subscription_id=?"
+    ).bind(user.uid,current.paypal_subscription_id).run();
+    return json({ cancelled: true });
+  }
 
   if (path === "/api/me" && method === "GET") {
     const businesses = await env.DB.prepare(
