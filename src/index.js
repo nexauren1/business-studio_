@@ -228,7 +228,7 @@ function csvDownload(filename, rows) {
 }
 
 async function paypalAccessToken(env) {
-  if (String(env.PAYPAL_MODE || "").toLowerCase() !== "sandbox") {
+  if (String(env.PAYPAL_MODE || "").trim().toLowerCase() !== "sandbox") {
     throw new Error("PayPal Sandbox is disabled. Set PAYPAL_MODE=sandbox as a plain-text Worker variable.");
   }
   const clientId = text(env.PAYPAL_CLIENT_ID, 2048);
@@ -290,7 +290,7 @@ async function storePaypalSubscription(db, user, subscription, planKey) {
 }
 
 async function handlePaypalWebhook(request, env) {
-  if (String(env.PAYPAL_MODE || "").toLowerCase() !== "sandbox") return fail("PayPal Sandbox is not enabled.", 503, "PAYPAL_DISABLED");
+  if (String(env.PAYPAL_MODE || "").trim().toLowerCase() !== "sandbox") return fail("PayPal Sandbox is not enabled.", 503, "PAYPAL_DISABLED");
   const webhookId = text(env.PAYPAL_WEBHOOK_ID, 200);
   if (!webhookId) return fail("PAYPAL_WEBHOOK_ID has not been configured on this Worker.", 503, "PAYPAL_WEBHOOK_NOT_CONFIGURED");
   const headers = {
@@ -357,7 +357,7 @@ async function routeApi(request, env, url) {
       ).all();
       const found = new Set((schema.results || []).map((row) => row.name));
       const schemaReady = ["users","businesses","clients","documents","document_items","document_tax_components","document_payments","document_templates","business_subscriptions","paypal_webhook_events"].every((name) => found.has(name));
-      const paypalModeReady = String(env.PAYPAL_MODE || "").toLowerCase() === "sandbox";
+      const paypalModeReady = String(env.PAYPAL_MODE || "").trim().toLowerCase() === "sandbox";
       const paypalCredentialsReady = Boolean(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET);
       const paypalPlanIdsReady = Boolean(env.PAYPAL_PRO_PLAN_ID && env.PAYPAL_BUSINESS_PLAN_ID);
       const paypalCheckoutReady = paypalModeReady && paypalCredentialsReady && paypalPlanIdsReady;
@@ -366,6 +366,7 @@ async function routeApi(request, env, url) {
         database: "connected",
         schemaReady,
         environment: env.APP_ENV || "unknown",
+        paypalModeValue: String(env.PAYPAL_MODE || "").trim() || "unset",
         paypalModeReady,
         paypalCredentialsReady,
         paypalPlanIdsReady,
@@ -401,10 +402,11 @@ async function routeApi(request, env, url) {
     return json({
       plan,
       subscription: subscription || null,
-      modeReady: String(env.PAYPAL_MODE || "").toLowerCase() === "sandbox",
+      modeValue: String(env.PAYPAL_MODE || "").trim() || "unset",
+      modeReady: String(env.PAYPAL_MODE || "").trim().toLowerCase() === "sandbox",
       credentialsReady: Boolean(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET),
       planIdsReady: Boolean(env.PAYPAL_PRO_PLAN_ID && env.PAYPAL_BUSINESS_PLAN_ID),
-      checkoutReady: String(env.PAYPAL_MODE || "").toLowerCase() === "sandbox" &&
+      checkoutReady: String(env.PAYPAL_MODE || "").trim().toLowerCase() === "sandbox" &&
         Boolean(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_PRO_PLAN_ID && env.PAYPAL_BUSINESS_PLAN_ID),
       webhookReady: Boolean(env.PAYPAL_WEBHOOK_ID)
     });
@@ -414,7 +416,7 @@ async function routeApi(request, env, url) {
     const body = await readJson(request);
     const planKey = String(body.plan || "").toLowerCase();
     if (!["pro", "business"].includes(planKey)) return fail("Choose a valid paid plan.", 400, "INVALID_PLAN");
-    if (String(env.PAYPAL_MODE || "").toLowerCase() !== "sandbox") return fail("PayPal Sandbox is not enabled. Set PAYPAL_MODE=sandbox as a plain-text Worker variable.", 503, "PAYPAL_DISABLED");
+    if (String(env.PAYPAL_MODE || "").trim().toLowerCase() !== "sandbox") return fail("PayPal Sandbox is not enabled. Set PAYPAL_MODE=sandbox as a plain-text Worker variable.", 503, "PAYPAL_DISABLED");
     const planId = planKey === "pro" ? text(env.PAYPAL_PRO_PLAN_ID, 128) : text(env.PAYPAL_BUSINESS_PLAN_ID, 128);
     if (!planId) return fail("The PayPal plan ID for this tier is missing from Worker secrets.", 503, "PAYPAL_PLAN_NOT_CONFIGURED");
     const current = await env.DB.prepare(
