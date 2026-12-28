@@ -29,7 +29,10 @@ const toolPaths = [
  "commission-calculator","loan-payment-calculator","cash-runway-calculator","sales-growth-calculator",
  "inventory-turnover-calculator","net-profit-calculator","unit-cost-calculator","sales-tax-calculator",
  "product-pricing-calculator","customer-acquisition-cost-calculator","customer-lifetime-value-calculator","return-on-investment-calculator",
- "inventory-reorder-point-calculator","cash-flow-forecast-calculator","revenue-target-calculator"
+ "inventory-reorder-point-calculator","cash-flow-forecast-calculator","revenue-target-calculator",
+ "contribution-margin-calculator","cash-conversion-cycle-calculator","inventory-carrying-cost-calculator",
+ "operating-expense-ratio-calculator","days-sales-outstanding-calculator","project-profitability-calculator",
+ "pricing-scenario-planner","break-even-scenario-planner","cash-flow-scenario-planner"
 ];
 const seoTitles = [];
 const seoDescriptions = [];
@@ -47,6 +50,10 @@ for (const slug of toolPaths) {
   assert((html.match(/class="faq-item"/g) || []).length >= 2,slug + " has fewer than two page-specific FAQs");
   if (["free-invoice-generator","free-quote-generator","free-receipt-generator"].includes(slug)) {
     assert(html.includes('href="/workspace/"'),slug + " does not link to the authenticated document workspace");
+  } else if (slug.endsWith("-scenario-planner")) {
+    assert(html.includes('/assets/tools.js') && html.includes('/assets/pro-tools.js'),slug + " is missing the Pro calculator or subscription gate");
+    assert(html.includes('data-pro-tool="' + slug + '"'),slug + " has no Pro planner identity");
+    assert(html.includes("scenario-list") && html.includes("export-scenarios"),slug + " is missing scenario saving or export UI");
   } else {
     assert(html.includes('/assets/tools.js'),slug + " has no interactive public calculator script");
   }
@@ -57,12 +64,12 @@ assert(new Set(seoDescriptions).size === toolPaths.length,"tool pages must have 
 assert(read("public/assets/tools.js").length > 1000,"public tool calculators are missing their client-side functionality");
 assert(!/Firebase|onAuthStateChanged|loginUrl/.test(read("public/assets/tools.js")),"public calculators must not depend on sign-in");
 const collection = read("public/tools/index.html");
-assert((collection.match(/"@type":"ListItem"/g) || []).length === 24,"tool directory schema must list 24 tools");
+assert((collection.match(/"@type":"ListItem"/g) || []).length === 33,"tool directory schema must list 33 tools");
 assert(collection.includes('"@type":"CollectionPage"'),"tool directory has no CollectionPage schema");
 
 const sitemap = read("public/sitemap.xml");
 const urlBlocks = sitemap.match(/<url>[\s\S]*?<\/url>/g) || [];
-assert(urlBlocks.length === 31,"sitemap must include the homepage, tools directory, pricing page, 24 tools and four legal pages");
+assert(urlBlocks.length === 40,"sitemap must include the homepage, tools directory, pricing page, 33 tools and four legal pages");
 for (const [index,block] of urlBlocks.entries()) {
   for (const tag of ["en","pt","es","fr","zh-CN","x-default"]) {
     assert(block.includes('hreflang="' + tag + '"'),"sitemap URL entry " + (index + 1) + " is missing " + tag);
@@ -73,13 +80,17 @@ assert(urlBlocks[0].includes("<loc>https://business.nexaurenstory.com/</loc>"),"
 
 const pricing = read("public/pricing/index.html");
 assert(pricing.includes("$4.99") && pricing.includes("$9.99") && pricing.includes("Starter"),"pricing page is missing one or more planned tiers");
+assert(pricing.includes("30 free business tools") && pricing.includes("Three advanced Pro planners"),"pricing page is not aligned with the expanded free and Pro tool catalog");
+assert(pricing.includes("Up to 10 scenario snapshots per planner") && pricing.includes("Unlimited Pro scenario snapshots"),"pricing page is missing the Pro and Business scenario limits");
 assert(pricing.includes('data-plan="pro"') && pricing.includes('data-plan="business"'),"pricing page is missing paid plan checkout controls");
 assert(pricing.includes("/assets/pricing.js"),"pricing page is not connected to the billing controller");
 const pricingController = read("public/assets/pricing.js");
 assert(pricingController.includes("/api/billing/subscribe") && pricingController.includes("/api/billing/confirm"),"pricing controller is missing checkout or confirmation");
 assert(pricingController.includes("/api/billing/cancel"),"pricing controller is missing cancellation");
 assert(read("public/index.html").includes("home-new-tools") && read("public/index.html").includes("JUST ADDED"),"homepage does not highlight the seven new calculators");
-assert(read("public/tools/index.html").includes("new-tools-section"),"tool catalogue does not show the new tools near the top");
+assert(read("public/tools/index.html").includes("new-tools-section"),"tool catalogue does not show the featured tools near the top");
+assert((read("public/tools/index.html").match(/data-access="pro"/g) || []).length === 3,"tool catalogue must identify all three Pro scenario planners");
+assert(read("public/assets/pro-tools.js").includes("/api/billing") && read("public/assets/pro-tools.js").includes("localStorage"),"Pro scenario tools must verify subscription and store scenario snapshots locally");
 assert(read("public/workspace/index.html").includes('href="/pricing/"'),"workspace is missing the Plans and Billing link");
 
 const backend = read("src/index.js");
@@ -161,4 +172,4 @@ assert(testConfig.vars?.APP_ENV === "test","test environment variable is wrong")
 assert(testConfig.d1_databases?.[0]?.database_name === "business_test","test D1 database changed");
 for (const route of ["/workspace","/workspace/*","/login","/login/*"]) assert(testConfig.assets?.run_worker_first?.includes(route),"test Worker is missing the route " + route);
 
-console.log("Site validation passed: public homepage, pricing and billing UI, 24 SEO tool pages, 4 legal pages, 31 sitemap entries, 5 languages, localization, account gate and isolated D1 targets.");
+console.log("Site validation passed: public homepage, pricing and billing UI, 24 SEO 33 tool pages, 4 legal pages, 40 sitemap entries, 5 languages, localization, account gate and isolated D1 targets.");
