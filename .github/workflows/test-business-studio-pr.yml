@@ -104,9 +104,11 @@ jobs:
           fi
           echo "Temporary PayPal setup token is bound to the test Worker."
 
+          SETUP_BODY="$(node -e 'process.stdout.write(JSON.stringify({setupToken:process.argv[1]}))' "$SETUP_TOKEN")"
           HTTP_STATUS="$(curl --silent --show-error --request POST \
-            --header "X-Business-Studio-Setup-Token: $SETUP_TOKEN" \
+            --header "Content-Type: application/json" \
             --header "Accept: application/json" \
+            --data "$SETUP_BODY" \
             --output "$RUNNER_TEMP/paypal-setup-result.json" \
             --write-out "%{http_code}" \
             "https://business-studio-test.nexaurenstore.workers.dev/api/admin/paypal/sandbox-setup")"
