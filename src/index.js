@@ -482,6 +482,7 @@ async function routeApi(request, env, url) {
         paypalPlanIdsReady,
         paypalCheckoutReady,
         paypalWebhookReady: Boolean(env.PAYPAL_WEBHOOK_ID),
+        paypalSetupTokenReady: Boolean(env.PAYPAL_SETUP_TOKEN),
         product: "Business Studio"
       }, schemaReady ? 200 : 503);
     } catch (error) {
@@ -502,9 +503,13 @@ async function routeApi(request, env, url) {
     if (env.APP_ENV !== "test" || String(env.PAYPAL_SETUP_ENABLED || "").trim().toLowerCase() !== "true") {
       return fail("Sandbox setup is disabled.", 404, "NOT_FOUND");
     }
-    const supplied = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+    const authorization = request.headers.get("authorization") || "";
+    const match = authorization.match(/^Bearer\\s+(.+)$/i);
+    const supplied = match ? match[1].trim() : "";
     const expected = text(env.PAYPAL_SETUP_TOKEN, 256);
-    if (!expected || supplied.length !== expected.length) return fail("Unauthorized.", 401, "UNAUTHORIZED");
+    if (!expected) return fail("The temporary setup token is not bound to the test Worker.", 503, "SETUP_TOKEN_MISSING");
+    if (!supplied) return fail("The setup authorization header is missing or malformed.", 401, "SETUP_AUTH_HEADER_INVALID");
+    if (supplied.length !== expected.length) return fail("The setup authorization token does not match.", 401, "SETUP_TOKEN_MISMATCH");
     let mismatch = 0;
     for (let i = 0; i < expected.length; i++) mismatch |= supplied.charCodeAt(i) ^ expected.charCodeAt(i);
     if (mismatch !== 0) return fail("Unauthorized.", 401, "UNAUTHORIZED");
