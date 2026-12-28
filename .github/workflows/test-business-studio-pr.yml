@@ -170,20 +170,24 @@ jobs:
           npx wrangler secret bulk "$RUNNER_TEMP/paypal-resource-secrets.json" --config wrangler.test.jsonc
           rm -f "$RUNNER_TEMP/paypal-setup-result.json" "$RUNNER_TEMP/paypal-resource-secrets.json"
 
-      - name: Verify test Worker and D1
+      - name: Verify test Worker, D1 and PayPal Sandbox
         shell: bash
         run: |
           set -euo pipefail
           URL="https://business-studio-test.nexaurenstore.workers.dev/api/health"
+          READY="false"
           for attempt in {1..12}; do
             STATUS="$(curl -sS -o health.json -w '%{http_code}' "$URL" || true)"
             echo "Test health check attempt $attempt: HTTP $STATUS"
             if [ "$STATUS" = "200" ]; then
-              node -e 'const h=require("./health.json"); if(h.status!=="ok"||h.database!=="connected"||h.schemaReady!==true||h.environment!=="test"||h.paypalModeReady!==true||h.paypalCredentialsReady!==true||h.paypalPlanIdsReady!==true||h.paypalCheckoutReady!==true||h.paypalWebhookReady!==true) throw new Error("Test Worker, D1 or PayPal Sandbox readiness checks did not pass."); console.log("Test Worker and test D1 are healthy."); console.log("PayPal mode value:",String(h.paypalModeValue||"unset")); console.log("PayPal mode ready:",Boolean(h.paypalModeReady)); console.log("PayPal REST credentials ready:",Boolean(h.paypalCredentialsReady)); console.log("PayPal plan IDs ready:",Boolean(h.paypalPlanIdsReady)); console.log("PayPal Sandbox checkout ready:",Boolean(h.paypalCheckoutReady)); console.log("PayPal webhook ID configured:",Boolean(h.paypalWebhookReady));'
-              exit 0
+              READY="$(node -e 'const h=require("./health.json"); const ok=h.status==="ok"&&h.database==="connected"&&h.schemaReady===true&&h.environment==="test"&&h.paypalModeReady===true&&h.paypalCredentialsReady===true&&h.paypalPlanIdsReady===true&&h.paypalCheckoutReady===true&&h.paypalWebhookReady===true; process.stdout.write(ok?"true":"false")')"
+              if [ "$READY" = "true" ]; then
+                node -e 'const h=require("./health.json"); console.log("Test Worker and test D1 are healthy."); console.log("PayPal Sandbox mode:",Boolean(h.paypalModeReady)); console.log("PayPal REST credentials:",Boolean(h.paypalCredentialsReady)); console.log("PayPal plan IDs:",Boolean(h.paypalPlanIdsReady)); console.log("PayPal checkout:",Boolean(h.paypalCheckoutReady)); console.log("PayPal webhook:",Boolean(h.paypalWebhookReady));'
+                exit 0
+              fi
             fi
             sleep 5
           done
           cat health.json || true
-          echo "Test Worker health check failed."
+          echo "Test Worker, D1 or PayPal Sandbox readiness checks did not pass."
           exit 1
