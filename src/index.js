@@ -201,6 +201,31 @@ async function ownedBusiness(db, businessId, uid) {
   return Boolean(row);
 }
 
+async function getUserPlan(db, uid) {
+  const subscription = await db.prepare(
+    "SELECT plan_key FROM business_subscriptions WHERE firebase_uid=? AND status='ACTIVE' ORDER BY updated_at DESC LIMIT 1"
+  ).bind(uid).first();
+  return subscription?.plan_key === "business" ? "business" : (subscription?.plan_key === "pro" ? "pro" : "starter");
+}
+
+function csvCell(value) {
+  const textValue = value === null || value === undefined ? "" : String(value);
+  return '"' + textValue.replace(/"/g, '""') + '"';
+}
+
+function csvDownload(filename, rows) {
+  const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
+  return new Response(csv, {
+    status: 200,
+    headers: {
+      "content-type": "text/csv; charset=utf-8",
+      "content-disposition": 'attachment; filename="' + filename + '"',
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff"
+    }
+  });
+}
+
 async function paypalAccessToken(env) {
   if (String(env.PAYPAL_MODE || "").toLowerCase() !== "sandbox") {
     throw new Error("PayPal Sandbox is disabled. Set PAYPAL_MODE=sandbox as a plain-text Worker variable.");
@@ -470,6 +495,10 @@ async function routeApi(request, env, url) {
     const body = await readJson(request);
     const name = text(body.name, 160);
     if (!name) return fail("Business name is required.");
+    if (await getUserPlan(env.DB, user.uid) === "starter") {
+      const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM businesses WHERE owner_uid=?").bind(user.uid).first();
+      if (Number(count?.total || 0) >= 1) return fail("Starter includes one saved business profile. Upgrade to Pro to add another workspace.", 403, "STARTER_BUSINESS_LIMIT");
+    }
     const id = crypto.randomUUID();
     const currency = (text(body.defaultCurrencyCode, 3) || "USD").toUpperCase();
     const exponent = Number.isInteger(body.defaultCurrencyExponent) ? body.defaultCurrencyExponent : 2;
@@ -545,6 +574,10 @@ async function routeApi(request, env, url) {
     if (!await ownedBusiness(env.DB, businessId, user.uid)) return fail("Business not found.", 404, "BUSINESS_NOT_FOUND");
     const name = text(body.name,160);
     if (!name) return fail("Client name is required.");
+    if (await getUserPlan(env.DB, user.uid) === "starter") {
+      const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM clients c JOIN businesses b ON b.id=c.business_id WHERE b.owner_uid=? AND c.archived_at IS NULL").bind(user.uid).first();
+      if (Number(count?.total || 0) >= 5) return fail("Starter allows up to five saved clients. Upgrade to Pro for unlimited clients.", 403, "STARTER_CLIENT_LIMIT");
+    }
     const id = crypto.randomUUID();
     await env.DB.prepare(
       "INSERT INTO clients (id,business_id,name,company,email,phone,tax_number,address_line1,address_line2,city,region,postal_code,country_code,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
@@ -597,6 +630,10 @@ async function routeApi(request, env, url) {
     const body=await readJson(request);
     const businessId=text(body.businessId,36);
     if(!await ownedBusiness(env.DB,businessId,user.uid))return fail("Business not found.",404,"BUSINESS_NOT_FOUND");
+    if (await getUserPlan(env.DB, user.uid) === "starter") {
+      const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM documents d JOIN businesses b ON b.id=d.business_id WHERE b.owner_uid=?").bind(user.uid).first();
+      if (Number(count?.total || 0) >= 50) return fail("Starter includes up to 50 cloud-saved documents. Upgrade to Pro for unlimited saved documents.", 403, "STARTER_DOCUMENT_LIMIT");
+    }
     const type=body.documentType;
     if(!["quote","invoice","receipt"].includes(type))return fail("Document type is invalid.");
     const number=text(body.documentNumber,80);
@@ -717,6 +754,32 @@ async function routeApi(request, env, url) {
       env.DB.prepare("SELECT * FROM document_payments WHERE document_id=? ORDER BY payment_date DESC").bind(documentId).all()
     ]);
     return json({document:doc,items:items.results||[],taxes:taxes.results||[],payments:payments.results||[]});
+  }
+
+  if ((path === "/api/exports/clients.csv" || path === "/api/exports/documents.csv") && method === "GET") {
+    const plan = await getUserPlan(env.DB, user.uid);
+    if (plan !== "business") return fail("CSV exports are available on the Business plan. Upgrade to Business to export your records.", 403, "BUSINESS_PLAN_REQUIRED");
+    const businessId = url.searchParams.get("businessId");
+    if (!await ownedBusiness(env.DB, businessId, user.uid)) return fail("Business not found.", 404, "BUSINESS_NOT_FOUND");
+    if (path === "/api/exports/clients.csv") {
+      const result = await env.DB.prepare(
+        "SELECT name,company,email,phone,tax_number,address_line1,address_line2,city,region,postal_code,country_code,notes,created_at FROM clients WHERE business_id=? AND archived_at IS NULL ORDER BY name COLLATE NOCASE"
+      ).bind(businessId).all();
+      const rows = [["Name","Company","Email","Phone","Tax number","Address line 1","Address line 2","City","Region","Postal code","Country code","Notes","Created at"]];
+      for (const client of result.results || []) rows.push([client.name,client.company,client.email,client.phone,client.tax_number,client.address_line1,client.address_line2,client.city,client.region,client.postal_code,client.country_code,client.notes,client.created_at]);
+      return csvDownload("business-studio-clients.csv", rows);
+    }
+    const result = await env.DB.prepare(
+      "SELECT d.document_number,d.document_type,d.status,d.issue_date,d.due_date,d.expiry_date,d.currency_code,d.currency_exponent,d.subtotal_minor,d.tax_minor,d.total_minor,d.amount_paid_minor,c.name AS client_name FROM documents d LEFT JOIN clients c ON c.id=d.client_id WHERE d.business_id=? ORDER BY d.issue_date DESC,d.created_at DESC"
+    ).bind(businessId).all();
+    const rows = [["Document number","Type","Status","Issue date","Due date","Expiry date","Client","Currency","Subtotal","Tax","Total","Amount paid"]];
+    for (const doc of result.results || []) {
+      const exponent = Number.isInteger(Number(doc.currency_exponent)) ? Number(doc.currency_exponent) : 2;
+      const factor = Math.pow(10, exponent);
+      rows.push([doc.document_number,doc.document_type,doc.status,doc.issue_date,doc.due_date,doc.expiry_date,doc.client_name,doc.currency_code,
+        Number(doc.subtotal_minor || 0) / factor,Number(doc.tax_minor || 0) / factor,Number(doc.total_minor || 0) / factor,Number(doc.amount_paid_minor || 0) / factor]);
+    }
+    return csvDownload("business-studio-document-history.csv", rows);
   }
 
   return fail("API route not found.",404,"NOT_FOUND");
