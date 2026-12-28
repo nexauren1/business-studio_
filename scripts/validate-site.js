@@ -135,4 +135,4 @@ assert(testConfig.vars?.APP_ENV === "test","test environment variable is wrong")
 assert(testConfig.d1_databases?.[0]?.database_name === "business_test","test D1 database changed");
 for (const route of ["/workspace","/workspace/*","/login","/login/*"]) assert(testConfig.assets?.run_worker_first?.includes(route),"test Worker is missing the route " + route);
 
-console.log("Site validation passed: public homepage, private workspace route, 17 individual SEO tool pages, 4 legal pages, 23 sitemap entries, 5 languages, localization, account gate and separate D1 targets.");
+console.log("Site validation passed: public homepage, pricing and billing UI, 24 SEO tool pages, 4 legal pages, 31 sitemap entries, 5 languages, localization, account gate and isolated D1 targets.");
