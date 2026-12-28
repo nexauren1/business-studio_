@@ -78,52 +78,78 @@ function setBilling(subscription, plan) {
 async function refreshBilling() {
   if (!activeUser) {
     setBilling(null, "starter");
-    return;
+    return null;
   }
   try {
     const data = await api("/api/billing");
     setBilling(data.subscription, data.plan);
     if (!data.modeReady) {
-      showStatus("The test Worker is not in PayPal Sandbox mode. PAYPAL_MODE must be the plain-text Worker variable sandbox; it is not a PayPal dashboard credential.", true);
-    } else if (!data.credentialsReady) {
-      showStatus("PayPal Sandbox REST credentials are missing from the test Worker. Add PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET as Worker secrets.", true);
-    } else if (!data.planIdsReady) {
-      showStatus("PayPal Sandbox REST credentials are present, but one or both plan IDs are missing. Add PAYPAL_PRO_PLAN_ID and PAYPAL_BUSINESS_PLAN_ID as Worker secrets.", true);
-    } else if (!data.webhookReady) {
-      showStatus("PayPal Sandbox checkout is configured. One final setup remains: create a Sandbox webhook for https://businesstest.nexaurenstory.com/api/paypal/webhook, then save its Webhook ID as PAYPAL_WEBHOOK_ID on the test Worker.", false);
+      showStatus("The test Worker is not in PayPal Sandbox mode. Checkout is unavailable until the test configuration is corrected.", true);
+    } else if (!data.credentialsReady || !data.planIdsReady || !data.webhookReady) {
+      showStatus("PayPal checkout is not fully configured yet. Please contact Business Studio support before starting another checkout.", true);
     }
+    return data;
   } catch (error) {
     showStatus(error.message, true);
+    return null;
   }
 }
 async function confirmReturnedSubscription() {
   const params = new URLSearchParams(window.location.search);
+  const billingState = params.get("billing");
   const subscriptionId = params.get("subscription_id") || params.get("subscriptionId");
-  if (params.get("billing") === "cancel") {
-    showStatus("The PayPal approval was cancelled. No subscription was activated.");
+  if (billingState === "cancel") {
+    showStatus("The PayPal approval was cancelled. No paid plan was activated.");
     history.replaceState({}, "", window.location.pathname);
     return;
   }
-  if (params.get("billing") !== "return") return;
-  if (!subscriptionId) {
-    showStatus("PayPal returned to Business Studio without a subscription ID. Sign in again or contact support before retrying.", true);
-    return;
-  }
+  if (billingState !== "return") return;
   if (!activeUser) {
-    showStatus("PayPal returned successfully. Sign in to confirm the subscription on your Business Studio account.");
+    showStatus("Your PayPal return is ready to be checked. Sign in to the same Business Studio account used before checkout; the approval will then be matched to your account.");
     return;
   }
-  showStatus("Checking the subscription status with PayPal…");
+
+  showStatus("Confirming your PayPal subscription with the Business Studio account…");
   try {
-    const result = await api("/api/billing/confirm", "POST", { subscriptionId });
-    if (result.active) showStatus("Your " + result.plan.toUpperCase() + " plan is active. Welcome to Business Studio.");
-    else showStatus("PayPal has received the approval. Current subscription status: " + result.status + ". Paid features activate after PayPal confirms ACTIVE.");
-    history.replaceState({}, "", window.location.pathname);
-    await refreshBilling();
+    const result = await api("/api/billing/confirm", "POST", { subscriptionId: subscriptionId || null });
+    if (result.active) {
+      showStatus("Your " + result.plan.toUpperCase() + " plan is active. Your paid features are now available.");
+      history.replaceState({}, "", window.location.pathname);
+      await refreshBilling();
+      return;
+    }
+
+    let latest = null;
+    for (let attempt = 0; attempt < 7; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 2500));
+      latest = await refreshBilling();
+      if (latest?.subscription?.status === "ACTIVE" && latest.plan === result.plan) break;
+    }
+    if (latest?.subscription?.status === "ACTIVE" && latest.plan === result.plan) {
+      showStatus("Payment approved. Your " + result.plan.toUpperCase() + " plan is now active.");
+      history.replaceState({}, "", window.location.pathname);
+    } else {
+      const status = latest?.subscription?.status || result.status || "PENDING";
+      showStatus("PayPal returned your subscription and Business Studio has linked it to your account. Current status: " + status + ". Keep this page and use Refresh plan status shortly; do not start a second checkout.", status === "PAYMENT_FAILED");
+    }
   } catch (error) {
-    showStatus(error.message, true);
+    showStatus(error.message + " Your pending approval has not been deleted. Refresh this page or open Plans & Billing to retry the check.", true);
   }
 }
+const refreshButton = document.getElementById("refresh-billing");
+refreshButton?.addEventListener("click", async () => {
+  if (!activeUser) return;
+  refreshButton.disabled = true;
+  refreshButton.textContent = "Checking…";
+  try {
+    const data = await refreshBilling();
+    if (data?.subscription?.status === "ACTIVE") showStatus("Your " + String(data.plan).toUpperCase() + " plan is active.");
+    else if (data?.subscription) showStatus("Latest PayPal status: " + data.subscription.status + ". Your account record is up to date.");
+  } finally {
+    refreshButton.disabled = false;
+    refreshButton.textContent = "Refresh plan status";
+  }
+});
 document.querySelectorAll("[data-plan]").forEach(button => {
   button.addEventListener("click", async event => {
     event.preventDefault();
