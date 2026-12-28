@@ -45,7 +45,7 @@ async function api(path, method = "GET", body = null) {
 function setBilling(subscription, plan) {
   if (!billingPanel) return;
   billingPanel.hidden = false;
-  const current = (subscription && subscription.status === "APPROVAL_PENDING" && subscription.plan_key)
+  const current = (subscription && ["APPROVAL_PENDING", "APPROVED"].includes(subscription.status) && subscription.plan_key)
     ? subscription.plan_key : (plan || "starter");
   const labels = { starter: "Starter", pro: "Pro", business: "Business" };
   planName.textContent = (labels[current] || "Starter") + " plan";
@@ -55,8 +55,10 @@ function setBilling(subscription, plan) {
       : "Your PayPal subscription is active.";
     planDetail.textContent = next + " · Monthly billing in USD.";
     cancelButton.hidden = false;
-  } else if (subscription && subscription.status === "APPROVAL_PENDING") {
-    planDetail.textContent = "PayPal approval is pending. Complete the approval step to activate the paid plan.";
+  } else if (subscription && ["APPROVAL_PENDING", "APPROVED"].includes(subscription.status)) {
+    planDetail.textContent = subscription.status === "APPROVED"
+      ? "PayPal has received your approval. Business Studio is checking activation; paid features appear after the status becomes ACTIVE."
+      : "PayPal approval is pending. Complete the approval step to activate the paid plan.";
     cancelButton.hidden = true;
   } else if (subscription && subscription.status === "SUSPENDED") {
     planDetail.textContent = "Your PayPal subscription is suspended. Check your PayPal account for the reason.";
