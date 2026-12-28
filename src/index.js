@@ -497,6 +497,34 @@ async function routeApi(request, env, url) {
     }
   }
 
+  if (path === "/api/admin/paypal/sandbox-setup") {
+    if (method !== "POST") return fail("Method not allowed.", 405, "METHOD_NOT_ALLOWED");
+    if (env.APP_ENV !== "test" || String(env.PAYPAL_SETUP_ENABLED || "").trim().toLowerCase() !== "true") {
+      return fail("Sandbox setup is disabled.", 404, "NOT_FOUND");
+    }
+    const supplied = (request.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "");
+    const expected = text(env.PAYPAL_SETUP_TOKEN, 256);
+    if (!expected || supplied.length !== expected.length) return fail("Unauthorized.", 401, "UNAUTHORIZED");
+    let mismatch = 0;
+    for (let i = 0; i < expected.length; i++) mismatch |= supplied.charCodeAt(i) ^ expected.charCodeAt(i);
+    if (mismatch !== 0) return fail("Unauthorized.", 401, "UNAUTHORIZED");
+
+    await runPaypalSandboxSetup(env);
+    const state = await env.DB.prepare(
+      "SELECT status,product_id,pro_plan_id,business_plan_id,webhook_id,last_error FROM paypal_sandbox_setup WHERE id=1"
+    ).first();
+    if (!state || state.status !== "completed") {
+      return fail(state?.last_error || "PayPal Sandbox setup has not completed.", 502, "PAYPAL_SETUP_FAILED");
+    }
+    return json({
+      status: "completed",
+      productId: state.product_id,
+      proPlanId: state.pro_plan_id,
+      businessPlanId: state.business_plan_id,
+      webhookId: state.webhook_id
+    });
+  }
+
   if (!path.startsWith("/api/")) return fail("API route not found.", 404, "NOT_FOUND");
 
   const auth = await verifyFirebaseUser(request, env);
@@ -911,11 +939,6 @@ async function routeApi(request, env, url) {
 }
 
 export default {
-  async scheduled(controller, env, ctx) {
-    if (env.APP_ENV === "test" && String(env.PAYPAL_SETUP_ENABLED || "").trim().toLowerCase() === "true") {
-      ctx.waitUntil(runPaypalSandboxSetup(env));
-    }
-  },
   async fetch(request, env) {
     const publicUrl = new URL(request.url);
     const firstPathSegment = publicUrl.pathname.split("/")[1];
