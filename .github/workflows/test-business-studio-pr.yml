@@ -104,7 +104,7 @@ jobs:
           fi
           echo "Temporary PayPal setup token is bound to the test Worker."
 
-          SETUP_BODY="$(node -e 'process.stdout.write(JSON.stringify({setupToken:process.argv[1]}))' "$SETUP_TOKEN")"
+          printf -v SETUP_BODY '{"setupToken":"%s"}' "$SETUP_TOKEN"
           HTTP_STATUS="$(curl --silent --show-error --request POST \
             --header "Content-Type: application/json" \
             --header "Accept: application/json" \
