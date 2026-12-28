@@ -17,7 +17,8 @@
     if (/customer|acquisition|lifetime value/.test(all)) set.add("customers");
     if (/cash flow|cash runway|loan payment/.test(all)) set.add("cash");
     if (/inventory|reorder|stock/.test(all)) set.add("inventory");
-    if (/sales|commission|revenue target|growth/.test(all)) set.add("growth");
+    if (/sales|commission|revenue target|growth|project/.test(all)) set.add("growth");
+    if (card.dataset.access === "pro") set.add("pro");
     if (/vat|tax/.test(all)) set.add("pricing");
     if (!set.size) set.add("growth");
     return set;
