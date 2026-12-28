@@ -252,11 +252,45 @@ function setPage(page) {
   renderPage();
 }
 function renderPage() {
-  if (state.page === "overview") renderOverview();
-  else if (state.page === "create") renderCreate();
+  if (state.page === "overview") {
+    renderOverview();
+    loadOverviewSnapshot();
+  } else if (state.page === "create") renderCreate();
   else if (state.page === "documents") renderDocuments();
   else if (state.page === "clients") renderClients();
   else if (state.page === "profile") renderProfile();
+}
+async function loadOverviewSnapshot() {
+  if (!state.authUser || !state.businessId) return;
+  const docsTarget = document.getElementById("overview-doc-count");
+  const clientsTarget = document.getElementById("overview-client-count");
+  const recentTarget = document.getElementById("overview-recent-list");
+  try {
+    const results = await Promise.all([
+      apiRequest("/api/documents?businessId=" + encodeURIComponent(state.businessId)),
+      apiRequest("/api/clients?businessId=" + encodeURIComponent(state.businessId))
+    ]);
+    const docs = results[0].documents || [];
+    const clients = results[1].clients || [];
+    if (docsTarget) docsTarget.textContent = docs.length === 100 ? "100+" : String(docs.length);
+    if (clientsTarget) clientsTarget.textContent = String(clients.length);
+    if (!recentTarget) return;
+    if (!docs.length) {
+      recentTarget.innerHTML = '<div class="empty-state"><div class="empty-illustration">▤</div><strong>No saved documents yet</strong><p>Create your first quote, invoice or receipt. Saved documents will appear here.</p><button class="button button-secondary" data-action="create">Create your first document</button></div>';
+      return;
+    }
+    recentTarget.innerHTML = docs.slice(0, 4).map(function(doc) {
+      const exponent = Number.isInteger(Number(doc.currency_exponent)) ? Number(doc.currency_exponent) : 2;
+      const factor = Math.pow(10, exponent);
+      const amount = money(Number(doc.total_minor || 0) / factor, doc.currency_code);
+      const type = String(doc.document_type || "document").toUpperCase();
+      const status = String(doc.status || "draft").toLowerCase().replace(/[^a-z0-9-]/g, "");
+      const date = doc.issue_date ? new Date(doc.issue_date + "T00:00:00").toLocaleDateString() : "";
+      return '<div class="overview-document-row"><div class="overview-document-copy"><strong>' + esc(doc.document_number || type) + '</strong><small>' + esc(type) + ' · ' + esc(doc.client_name || "No customer") + (date ? " · " + esc(date) : "") + '</small></div><div class="overview-document-total"><strong>' + esc(amount) + '</strong><span class="document-status status-' + status + '">' + esc(doc.status || "draft") + '</span></div></div>';
+    }).join("");
+  } catch (error) {
+    if (recentTarget) recentTarget.innerHTML = '<div class="empty-state"><strong>Could not load the business overview</strong><p>' + esc(error.message) + '</p></div>';
+  }
 }
 function card(type, icon, title, description, compact) {
   return '<button class="' + (compact ? "quick-card" : "type-card") + '" data-doc-type="' + type + '">' +
@@ -278,8 +312,8 @@ function renderOverview() {
     '<p>Create professional quotes, invoices and receipts in one focused workspace. Start with a document and keep the details simple.</p>' +
     '<div class="hero-actions"><button class="button button-primary" data-action="create">＋ Create a document</button><button class="button button-secondary" data-page="profile">Set up business profile</button>' + (state.authUser ? "" : '<a class="button button-quiet" href="/login/">Sign in / Create account</a>') + '</div></div>' +
     '<div class="hero-note">A workspace for ' + business + '</div></div>' +
-    '<div class="stats-grid"><div class="stat-card"><div class="stat-label">Documents created</div><div class="stat-value">—</div><div class="stat-foot">Available with an account</div></div>' +
-    '<div class="stat-card"><div class="stat-label">Saved clients</div><div class="stat-value">—</div><div class="stat-foot">Your client list stays private</div></div>' +
+    '<div class="stats-grid"><div class="stat-card"><div class="stat-label">Documents created</div><div class="stat-value" id="overview-doc-count">—</div><div class="stat-foot">Saved in your workspace</div></div>' +
+    '<div class="stat-card"><div class="stat-label">Saved clients</div><div class="stat-value" id="overview-client-count">—</div><div class="stat-foot">Private customer records</div></div>' +
     '<div class="stat-card"><div class="stat-label">Business profile</div><div class="stat-value">' + (state.profile.name ? "Ready" : "Not set") + '</div><div class="stat-foot">Stored in this browser for now</div></div></div>' +
     '<div class="section-head"><h2>Start with a document</h2><button class="text-link" data-page="create">View all document types →</button></div>' +
     '<div class="quick-grid">' + card("quote", "Q", "Quote", "Outline a price before work begins.", true) +
@@ -296,7 +330,7 @@ function renderOverview() {
     '</div>' +
     '<div class="section-head"><h2>Your workspace</h2></div><div class="lower-grid">'
     '<div class="content-card"><div class="section-head"><h2>Recent documents</h2><button class="text-link" data-page="documents">View all</button></div>' +
-    '<div class="empty-state"><div class="empty-illustration">▤</div><strong>Your document list starts here</strong><p>' + recentCopy + '</p><button class="button button-secondary" data-action="create">Create your first document</button></div></div>' +
+    '<div class="overview-recent-list" id="overview-recent-list"><div class="empty-state"><div class="empty-illustration">▤</div><strong>Loading saved documents…</strong><p>Your latest quotes, invoices and receipts will appear here.</p></div></div></div>' +
     '<div class="content-card"><div class="section-head"><h2>Getting started</h2></div><div class="tip-list">' +
     tip("1", "Add your business details", "Your name and contact details appear on documents.") +
     tip("2", "Choose a document", "Start with a quote, invoice or receipt.") +
