@@ -393,9 +393,13 @@ async function routeApi(request, env, url) {
       "SELECT plan_key,status,payer_email,started_at,next_billing_time,last_payment_at,created_at FROM business_subscriptions WHERE firebase_uid=? ORDER BY updated_at DESC,created_at DESC LIMIT 1"
     ).bind(user.uid).first();
     const plan = subscription && subscription.status === "ACTIVE" ? subscription.plan_key : "starter";
-    return json({ plan, subscription: subscription || null, checkoutReady:
-      String(env.PAYPAL_MODE || "").toLowerCase() === "sandbox" &&
-      Boolean(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_PRO_PLAN_ID && env.PAYPAL_BUSINESS_PLAN_ID) });
+    return json({
+      plan,
+      subscription: subscription || null,
+      checkoutReady: String(env.PAYPAL_MODE || "").toLowerCase() === "sandbox" &&
+        Boolean(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && env.PAYPAL_PRO_PLAN_ID && env.PAYPAL_BUSINESS_PLAN_ID),
+      webhookReady: Boolean(env.PAYPAL_WEBHOOK_ID)
+    });
   }
 
   if (path === "/api/billing/subscribe" && method === "POST") {
