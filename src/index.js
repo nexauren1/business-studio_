@@ -40,6 +40,12 @@ function text(value, max = 250) {
   return result ? result.slice(0, max) : null;
 }
 
+async function shortSecretFingerprint(value) {
+  if (!value) return null;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(value)));
+  return Array.from(new Uint8Array(digest).slice(0, 8), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
 function validDate(value) {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
 }
@@ -483,6 +489,7 @@ async function routeApi(request, env, url) {
         paypalCheckoutReady,
         paypalWebhookReady: Boolean(env.PAYPAL_WEBHOOK_ID),
         paypalSetupTokenReady: Boolean(env.PAYPAL_SETUP_TOKEN),
+        paypalSetupTokenFingerprint: await shortSecretFingerprint(env.PAYPAL_SETUP_TOKEN),
         product: "Business Studio"
       }, schemaReady ? 200 : 503);
     } catch (error) {
