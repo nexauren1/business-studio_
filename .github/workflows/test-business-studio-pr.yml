@@ -82,6 +82,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          cleanup_paypal_setup_token() {
+            status="$(curl --silent --show-error --request DELETE \
+              --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              --output "$RUNNER_TEMP/paypal-token-delete.json" \
+              --write-out "%{http_code}" \
+              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/business-studio-test/secrets/PAYPAL_SETUP_TOKEN" || true)"
+            case "$status" in
+              200|204) echo "Temporary PayPal setup token deleted." ;;
+              404) echo "Temporary PayPal setup token was already absent." ;;
+              *) echo "Warning: temporary PayPal setup token cleanup returned HTTP $status." ;;
+            esac
+            rm -f "$RUNNER_TEMP/paypal-token-delete.json" "$RUNNER_TEMP/paypal-setup-result.json" "$RUNNER_TEMP/paypal-resource-secrets.json"
+          }
+          trap cleanup_paypal_setup_token EXIT
           PREFLIGHT_STATUS="$(curl --silent --show-error --request POST \
             --header "Content-Type: application/json" \
             --data '{"setupTokenFingerprint":"invalid"}' \
