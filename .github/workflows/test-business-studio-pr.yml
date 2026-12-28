@@ -89,9 +89,9 @@ jobs:
             --write-out "%{http_code}" \
             "https://business-studio-test.nexaurenstore.workers.dev/api/admin/paypal/sandbox-setup")"
           PREFLIGHT_CODE="$(node -e 'const r=require(process.env.RUNNER_TEMP+"/paypal-preflight.json"); process.stdout.write(r.code||"UNKNOWN")')"
-          if [ "$PREFLIGHT_STATUS" != "401" ] || [ "$PREFLIGHT_CODE" != "SETUP_TOKEN_FINGERPRINT_INVALID" ]; then
+          if [ "$PREFLIGHT_STATUS" != "401" ] || { [ "$PREFLIGHT_CODE" != "SETUP_TOKEN_FINGERPRINT_INVALID" ] && [ "$PREFLIGHT_CODE" != "SETUP_TOKEN_MISSING" ]; }; then
             cat "$RUNNER_TEMP/paypal-preflight.json"
-            echo "The active test Worker is not serving the SHA-256 setup endpoint expected by this commit."
+            echo "The active test Worker is not serving the protected SHA-256 setup endpoint expected by this commit."
             exit 1
           fi
           echo "Test Worker is serving the expected SHA-256 setup endpoint."
