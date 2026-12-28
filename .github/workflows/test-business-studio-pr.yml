@@ -82,6 +82,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          PREFLIGHT_STATUS="$(curl --silent --show-error --request POST \
+            --header "Content-Type: application/json" \
+            --data '{"setupTokenFingerprint":"invalid"}' \
+            --output "$RUNNER_TEMP/paypal-preflight.json" \
+            --write-out "%{http_code}" \
+            "https://business-studio-test.nexaurenstore.workers.dev/api/admin/paypal/sandbox-setup")"
+          PREFLIGHT_CODE="$(node -e 'const r=require(process.env.RUNNER_TEMP+"/paypal-preflight.json"); process.stdout.write(r.code||"UNKNOWN")')"
+          if [ "$PREFLIGHT_STATUS" != "401" ] || [ "$PREFLIGHT_CODE" != "SETUP_TOKEN_FINGERPRINT_INVALID" ]; then
+            cat "$RUNNER_TEMP/paypal-preflight.json"
+            echo "The active test Worker is not serving the SHA-256 setup endpoint expected by this commit."
+            exit 1
+          fi
+          echo "Test Worker is serving the expected SHA-256 setup endpoint."
+
           SETUP_TOKEN="$(openssl rand -hex 32)"
           echo "::add-mask::$SETUP_TOKEN"
           printf '%s' "$SETUP_TOKEN" | npx wrangler secret put PAYPAL_SETUP_TOKEN --config wrangler.test.jsonc
