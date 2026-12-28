@@ -14,3 +14,16 @@ footer{border-top:1px solid var(--line);padding:22px max(24px,calc((100vw - 1120
 @media(max-width:850px){.tool-layout{grid-template-columns:1fr}.tool-aside{min-height:0}.content-section{grid-template-columns:1fr}.related-card{position:static}.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-intro{grid-template-columns:1fr}.related-card>a{display:inline-block;width:49%;vertical-align:top}}
 @media(max-width:600px){.site-header{height:66px;padding:0 16px}.site-header nav{gap:13px;font-size:10px}.site-header nav a:nth-child(2){display:none}.header-cta{padding:8px 9px}.tool-page{width:calc(100% - 30px);padding-top:20px}.breadcrumbs{font-size:10px;margin-bottom:22px}.tool-hero{margin-bottom:24px}h1{font-size:33px}.lead{font-size:13px}.hero-meta{gap:9px 13px}.calculator-card{padding:18px}.calculator-heading h2{font-size:17px}.field-grid{grid-template-columns:1fr}.tool-aside{padding:18px}.content-section{margin-top:39px;gap:17px}.content-main h2{font-size:18px}.tool-grid{grid-template-columns:1fr}.tool-card{min-height:170px}.bottom-cta{align-items:flex-start;flex-direction:column;padding:20px}.bottom-cta h2{font-size:18px}footer{padding:19px 16px;flex-wrap:wrap}footer span{order:3;flex-basis:100%}.related-card>a{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+
+.new-tools-section{margin:26px 0 35px;padding:23px;border:1px solid rgba(166,239,197,.18);border-radius:18px;background:radial-gradient(ellipse at 92% 0,rgba(88,190,133,.12),transparent 42%),linear-gradient(115deg,#132127,#10191e)}
+.new-tools-section .new-tools-heading{margin-bottom:16px}
+.new-tools-section .new-tools-heading h2{font-size:22px;letter-spacing:-.6px;margin:7px 0 5px}
+.new-tools-section .new-tools-heading p{font-size:11px;color:#98aaa1;line-height:1.65;margin:0}
+.new-tools-section .new-tools-grid>a{min-height:158px;background:rgba(7,14,18,.56)}
+.new-tools-section .new-tools-grid>b{color:var(--accent)}
+.new-tools-section .new-tools-grid strong{font-size:11px}
+.new-tools-section .new-tools-grid small{font-size:9px}
+.new-tools-section .new-tools-grid b{margin-top:auto;padding-top:12px;color:var(--accent);font-size:9px}
+@media(max-width:850px){.new-tools-section .new-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.new-tools-section{padding:17px;margin:20px 0 25px}.new-tools-section .new-tools-heading h2{font-size:19px}.new-tools-section .new-tools-grid>a{min-height:145px}}
