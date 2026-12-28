@@ -84,7 +84,9 @@ async function refreshBilling() {
     const data = await api("/api/billing");
     setBilling(data.subscription, data.plan);
     if (!data.checkoutReady) {
-      showStatus("PayPal Sandbox checkout is not fully configured on the test Worker yet. Check the Worker variables for the Sandbox credentials and both plan IDs.", true);
+      showStatus("PayPal Sandbox checkout is not fully configured on the test Worker yet. Check the Worker secrets for the Sandbox credentials and both plan IDs.", true);
+    } else if (!data.webhookReady) {
+      showStatus("PayPal Sandbox checkout is configured. One final setup remains: create a Sandbox webhook for https://businesstest.nexaurenstory.com/api/paypal/webhook, then save its Webhook ID as PAYPAL_WEBHOOK_ID on the test Worker.", false);
     }
   } catch (error) {
     showStatus(error.message, true);
