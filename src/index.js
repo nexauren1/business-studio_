@@ -344,6 +344,116 @@ async function handlePaypalWebhook(request, env) {
   return json({ received: true });
 }
 
+async function runPaypalSandboxSetup(env) {
+  if (env.APP_ENV !== "test" || String(env.PAYPAL_SETUP_ENABLED || "").trim().toLowerCase() !== "true") return;
+  if (String(env.PAYPAL_MODE || "").trim().toLowerCase() !== "sandbox") throw new Error("PayPal setup is restricted to Sandbox.");
+
+  const db = env.DB;
+  await db.prepare("INSERT OR IGNORE INTO paypal_sandbox_setup (id,status) VALUES (1,'pending')").run();
+  const claim = await db.prepare(
+    "UPDATE paypal_sandbox_setup SET status='running',attempts=attempts+1,started_at=COALESCE(started_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),last_error=NULL " +
+    "WHERE id=1 AND (status IN ('pending','failed') OR (status='running' AND updated_at < datetime('now','-10 minutes')))"
+  ).run();
+  if (!claim.meta || Number(claim.meta.changes || 0) < 1) return;
+
+  try {
+    let state = await db.prepare("SELECT * FROM paypal_sandbox_setup WHERE id=1").first();
+    let productId = state.product_id;
+    let proPlanId = state.pro_plan_id;
+    let businessPlanId = state.business_plan_id;
+    let webhookId = state.webhook_id;
+    const requestBase = "nexauren-business-studio-test-20261228";
+
+    if (!productId) {
+      const product = await paypalApi(env, "/v1/catalogs/products", "POST", {
+        name: "Business Studio",
+        description: "Business Studio online business calculators and business workspace.",
+        type: "SERVICE",
+        category: "SOFTWARE",
+        home_url: "https://businesstest.nexaurenstory.com/"
+      }, requestBase + "-product");
+      productId = text(product.id, 80);
+      if (!productId) throw new Error("PayPal did not return a product ID.");
+      await db.prepare("UPDATE paypal_sandbox_setup SET product_id=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=1").bind(productId).run();
+    }
+
+    async function ensurePlan(existingId, planKey, planName, amount, requestId) {
+      let id = existingId;
+      let plan = null;
+      if (id) {
+        plan = await paypalApi(env, "/v1/billing/plans/" + encodeURIComponent(id));
+      } else {
+        plan = await paypalApi(env, "/v1/billing/plans", "POST", {
+          product_id: productId,
+          name: planName,
+          description: planName + " monthly subscription for Business Studio.",
+          billing_cycles: [{
+            frequency: { interval_unit: "MONTH", interval_count: 1 },
+            tenure_type: "REGULAR",
+            sequence: 1,
+            total_cycles: 0,
+            pricing_scheme: { fixed_price: { value: amount, currency_code: "USD" } }
+          }],
+          payment_preferences: {
+            auto_bill_outstanding: true,
+            payment_failure_threshold: 3
+          }
+        }, requestId);
+        id = text(plan.id, 80);
+        if (!id) throw new Error("PayPal did not return a " + planKey + " plan ID.");
+        await db.prepare(
+          "UPDATE paypal_sandbox_setup SET " + (planKey === "pro" ? "pro_plan_id=?" : "business_plan_id=?") + ",updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=1"
+        ).bind(id).run();
+      }
+      if (plan && plan.status !== "ACTIVE") {
+        await paypalApi(env, "/v1/billing/plans/" + encodeURIComponent(id) + "/activate", "POST", {});
+      }
+      return id;
+    }
+
+    proPlanId = await ensurePlan(proPlanId, "pro", "Business Studio Pro", "4.99", requestBase + "-pro-plan");
+    businessPlanId = await ensurePlan(businessPlanId, "business", "Business Studio Business", "9.99", requestBase + "-business-plan");
+
+    if (!webhookId) {
+      const webhookUrl = "https://businesstest.nexaurenstory.com/api/paypal/webhook";
+      const listing = await paypalApi(env, "/v1/notifications/webhooks?page_size=20&page=1");
+      const existing = (Array.isArray(listing.webhooks) ? listing.webhooks : []).find(item => item.url === webhookUrl);
+      if (existing && existing.id) {
+        webhookId = text(existing.id, 120);
+      } else {
+        const registered = await paypalApi(env, "/v1/notifications/webhooks", "POST", {
+          url: webhookUrl,
+          event_types: [
+            "BILLING.SUBSCRIPTION.CREATED",
+            "BILLING.SUBSCRIPTION.ACTIVATED",
+            "BILLING.SUBSCRIPTION.UPDATED",
+            "BILLING.SUBSCRIPTION.CANCELLED",
+            "BILLING.SUBSCRIPTION.SUSPENDED",
+            "BILLING.SUBSCRIPTION.EXPIRED",
+            "BILLING.SUBSCRIPTION.PAYMENT.FAILED",
+            "PAYMENT.SALE.COMPLETED"
+          ].map(name => ({ name }))
+        }, requestBase + "-webhook");
+        webhookId = text(registered.id, 120);
+      }
+      if (!webhookId) throw new Error("PayPal did not return a webhook ID.");
+      await db.prepare(
+        "UPDATE paypal_sandbox_setup SET webhook_id=?,webhook_url=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=1"
+      ).bind(webhookId,webhookUrl).run();
+    }
+
+    await db.prepare(
+      "UPDATE paypal_sandbox_setup SET status='completed',last_error=NULL,completed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=1"
+    ).run();
+  } catch (error) {
+    const message = error && typeof error.message === "string" ? error.message.slice(0, 500) : "Unknown PayPal setup error.";
+    await db.prepare(
+      "UPDATE paypal_sandbox_setup SET status='failed',last_error=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=1"
+    ).bind(message).run();
+    console.error("PayPal Sandbox resource setup failed:", message);
+  }
+}
+
 async function routeApi(request, env, url) {
   const path = url.pathname;
   const method = request.method.toUpperCase();
@@ -353,10 +463,10 @@ async function routeApi(request, env, url) {
     try {
       await env.DB.prepare("SELECT 1 AS ok").first();
       const schema = await env.DB.prepare(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('users','businesses','clients','documents','document_items','document_tax_components','document_payments','document_templates','business_subscriptions','paypal_webhook_events')"
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('users','businesses','clients','documents','document_items','document_tax_components','document_payments','document_templates','business_subscriptions','paypal_webhook_events','paypal_sandbox_setup')"
       ).all();
       const found = new Set((schema.results || []).map((row) => row.name));
-      const schemaReady = ["users","businesses","clients","documents","document_items","document_tax_components","document_payments","document_templates","business_subscriptions","paypal_webhook_events"].every((name) => found.has(name));
+      const schemaReady = ["users","businesses","clients","documents","document_items","document_tax_components","document_payments","document_templates","business_subscriptions","paypal_webhook_events","paypal_sandbox_setup"].every((name) => found.has(name));
       const paypalModeReady = String(env.PAYPAL_MODE || "").trim().toLowerCase() === "sandbox";
       const paypalCredentialsReady = Boolean(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET);
       const paypalPlanIdsReady = Boolean(env.PAYPAL_PRO_PLAN_ID && env.PAYPAL_BUSINESS_PLAN_ID);
@@ -801,6 +911,11 @@ async function routeApi(request, env, url) {
 }
 
 export default {
+  async scheduled(controller, env, ctx) {
+    if (env.APP_ENV === "test" && String(env.PAYPAL_SETUP_ENABLED || "").trim().toLowerCase() === "true") {
+      ctx.waitUntil(runPaypalSandboxSetup(env));
+    }
+  },
   async fetch(request, env) {
     const publicUrl = new URL(request.url);
     const firstPathSegment = publicUrl.pathname.split("/")[1];
