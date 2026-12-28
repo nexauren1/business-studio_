@@ -649,22 +649,6 @@ async function routeApi(request, env, url) {
       recoveredFromPending
     });
   }
-    const body = await readJson(request);
-    const subscriptionId = text(body.subscriptionId, 120);
-    if (!subscriptionId || !/^I-[A-Z0-9]+$/i.test(subscriptionId)) return fail("A valid PayPal subscription ID is required.", 400, "INVALID_SUBSCRIPTION_ID");
-    let subscription;
-    try { subscription = await paypalApi(env, "/v1/billing/subscriptions/" + encodeURIComponent(subscriptionId)); }
-    catch (error) { return fail(error.message || "PayPal could not verify the subscription.", 502, "PAYPAL_LOOKUP_FAILED"); }
-    if (subscription.custom_id !== user.uid) return fail("This PayPal subscription is not linked to the signed-in account.", 403, "SUBSCRIPTION_OWNER_MISMATCH");
-    const proPlanId = text(env.PAYPAL_PRO_PLAN_ID, 128);
-    const businessPlanId = text(env.PAYPAL_BUSINESS_PLAN_ID, 128);
-    const planKey = subscription.plan_id === proPlanId ? "pro" : (subscription.plan_id === businessPlanId ? "business" : null);
-    if (!planKey) return fail("The PayPal subscription uses an unknown Business Studio plan.", 400, "UNKNOWN_PAYPAL_PLAN");
-    const linked = await storePaypalSubscription(env.DB, user, subscription, planKey);
-    if (!linked) return fail("The subscription could not be linked to this account.", 409, "SUBSCRIPTION_LINK_FAILED");
-    return json({ subscriptionId, plan: planKey, status: subscription.status, active: subscription.status === "ACTIVE" });
-  }
-
   if (path === "/api/billing/cancel" && method === "POST") {
     const current = await env.DB.prepare(
       "SELECT paypal_subscription_id FROM business_subscriptions WHERE firebase_uid=? AND status IN ('ACTIVE','APPROVED','SUSPENDED') ORDER BY updated_at DESC LIMIT 1"
