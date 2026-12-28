@@ -3,66 +3,173 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1015">
+  <meta name="theme-color" content="#080e13">
   <meta name="robots" content="index,follow">
-  <meta name="description" content="Compare Business Studio Starter, Pro and Business plans. Create business documents, save client records and export your data.">
-  <title>Business Studio Pricing | Starter, Pro &amp; Business</title>
+  <meta name="description" content="Compare Business Studio Starter, Pro and Business plans. Start free with 24 business tools, then upgrade for more saved clients, documents and CSV exports.">
+  <title>Plans &amp; Pricing | Business Studio</title>
   <link rel="canonical" href="https://business.nexaurenstory.com/pricing/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/tools.css">
   <link rel="stylesheet" href="/assets/pricing.css">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Business Studio">
-  <meta property="og:title" content="Business Studio Pricing | Starter, Pro &amp; Business">
-  <meta property="og:description" content="Start free. Upgrade when your business needs more saved clients, documents and exports.">
+  <meta property="og:title" content="Plans &amp; Pricing | Business Studio">
+  <meta property="og:description" content="Start free with 24 business tools. Upgrade when you need more saved records and exports.">
   <meta property="og:url" content="https://business.nexaurenstory.com/pricing/">
   <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Business Studio Plans &amp; Pricing">
+  <meta name="twitter:description" content="One free plan and two straightforward monthly upgrades.">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","name":"Business Studio pricing","url":"https://business.nexaurenstory.com/pricing/","isPartOf":{"@type":"WebSite","name":"Business Studio","url":"https://business.nexaurenstory.com/"}}
+  {"@context":"https://schema.org","@type":"WebPage","name":"Business Studio plans and pricing","url":"https://business.nexaurenstory.com/pricing/","isPartOf":{"@type":"WebSite","name":"Business Studio","url":"https://business.nexaurenstory.com/"}}
   </script>
+  <script src="/assets/firebase-init.js"></script>
+  <script type="module" src="/assets/pricing.js"></script>
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="/" aria-label="Business Studio home"><span class="brand-mark">b<span>.</span></span><span><strong>business studio</strong><small>PLANS FOR YOUR WORKFLOW</small></span></a>
-  <nav aria-label="Main navigation"><a href="/tools/">Business tools</a><a href="/pricing/" aria-current="page">Pricing</a><a href="/">Home</a><a class="header-cta" href="/login/">Open workspace</a></nav>
+<header class="site-header pricing-header">
+  <a class="brand" href="/" aria-label="Business Studio home">
+    <span class="brand-mark">b<span>.</span></span>
+    <span><strong>business studio</strong><small>TOOLS FOR BUSINESS</small></span>
+  </a>
+  <nav aria-label="Main navigation">
+    <a href="/tools/">Business tools</a>
+    <a href="/pricing/" aria-current="page">Plans &amp; pricing</a>
+    <a href="/workspace/">Workspace</a>
+    <a class="header-cta" href="/login/?next=%2Fworkspace%2F">Open workspace</a>
+  </nav>
 </header>
+
 <main class="pricing-page">
+  <div class="pricing-breadcrumb"><a href="/">Business Studio</a><span>/</span><span>Plans &amp; pricing</span></div>
+
   <section class="pricing-hero">
-    <div class="eyebrow">CLEAR PLANS. NO SURPRISES.</div>
-    <h1>Start free.<br><span>Grow when you're ready.</span></h1>
-    <p>Use the calculators and prepare business documents for free. Choose a plan when you need more cloud storage for clients and documents, or business data exports.</p>
-    <div class="pricing-note">Prices are in USD and are intended as monthly plans. This is a test preview: paid checkout is not active yet, and no subscription is created by these buttons.</div>
+    <div class="pricing-hero-copy">
+      <div class="pricing-eyebrow"><span></span> SIMPLE PLANS FOR REAL BUSINESS WORK</div>
+      <h1>Start with what you need.<br><span>Scale when you're ready.</span></h1>
+      <p>Use all 24 public business tools for free. Choose a paid plan when your client list, saved documents or reporting needs grow.</p>
+      <div class="pricing-hero-actions">
+        <a class="pricing-button primary" href="#plans">Compare plans <span>↓</span></a>
+        <a class="pricing-button quiet" href="/tools/">Explore the 24 free tools <span>↗</span></a>
+      </div>
+      <div class="pricing-trust-row"><span><i>✓</i> Start free</span><span><i>✓</i> Monthly billing</span><span><i>✓</i> No annual lock-in</span></div>
+    </div>
+    <div class="pricing-hero-visual" aria-hidden="true">
+      <div class="visual-window-bar"><span></span><span></span><span></span><small>BUSINESS OVERVIEW</small></div>
+      <div class="visual-kicker">YOUR WORKSPACE</div>
+      <div class="visual-stat-row"><div><small>CLIENTS</small><strong>05</strong></div><div><small>DOCUMENTS</small><strong>24</strong></div><div><small>TOOLS</small><strong>24</strong></div></div>
+      <div class="visual-graph"><div class="graph-caption"><span>Business activity</span><b>+18.6%</b></div><div class="graph-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="graph-axis"><span>WEEK 01</span><span>WEEK 04</span></div></div>
+      <div class="visual-footer"><span class="visual-dot"></span> Your business, organised in one place</div>
+    </div>
   </section>
-  <section class="pricing-grid" aria-label="Business Studio plans">
-    <article class="pricing-card">
-      <div class="pricing-top"><div class="pricing-name">Starter</div><div class="pricing-price">$0 <small>/ forever</small></div><p>For trying the workflow and managing a small client list.</p></div>
-      <a class="pricing-cta secondary" href="/login/">Start free</a>
-      <ul><li>All public business calculators</li><li>Create and print quotes, invoices and receipts</li><li>1 business profile</li><li>Up to 5 saved clients</li><li>Up to 50 cloud-saved documents</li></ul>
-      <div class="pricing-foot">No payment method required.</div>
-    </article>
-    <article class="pricing-card featured">
-      <div class="pricing-tag">MOST FLEXIBLE</div>
-      <div class="pricing-top"><div class="pricing-name">Pro</div><div class="pricing-price">$4.99 <small>/ month</small></div><p>For independent professionals who need room to work.</p></div>
-      <a class="pricing-cta primary" href="/login/">Choose Pro</a>
-      <ul><li>Everything in Starter</li><li>Unlimited saved clients</li><li>Unlimited cloud-saved documents</li><li>Full document history in your workspace</li><li>Subscription management planned for the billing area</li></ul>
-      <div class="pricing-foot">PayPal recurring billing is not enabled in this test preview.</div>
-    </article>
-    <article class="pricing-card">
-      <div class="pricing-top"><div class="pricing-name">Business</div><div class="pricing-price">$9.99 <small>/ month</small></div><p>For small businesses that need portable records.</p></div>
-      <a class="pricing-cta secondary" href="/login/">Choose Business</a>
-      <ul><li>Everything in Pro</li><li>Export client records to CSV</li><li>Export document history to CSV</li><li>Keep your records portable</li></ul>
-      <div class="pricing-foot">Designed for straightforward business reporting.</div>
-    </article>
+
+  <section class="billing-current" id="billing-panel" hidden aria-live="polite">
+    <div class="billing-current-mark">✓</div>
+    <div class="billing-current-copy"><span class="pricing-eyebrow">YOUR ACCOUNT</span><strong id="current-plan-name">Starter plan</strong><p id="current-plan-detail">Your plan details will appear here.</p></div>
+    <button class="pricing-button cancel" id="cancel-subscription" type="button" hidden>Cancel subscription</button>
   </section>
+  <div class="pricing-status" id="pricing-status" role="status" aria-live="polite" hidden></div>
+
+  <section class="pricing-plans" id="plans">
+    <div class="pricing-section-heading">
+      <div><div class="pricing-eyebrow">CHOOSE YOUR PLAN</div><h2>One clear choice for every stage.</h2></div>
+      <p>Prices in US dollars. Paid plans renew monthly through PayPal.</p>
+    </div>
+    <div class="pricing-grid">
+      <article class="pricing-card starter-card">
+        <div class="plan-topline"><span class="plan-symbol starter-symbol">S</span><span class="plan-audience">FOR GETTING STARTED</span></div>
+        <h3>Starter</h3>
+        <p class="plan-description">The essential toolkit for trying Business Studio and organising a small client list.</p>
+        <div class="plan-price"><strong>$0</strong><span>forever</span></div>
+        <a class="pricing-cta secondary" href="/login/?next=%2Fworkspace%2F">Start for free <span>→</span></a>
+        <div class="plan-includes">WHAT'S INCLUDED</div>
+        <ul class="plan-features">
+          <li>All 24 public business tools</li>
+          <li>Create and print quotes, invoices and receipts</li>
+          <li>1 saved business profile</li>
+          <li>Up to 5 saved clients</li>
+          <li>Up to 50 cloud-saved documents</li>
+        </ul>
+        <div class="plan-footnote">No card or payment method required.</div>
+      </article>
+
+      <article class="pricing-card pro-card">
+        <div class="pro-glow"></div>
+        <div class="plan-topline"><span class="plan-symbol pro-symbol">P</span><span class="plan-recommended">MOST POPULAR</span></div>
+        <h3>Pro</h3>
+        <p class="plan-description">More room for independent professionals who work with customers every day.</p>
+        <div class="plan-price"><strong>$4.99</strong><span>/ month</span></div>
+        <a class="pricing-cta primary" href="/login/?next=%2Fpricing%2F" data-plan="pro">Choose Pro <span>→</span></a>
+        <div class="plan-includes">EVERYTHING IN STARTER, PLUS</div>
+        <ul class="plan-features">
+          <li>Unlimited saved clients</li>
+          <li>Unlimited cloud-saved documents</li>
+          <li>Full document history</li>
+          <li>One business workspace</li>
+          <li>Recurring monthly billing</li>
+        </ul>
+        <div class="plan-footnote">Checkout opens securely on PayPal Sandbox during testing.</div>
+      </article>
+
+      <article class="pricing-card business-card">
+        <div class="plan-topline"><span class="plan-symbol business-symbol">B</span><span class="plan-audience">FOR GROWING BUSINESSES</span></div>
+        <h3>Business</h3>
+        <p class="plan-description">For businesses that need to take their client and document data with them.</p>
+        <div class="plan-price"><strong>$9.99</strong><span>/ month</span></div>
+        <a class="pricing-cta secondary" href="/login/?next=%2Fpricing%2F" data-plan="business">Choose Business <span>→</span></a>
+        <div class="plan-includes">EVERYTHING IN PRO, PLUS</div>
+        <ul class="plan-features">
+          <li>Export client records to CSV</li>
+          <li>Export document history to CSV</li>
+          <li>Portable business records</li>
+          <li>Business-focused reporting tools</li>
+          <li>Recurring monthly billing</li>
+        </ul>
+        <div class="plan-footnote">Built for simple business record management.</div>
+      </article>
+    </div>
+    <p class="pricing-under-grid">All paid checkouts on this test site use PayPal Sandbox. No real payment is collected in Sandbox mode.</p>
+  </section>
+
+  <section class="pricing-comparison">
+    <div class="pricing-section-heading"><div><div class="pricing-eyebrow">SIDE-BY-SIDE</div><h2>Know exactly what changes.</h2></div></div>
+    <div class="comparison-table-wrap">
+      <table class="comparison-table">
+        <thead><tr><th>Feature</th><th>Starter</th><th>Pro</th><th>Business</th></tr></thead>
+        <tbody>
+          <tr><td>24 public calculators</td><td>Included</td><td>Included</td><td>Included</td></tr>
+          <tr><td>Quote, invoice and receipt creation</td><td>Included</td><td>Included</td><td>Included</td></tr>
+          <tr><td>Saved clients</td><td>5</td><td>Unlimited</td><td>Unlimited</td></tr>
+          <tr><td>Cloud-saved documents</td><td>50</td><td>Unlimited</td><td>Unlimited</td></tr>
+          <tr><td>Document history</td><td>Basic</td><td>Full</td><td>Full</td></tr>
+          <tr><td>Client CSV export</td><td>—</td><td>—</td><td>Included</td></tr>
+          <tr><td>Document CSV export</td><td>—</td><td>—</td><td>Included</td></tr>
+          <tr><td>Monthly price</td><td>$0</td><td>$4.99</td><td>$9.99</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="pricing-faq">
-    <h2>Questions before upgrading</h2>
-    <details><summary>Can I use Business Studio without paying?</summary><p>Yes. Public calculators and document creation with print-to-PDF remain available on Starter. The saved-client and saved-document limits apply to cloud storage.</p></details>
-    <details><summary>Can I cancel a paid plan?</summary><p>Yes. Self-service cancellation will be available once subscription billing is enabled. No subscription is created in this test preview.</p></details>
-    <details><summary>Are my documents public?</summary><p>No. Saved client and document records are linked to your authenticated account and are not included in public pages.</p></details>
-    <details><summary>Which currency is used for subscriptions?</summary><p>Subscription prices are listed in US dollars (USD). Your payment provider may show its own conversion or fees.</p></details>
+    <div class="pricing-faq-intro"><div class="pricing-eyebrow">GOOD TO KNOW</div><h2>Questions, answered.</h2><p>Clear limits, clear billing, and control over your records.</p></div>
+    <div class="pricing-faq-list">
+      <details><summary>Can I use Business Studio without paying?<span>+</span></summary><p>Yes. All 24 public calculators are free. Starter also lets you create and print quotes, invoices and receipts, with limits on cloud-saved clients and documents.</p></details>
+      <details><summary>How does monthly billing work?<span>+</span></summary><p>Pro and Business renew monthly through PayPal. The amount and renewal details are shown during PayPal approval. The current test environment uses PayPal Sandbox.</p></details>
+      <details><summary>Can I cancel a paid plan?<span>+</span></summary><p>Yes. When a paid subscription is active, the account area on this page shows the current plan and a cancellation control.</p></details>
+      <details><summary>Are my business records public?<span>+</span></summary><p>No. Saved business, client and document records are linked to the signed-in Firebase account and are not displayed on public pages.</p></details>
+      <details><summary>Which currencies are supported for subscriptions?<span>+</span></summary><p>Plan prices are currently configured in USD. Your payment provider may show conversion or payment fees depending on your account and country.</p></details>
+    </div>
   </section>
-  <section class="pricing-bottom"><h2>Keep your business moving.</h2><p>Start with the free tools and upgrade only when you need more.</p><a class="pricing-cta primary" href="/login/">Open Business Studio</a></section>
+
+  <section class="pricing-bottom">
+    <div><div class="pricing-eyebrow">START SIMPLE</div><h2>Build a better business workflow.</h2><p>Explore the free tools or choose the plan that matches the way you work.</p></div>
+    <div class="pricing-bottom-actions"><a class="pricing-button quiet" href="/tools/">Browse free tools</a><a class="pricing-button primary" href="/login/?next=%2Fworkspace%2F">Open workspace <span>→</span></a></div>
+  </section>
 </main>
-<footer class="home-footer"><a class="footer-brand" href="/">Business Studio</a><span>Practical tools for independent businesses.</span><nav><a href="/tools/">All tools</a><a href="/pricing/">Pricing</a><a href="/legal/privacy-policy/">Privacy</a><a href="/legal/terms-of-use/">Terms</a></nav></footer>
+
+<footer class="pricing-footer">
+  <a class="footer-brand" href="/">Business Studio</a>
+  <span>Practical business tools by Nexauren.</span>
+  <nav><a href="/tools/">Tools</a><a href="/pricing/">Plans &amp; pricing</a><a href="/workspace/">Workspace</a><a href="/legal/privacy-policy/">Privacy</a><a href="/legal/terms-of-use/">Terms</a></nav>
+</footer>
 </body>
 </html>
