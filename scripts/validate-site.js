@@ -27,7 +27,9 @@ const toolPaths = [
  "free-invoice-generator","free-quote-generator","free-receipt-generator","profit-margin-calculator",
  "markup-calculator","break-even-calculator","vat-calculator","hourly-rate-calculator","discount-calculator",
  "commission-calculator","loan-payment-calculator","cash-runway-calculator","sales-growth-calculator",
- "inventory-turnover-calculator","net-profit-calculator","unit-cost-calculator","sales-tax-calculator"
+ "inventory-turnover-calculator","net-profit-calculator","unit-cost-calculator","sales-tax-calculator",
+ "product-pricing-calculator","customer-acquisition-cost-calculator","customer-lifetime-value-calculator","return-on-investment-calculator",
+ "inventory-reorder-point-calculator","cash-flow-forecast-calculator","revenue-target-calculator"
 ];
 const seoTitles = [];
 const seoDescriptions = [];
@@ -55,12 +57,12 @@ assert(new Set(seoDescriptions).size === toolPaths.length,"tool pages must have 
 assert(read("public/assets/tools.js").length > 1000,"public tool calculators are missing their client-side functionality");
 assert(!/Firebase|onAuthStateChanged|loginUrl/.test(read("public/assets/tools.js")),"public calculators must not depend on sign-in");
 const collection = read("public/tools/index.html");
-assert((collection.match(/"@type":"ListItem"/g) || []).length === 17,"tool directory schema must list 17 tools");
+assert((collection.match(/"@type":"ListItem"/g) || []).length === 24,"tool directory schema must list 24 tools");
 assert(collection.includes('"@type":"CollectionPage"'),"tool directory has no CollectionPage schema");
 
 const sitemap = read("public/sitemap.xml");
 const urlBlocks = sitemap.match(/<url>[\s\S]*?<\/url>/g) || [];
-assert(urlBlocks.length === 23,"sitemap must include the public homepage, tools directory, 17 tools and four legal pages");
+assert(urlBlocks.length === 30,"sitemap must include the public homepage, tools directory, 24 tools and four legal pages");
 for (const [index,block] of urlBlocks.entries()) {
   for (const tag of ["en","pt","es","fr","zh-CN","x-default"]) {
     assert(block.includes('hreflang="' + tag + '"'),"sitemap URL entry " + (index + 1) + " is missing " + tag);
