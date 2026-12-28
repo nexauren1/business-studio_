@@ -400,4 +400,44 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/legal/disclaimer/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/legal/disclaimer/" />
   </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/average-order-value-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/average-order-value-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/average-order-value-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/average-order-value-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/average-order-value-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/average-order-value-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/average-order-value-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/customer-churn-rate-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/customer-churn-rate-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/customer-churn-rate-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/customer-churn-rate-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/customer-churn-rate-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/customer-churn-rate-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/customer-churn-rate-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/payment-processing-fee-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/payment-processing-fee-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/payment-processing-fee-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/payment-processing-fee-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/payment-processing-fee-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/payment-processing-fee-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/payment-processing-fee-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/customer-retention-scenario-planner/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/customer-retention-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/customer-retention-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/customer-retention-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/customer-retention-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/customer-retention-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/customer-retention-scenario-planner/" />
+  </url>
 </urlset>

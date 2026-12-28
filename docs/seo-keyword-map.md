@@ -35,3 +35,8 @@ After production approval:
 - Inspect the directory and each tool URL.
 - Review queries, impressions, clicks and average position after the pages collect data.
 - Use the actual search terms from Search Console to add or improve tools; do not create pages just to target near-duplicate phrases.
+
+| `/tools/average-order-value-calculator/` | average order value calculator | average basket size, revenue per order, average order amount | Measure revenue per completed order | Free Average Order Value Calculator |
+| `/tools/customer-churn-rate-calculator/` | customer churn rate calculator | customer attrition rate, customer cancellation rate, churn percentage | Measure customer losses | Free Customer Churn Rate Calculator |
+| `/tools/payment-processing-fee-calculator/` | payment processing fee calculator | card processing fee, transaction fee calculator, payment fee estimate | Estimate payment deductions | Free Payment Processing Fee Calculator |
+| `/tools/customer-retention-scenario-planner/` | customer retention scenario planner | customer churn forecast, recurring revenue forecast, retention scenario | Model future customer and revenue scenarios | Pro Customer Retention Scenario Planner |
