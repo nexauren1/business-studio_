@@ -35,6 +35,8 @@
     }
     count.textContent = "Showing " + visible + " of " + cards.length + " tools";
     empty.hidden = visible !== 0;
+    const newTools = document.querySelector(".new-tools-section");
+    if (newTools) newTools.hidden = Boolean(term || activeFilter !== "all");
     document.querySelectorAll(".collection-documents,.tool-grid").forEach(grid => {
       const visibleCards = grid.querySelectorAll(".tool-card:not([hidden])").length;
       grid.closest(".collection-documents")?.classList.toggle("directory-empty", visibleCards === 0);
