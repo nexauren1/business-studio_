@@ -558,7 +558,7 @@ async function downloadBusinessCsv(kind, button) {
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
-    URL.revokeObjectURL(objectUrl);
+    setTimeout(function(){ URL.revokeObjectURL(objectUrl); }, 1000);
     notify("CSV export ready.");
   } catch (error) {
     notify(error.message);
