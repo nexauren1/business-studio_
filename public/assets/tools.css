@@ -110,3 +110,10 @@ footer nav a:hover{color:#c3f4d4}
 .tool-field input[type=text]:focus{outline:0;border-color:rgba(166,239,197,.55);box-shadow:0 0 0 3px rgba(166,239,197,.06)}
 @media(max-width:600px){.pro-feature-bar{align-items:flex-start;flex-direction:column;gap:5px}.pro-scenario-card{padding:12px}.pro-scenario-result strong{font-size:12px}}
 [hidden]{display:none!important}
+
+/* Distinguish paid scenario planners without hiding their public SEO explanations */
+.tool-card[data-access="pro"]{border-color:rgba(166,239,197,.25);background:radial-gradient(circle at 100% 0,rgba(166,239,197,.09),transparent 42%),linear-gradient(150deg,#17262b,#101b20)}
+.tool-card[data-access="pro"] .tool-card-label:after{content:"PRO";display:inline-flex;margin-left:8px;padding:2px 6px;border:1px solid rgba(166,239,197,.24);border-radius:20px;color:#b8f1cc;font-size:7px;letter-spacing:.8px;vertical-align:middle}
+.pro-tools-section{margin:28px 0 32px;padding:22px;border:1px solid rgba(166,239,197,.17);border-radius:18px;background:radial-gradient(ellipse at 90% 0,rgba(166,239,197,.07),transparent 40%),linear-gradient(145deg,#121f25,#0e171c)}
+.pro-tools-section>.section-head{margin:0 0 17px}.pro-tools-section>.section-head p{max-width:620px;color:#91a69b;font-size:11px;line-height:1.7}.pro-tools-section .tool-grid{margin:0}
+@media(max-width:600px){.pro-tools-section{padding:15px;margin:20px 0 25px}}
