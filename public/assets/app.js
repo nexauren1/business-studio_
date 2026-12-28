@@ -30,7 +30,7 @@ const connectionText = document.getElementById("connection-text");
 const toast = document.getElementById("toast");
 
 const pageNames = { overview: "Overview", create: "Create document", documents: "My documents", clients: "Clients", profile: "Business profile" };
-const state = { page: "overview", profile: readProfile(), draft: null, authUser: null, businessId: null, authReady: false };
+const state = { page: "overview", profile: readProfile(), draft: null, authUser: null, businessId: null, authReady: false, plan: "starter" };
 function loginUrl() {
   const firstPathSegment = window.location.pathname.split("/")[1];
   return ["pt","es","fr","zh"].includes(firstPathSegment) ? "/" + firstPathSegment + "/login/" : "/login/";
@@ -269,7 +269,10 @@ function renderCreate() {
     '</div><div class="notice">' + (state.authUser ? "Your account is connected. Save each document to D1 from its preview." : "You can create and export a document without signing in. Sign in to save it to your account.") + '</div>';
 }
 async function renderDocuments() {
-  root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">YOUR RECORDS</div><h1>My documents</h1><p>Quotes, invoices and receipts in one place.</p></div><button class="button button-primary" data-action="create">＋ New document</button></div><div class="content-card"><div class="empty-state"><strong>Loading your documents…</strong></div></div>';
+  const exportAction = state.plan === "business"
+    ? '<button class="button button-secondary" data-export="documents">Export CSV</button>'
+    : '<a class="button button-secondary" href="/pricing/">Unlock CSV exports</a>';
+  root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">YOUR RECORDS</div><h1>My documents</h1><p>Quotes, invoices and receipts in one place.</p></div><div class="page-actions">' + exportAction + '<button class="button button-primary" data-action="create">＋ New document</button></div></div><div class="content-card"><div class="empty-state"><strong>Loading your documents…</strong></div></div>';
   if (!state.authUser || !state.businessId) { window.location.replace(loginUrl()); return; }
   try {
     const result = await apiRequest("/api/documents?businessId=" + encodeURIComponent(state.businessId));
@@ -286,7 +289,10 @@ async function renderDocuments() {
   }
 }
 async function renderClients() {
-  root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">CUSTOMER DETAILS</div><h1>Clients</h1><p>Customer records saved with your business documents.</p></div></div><div class="content-card"><div class="empty-state"><strong>Loading your clients…</strong></div></div>';
+  const exportAction = state.plan === "business"
+    ? '<button class="button button-secondary" data-export="clients">Export CSV</button>'
+    : '<a class="button button-secondary" href="/pricing/">Unlock CSV exports</a>';
+  root.innerHTML = '<div class="page-heading"><div><div class="eyebrow">CUSTOMER DETAILS</div><h1>Clients</h1><p>Customer records saved with your business documents.</p></div><div class="page-actions">' + exportAction + '</div></div><div class="content-card"><div class="empty-state"><strong>Loading your clients…</strong></div></div>';
   if (!state.authUser || !state.businessId) { window.location.replace(loginUrl()); return; }
   try {
     const result = await apiRequest("/api/clients?businessId=" + encodeURIComponent(state.businessId));
@@ -518,7 +524,52 @@ function editDraft() {
   state.draft = old;
   calculateTotals();
 }
+async function downloadBusinessCsv(kind, button) {
+  if (!state.authUser || !state.businessId) {
+    notify("Sign in to export your business records.");
+    return;
+  }
+  if (kind !== "clients" && kind !== "documents") return;
+  if (state.plan !== "business") {
+    notify("CSV exports are available on the Business plan.");
+    window.location.assign("/pricing/");
+    return;
+  }
+  const original = button ? button.textContent : "Export CSV";
+  if (button) { button.disabled = true; button.textContent = "Preparing…"; }
+  try {
+    const token = await state.authUser.getIdToken();
+    const response = await fetch("/api/exports/" + kind + ".csv?businessId=" + encodeURIComponent(state.businessId), {
+      headers: { authorization: "Bearer " + token, accept: "text/csv" },
+      cache: "no-store"
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(function(){ return {}; });
+      throw new Error(data.error || "The CSV export could not be completed.");
+    }
+    const blob = await response.blob();
+    const disposition = response.headers.get("content-disposition") || "";
+    const filenameMatch = disposition.match(/filename="([^"]+)"/i);
+    const filename = filenameMatch ? filenameMatch[1] : "business-studio-" + kind + ".csv";
+    const objectUrl = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = objectUrl;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(objectUrl);
+    notify("CSV export ready.");
+  } catch (error) {
+    notify(error.message);
+  } finally {
+    if (button) { button.disabled = false; button.textContent = original; }
+  }
+}
+
 document.addEventListener("click", function (event) {
+  const exportButton = event.target.closest("[data-export]");
+  if (exportButton) { downloadBusinessCsv(exportButton.dataset.export, exportButton); return; }
   const nav = event.target.closest("[data-page]");
   if (nav) { event.preventDefault(); setPage(nav.dataset.page); return; }
   const doc = event.target.closest("[data-doc-type]");
@@ -683,6 +734,13 @@ if (authInstance()) {
     updateAccountUi(user);
     try { await ensureCloudBusiness(user); }
     catch (error) { notify("Account is signed in, but cloud sync needs attention: " + error.message); }
+    try {
+      const billing = await apiRequest("/api/billing");
+      state.plan = billing.plan || "starter";
+    } catch (error) {
+      state.plan = "starter";
+      console.warn("Business Studio plan status could not be loaded.", error);
+    }
     const shell = document.querySelector(".app-shell");
     if (shell) shell.style.visibility = "visible";
     root.style.visibility = "visible";
