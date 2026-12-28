@@ -53,3 +53,12 @@
 /* Live business overview */
 .overview-recent-list{display:grid;gap:0}.overview-document-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:13px 2px;border-bottom:1px solid var(--line)}.overview-document-row:last-child{border-bottom:0}.overview-document-copy{display:grid;gap:4px;min-width:0}.overview-document-copy strong{font:700 11px Manrope,sans-serif;color:#e7f1eb}.overview-document-copy small{color:#81958b;font-size:9px;line-height:1.5;white-space:normal}.overview-document-total{display:grid;justify-items:end;gap:5px;flex:0 0 auto}.overview-document-total>strong{font:800 11px Manrope,sans-serif;color:#d7e9de}.document-status{display:inline-flex;border-radius:20px;padding:3px 7px;font-size:8px;font-weight:800;letter-spacing:.25px;background:rgba(222,239,231,.07);color:#aabbb2;text-transform:capitalize}.document-status.status-paid,.document-status.status-accepted{background:rgba(103,217,156,.1);color:#a6efc5}.document-status.status-overdue,.document-status.status-cancelled{background:rgba(240,130,130,.1);color:#f0a0a0}.document-status.status-sent{background:rgba(120,174,240,.1);color:#9ec8f5}
 @media(max-width:600px){.overview-document-row{align-items:flex-start}.overview-document-total>strong{font-size:10px}.overview-document-copy small{max-width:185px}}
+
+/* Export only the user's document: no platform or watermark overlays */
+.preview-sheet::before,.preview-sheet::after,.preview-sheet [data-watermark],.preview-sheet .watermark,.preview-sheet .nexauren-watermark{content:none!important;display:none!important;opacity:0!important;background-image:none!important}
+@media print{
+  .preview-sheet{position:relative!important;background:#fff!important;color:#111!important;box-shadow:none!important;border:0!important}
+  .preview-sheet::before,.preview-sheet::after,.preview-sheet [data-watermark],.preview-sheet .watermark,.preview-sheet .nexauren-watermark{content:none!important;display:none!important;visibility:hidden!important}
+  .preview-sheet *{background-image:none!important}
+  .preview-brand{color:#183527!important}
+}
