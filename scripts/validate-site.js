@@ -87,6 +87,10 @@ assert(backend.includes("/api/paypal/webhook") && backend.includes("verify-webho
 assert(backend.includes("/api/billing/subscribe") && backend.includes("/api/billing/confirm") && backend.includes("/api/billing/cancel"),"PayPal subscription lifecycle endpoints are incomplete");
 assert(backend.includes("STARTER_CLIENT_LIMIT") && backend.includes("STARTER_DOCUMENT_LIMIT") && backend.includes("STARTER_BUSINESS_LIMIT"),"Starter limits are not enforced by the server");
 assert(backend.includes("/api/exports/clients.csv") && backend.includes("/api/exports/documents.csv") && backend.includes("BUSINESS_PLAN_REQUIRED"),"Business CSV exports are not plan-gated");
+const csvHelper = backend.slice(backend.indexOf("function csvCell(value)"), backend.indexOf("function csvDownload"));
+assert(csvHelper.includes(`textValue = "'" + textValue`), "CSV exports are missing spreadsheet formula-injection protection");
+assert(csvHelper.includes(String.raw`replace(/[\\r\\n]+/g`), "CSV exports must normalize line breaks in cells");
+assert(csvHelper.includes(`replace(/"/g, '""')`), "CSV exports must escape embedded quotation marks");
 const testConfigForBilling = JSON.parse(read("wrangler.test.jsonc"));
 assert(testConfigForBilling.vars?.PAYPAL_MODE === "sandbox","PAYPAL_MODE must be a plain-text Wrangler variable in test configuration");
 const home = read("public/index.html");
