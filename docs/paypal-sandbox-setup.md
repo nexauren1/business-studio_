@@ -1,39 +1,86 @@
-# Business Studio PayPal Sandbox setup
+# Business Studio — PayPal Sandbox
 
-This repository currently contains the PayPal Sandbox product/plan setup script and the D1 subscription tables. It does **not** yet contain the subscription checkout endpoint, PayPal approval redirect, webhook endpoint/signature verification, self-service cancellation, or server-side plan entitlements.
+This guide covers the test environment only. The test Worker is `business-studio-test` and must use the isolated D1 database `business_test`.
 
-## Environment variables
+## Important: PAYPAL_MODE is not a PayPal variable
 
-### Existing Worker variables
-- `APP_ENV=test` — already configured in `wrangler.test.jsonc`.
-- `PAYPAL_MODE=sandbox` — already configured for the test Worker. Keep production set to `disabled` until live billing has been implemented and approved.
-- `FIREBASE_PROJECT_ID` — existing Firebase project identifier; not a PayPal secret.
+`PAYPAL_MODE=sandbox` is a plain-text **Cloudflare Worker environment variable**. It is not a PayPal credential and must not be entered in PayPal Developer Dashboard.
 
-### Local variables for the setup script
+It is already set in `wrangler.test.jsonc`:
+
+- `APP_ENV=test`
 - `PAYPAL_MODE=sandbox`
-- `PAYPAL_CLIENT_ID` — PayPal Developer Sandbox REST application client ID.
-- `PAYPAL_CLIENT_SECRET` — matching Sandbox REST application secret.
-- `PAYPAL_PRODUCT_ID` — optional existing product ID; set it to reuse a product instead of creating another.
-- `PAYPAL_PRO_PLAN_ID` — optional existing Pro plan ID; set it to reuse that plan.
-- `PAYPAL_BUSINESS_PLAN_ID` — optional existing Business plan ID; set it to reuse that plan.
 
-Run the setup script once after setting the two credentials. It prints the product and monthly plan IDs. Store those IDs in a protected secret manager; do not commit them to Git.
+The production configs keep `PAYPAL_MODE=disabled`. Do not change them as part of Sandbox testing.
 
-### GitHub Actions deployment secrets
-- `CLOUDFLARE_ACCOUNT_ID`
-- `CLOUDFLARE_API_TOKEN`
+## Worker secrets
 
-These are used by the test deployment workflow. The workflow deploys the test Worker and applies migrations only to `business_test`.
+Set these as secrets on the **test Worker** (Cloudflare Workers → `business-studio-test` → Settings → Variables and Secrets):
 
-## Not ready for configuration yet
+| Name | Required | Purpose |
+|---|---|---|
+| `PAYPAL_CLIENT_ID` | Yes | REST app Client ID from the PayPal Developer Dashboard's Sandbox credentials. |
+| `PAYPAL_CLIENT_SECRET` | Yes | Secret belonging to that same Sandbox REST app. |
+| `PAYPAL_PRO_PLAN_ID` | Yes | PayPal Sandbox billing plan ID for the $4.99/month Pro plan. |
+| `PAYPAL_BUSINESS_PLAN_ID` | Yes | PayPal Sandbox billing plan ID for the $9.99/month Business plan. |
+| `PAYPAL_WEBHOOK_ID` | For verified webhook events | PayPal webhook ID, created in the Sandbox app after registering the webhook URL below. |
 
-`PAYPAL_WEBHOOK_ID` is not currently consumed by the application because the webhook route and signature verification are not implemented. Do not create a webhook subscription against a guessed endpoint. The script intentionally no longer prints an endpoint that does not exist.
+`PAYPAL_PRODUCT_ID` is optional and is only used by the local setup script to reuse an existing PayPal product. It is not needed by the live Worker endpoints.
 
-When checkout and webhook handling are implemented, the Worker will need the relevant PayPal plan IDs, API credentials and webhook ID as protected secrets. Values must be configured separately for Sandbox and Live; never reuse Sandbox credentials in production.
+Do not paste secret values into chat or commit them to Git. Sandbox credentials and plan IDs must never be reused in production.
 
-## Current functional boundaries
+## PayPal product and plan setup
 
-- The seven new calculators run in the browser and do not store entered values in D1.
-- Pricing cards describe the intended Starter, Pro and Business tiers. Paid checkout is currently disabled in the test preview.
-- Subscription tables exist in the test D1, but no live subscription state is yet connected to workspace feature limits.
-- The Worker must remain on the isolated test database until tests are complete.
+The repository script creates one PayPal Sandbox product and two monthly plans:
+
+- Pro — USD 4.99 per month.
+- Business — USD 9.99 per month.
+
+Run locally with:
+
+```sh
+PAYPAL_MODE=sandbox PAYPAL_CLIENT_ID=... PAYPAL_CLIENT_SECRET=... npm run paypal:setup
+```
+
+The script prints `PAYPAL_PRODUCT_ID`, `PAYPAL_PRO_PLAN_ID` and `PAYPAL_BUSINESS_PLAN_ID`. Store the plan IDs as Worker secrets listed above. You can pass existing product/plan IDs to the script to reuse them rather than creating duplicates.
+
+## Webhook registration
+
+The server-side webhook endpoint now exists:
+
+`https://businesstest.nexaurenstory.com/api/paypal/webhook`
+
+In the PayPal Developer Dashboard, open the **Sandbox** app and create a webhook using that exact URL. Subscribe to the subscription and payment lifecycle events:
+
+- `BILLING.SUBSCRIPTION.CREATED`
+- `BILLING.SUBSCRIPTION.ACTIVATED`
+- `BILLING.SUBSCRIPTION.UPDATED`
+- `BILLING.SUBSCRIPTION.CANCELLED`
+- `BILLING.SUBSCRIPTION.SUSPENDED`
+- `BILLING.SUBSCRIPTION.EXPIRED`
+- `BILLING.SUBSCRIPTION.PAYMENT.FAILED`
+- `PAYMENT.SALE.COMPLETED`
+
+After PayPal creates the webhook, copy its **Webhook ID** into the test Worker secret `PAYPAL_WEBHOOK_ID`. The Worker verifies webhook signatures with PayPal before updating subscription status.
+
+Do not configure a production webhook against this test URL.
+
+## What is implemented
+
+- Authenticated subscription creation for Pro and Business using the PayPal Sandbox API.
+- PayPal approval redirect and signed-in account confirmation.
+- Server-side ownership check between the Firebase user and PayPal subscription.
+- Webhook signature verification and event deduplication.
+- Subscription status persistence in D1.
+- Self-service cancellation from Plans & Pricing.
+- Starter limits enforced server-side: one saved business profile, five saved clients and fifty cloud-saved documents.
+- Business-only client and document CSV export endpoints.
+- All 24 public calculators remain free and run in the browser.
+
+## Test boundaries
+
+- No live PayPal endpoint is used by the test Worker.
+- A plan is not activated just because a user returns from PayPal; the server re-reads the subscription from PayPal and grants entitlements only when the status is `ACTIVE`.
+- Webhook processing requires `PAYPAL_WEBHOOK_ID` and a valid PayPal signature.
+- The test deployment workflow applies migrations only to `business_test`.
+- Keep the PR unmerged until the Sandbox checkout, approval return, webhook, cancellation and CSV export flows have been exercised.
