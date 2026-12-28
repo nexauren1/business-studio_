@@ -507,7 +507,7 @@ async function routeApi(request, env, url) {
     const supplied = text(setupBody.setupToken, 256) || "";
     const expected = text(env.PAYPAL_SETUP_TOKEN, 256);
     if (!expected) return fail("The temporary setup token is not bound to the test Worker.", 503, "SETUP_TOKEN_MISSING");
-    if (!supplied) return fail("The setup authorization header is missing or malformed.", 401, "SETUP_AUTH_HEADER_INVALID");
+    if (!supplied) return fail("The JSON setupToken field is missing or empty.", 401, "SETUP_TOKEN_FIELD_EMPTY");
     if (supplied.length !== expected.length) return fail("The setup authorization token does not match.", 401, "SETUP_TOKEN_MISMATCH");
     let mismatch = 0;
     for (let i = 0; i < expected.length; i++) mismatch |= supplied.charCodeAt(i) ^ expected.charCodeAt(i);
