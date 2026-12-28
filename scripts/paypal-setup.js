@@ -35,14 +35,15 @@ const tokenResult = await request("/v1/oauth2/token", "POST", null, null);
 const token = tokenResult.access_token;
 if (!token) throw new Error("PayPal did not return an access token.");
 
-const product = await request("/v1/catalogs/products", "POST", {
+const product = process.env.PAYPAL_PRODUCT_ID ? { id: process.env.PAYPAL_PRODUCT_ID } : await request("/v1/catalogs/products", "POST", {
   name: "Business Studio",
   description: "Cloud document workspace and business productivity tools",
   type: "SERVICE",
   category: "SOFTWARE"
 }, token);
 
-async function createPlan(name, description, price) {
+async function createPlan(name, description, price, existingPlanId) {
+  if (existingPlanId) return existingPlanId;
   const plan = await request("/v1/billing/plans", "POST", {
     product_id: product.id,
     name,
@@ -66,13 +67,13 @@ async function createPlan(name, description, price) {
   return plan.id;
 }
 
-const pro = await createPlan("Business Studio Pro", "Monthly Pro subscription for Business Studio", "4.99");
-const business = await createPlan("Business Studio Business", "Monthly Business subscription for Business Studio", "9.99");
+const pro = await createPlan("Business Studio Pro", "Monthly Pro subscription for Business Studio", "4.99", process.env.PAYPAL_PRO_PLAN_ID);
+const business = await createPlan("Business Studio Business", "Monthly Business subscription for Business Studio", "9.99", process.env.PAYPAL_BUSINESS_PLAN_ID);
 
-console.log("\nSandbox setup completed. Save these values as Cloudflare Worker secrets for business-studio-test:\n");
+console.log("\nSandbox setup completed. Save these values securely:\n");
+console.log("PAYPAL_PRODUCT_ID=" + product.id);
 console.log("PAYPAL_PRO_PLAN_ID=" + pro);
 console.log("PAYPAL_BUSINESS_PLAN_ID=" + business);
-console.log("\nThe webhook ID is created separately in PayPal Developer Dashboard. Use:");
-console.log("https://businesstest.nexaurenstory.com/api/paypal/webhook");
-console.log("Subscribe to BILLING.SUBSCRIPTION.CREATED, BILLING.SUBSCRIPTION.ACTIVATED, BILLING.SUBSCRIPTION.CANCELLED, BILLING.SUBSCRIPTION.SUSPENDED, BILLING.SUBSCRIPTION.EXPIRED, BILLING.SUBSCRIPTION.PAYMENT.FAILED and PAYMENT.SALE.COMPLETED.");
+console.log("\nThe subscription API, approval flow and webhook verification are not implemented yet.");
+console.log("Do not register a PayPal webhook until the server-side webhook endpoint is added and tested.");
 console.log("Do not use these Sandbox IDs or credentials in production.");
