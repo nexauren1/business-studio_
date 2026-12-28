@@ -43,7 +43,7 @@ function text(value, max = 250) {
 async function shortSecretFingerprint(value) {
   if (!value) return null;
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(value)));
-  return Array.from(new Uint8Array(digest).slice(0, 8), byte => byte.toString(16).padStart(2, "0")).join("");
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function validDate(value) {
@@ -489,7 +489,6 @@ async function routeApi(request, env, url) {
         paypalCheckoutReady,
         paypalWebhookReady: Boolean(env.PAYPAL_WEBHOOK_ID),
         paypalSetupTokenReady: Boolean(env.PAYPAL_SETUP_TOKEN),
-        paypalSetupTokenFingerprint: await shortSecretFingerprint(env.PAYPAL_SETUP_TOKEN),
         product: "Business Studio"
       }, schemaReady ? 200 : 503);
     } catch (error) {
@@ -511,14 +510,14 @@ async function routeApi(request, env, url) {
       return fail("Sandbox setup is disabled.", 404, "NOT_FOUND");
     }
     const setupBody = await readJson(request);
-    const supplied = text(setupBody.setupToken, 256) || "";
-    const expected = text(env.PAYPAL_SETUP_TOKEN, 256);
-    if (!expected) return fail("The temporary setup token is not bound to the test Worker.", 503, "SETUP_TOKEN_MISSING");
-    if (!supplied) return fail("The JSON setupToken field is missing or empty.", 401, "SETUP_TOKEN_FIELD_EMPTY");
-    if (supplied.length !== expected.length) return fail("The setup authorization token does not match.", 401, "SETUP_TOKEN_MISMATCH");
+    const suppliedFingerprint = text(setupBody.setupTokenFingerprint, 64) || "";
+    const expectedFingerprint = await shortSecretFingerprint(env.PAYPAL_SETUP_TOKEN);
+    if (!expectedFingerprint) return fail("The temporary setup token is not bound to the test Worker.", 503, "SETUP_TOKEN_MISSING");
+    if (!/^[a-f0-9]{64}$/i.test(suppliedFingerprint)) return fail("The setup token fingerprint is missing or malformed.", 401, "SETUP_TOKEN_FINGERPRINT_INVALID");
+    if (suppliedFingerprint.length !== expectedFingerprint.length) return fail("The setup token fingerprint does not match.", 401, "SETUP_TOKEN_FINGERPRINT_MISMATCH");
     let mismatch = 0;
-    for (let i = 0; i < expected.length; i++) mismatch |= supplied.charCodeAt(i) ^ expected.charCodeAt(i);
-    if (mismatch !== 0) return fail("Unauthorized.", 401, "UNAUTHORIZED");
+    for (let i = 0; i < expectedFingerprint.length; i++) mismatch |= suppliedFingerprint.charCodeAt(i) ^ expectedFingerprint.charCodeAt(i);
+    if (mismatch !== 0) return fail("The setup token fingerprint does not match.", 401, "SETUP_TOKEN_FINGERPRINT_MISMATCH");
 
     await runPaypalSandboxSetup(env);
     const state = await env.DB.prepare(
