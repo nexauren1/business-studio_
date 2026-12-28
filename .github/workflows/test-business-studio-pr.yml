@@ -86,11 +86,30 @@ jobs:
           echo "::add-mask::$SETUP_TOKEN"
           printf '%s' "$SETUP_TOKEN" | npx wrangler secret put PAYPAL_SETUP_TOKEN --config wrangler.test.jsonc
 
-          PAYLOAD="$(curl --fail --silent --show-error --request POST \
+          curl --fail --silent --show-error \
+            "https://business-studio-test.nexaurenstore.workers.dev/api/health" \
+            --output "$RUNNER_TEMP/paypal-health.json"
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const health = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/paypal-health.json", "utf8"));
+          if (health.paypalSetupTokenReady !== true) {
+            throw new Error("Cloudflare did not bind the temporary PayPal setup token to the test Worker.");
+          }
+          console.log("Temporary PayPal setup token is bound to the test Worker.");
+          NODE
+
+          HTTP_STATUS="$(curl --silent --show-error --request POST \
             --header "Authorization: Bearer $SETUP_TOKEN" \
             --header "Accept: application/json" \
+            --output "$RUNNER_TEMP/paypal-setup-result.json" \
+            --write-out "%{http_code}" \
             "https://business-studio-test.nexaurenstore.workers.dev/api/admin/paypal/sandbox-setup")"
-          printf '%s' "$PAYLOAD" > "$RUNNER_TEMP/paypal-setup-result.json"
+          if [ "$HTTP_STATUS" != "200" ]; then
+            cat "$RUNNER_TEMP/paypal-setup-result.json"
+            echo "PayPal Sandbox setup endpoint returned HTTP $HTTP_STATUS."
+            exit 1
+          fi
+          PAYLOAD="$(cat "$RUNNER_TEMP/paypal-setup-result.json")"
 
           node --input-type=module <<'NODE'
           import fs from "node:fs";
