@@ -209,8 +209,9 @@ async function getUserPlan(db, uid) {
 }
 
 function csvCell(value) {
-  const textValue = value === null || value === undefined ? "" : String(value);
-  return '"' + textValue.replace(/"/g, '""') + '"';
+  let textValue = value === null || value === undefined ? "" : String(value);
+  if (/^[\\s]*[=+@-]/.test(textValue)) textValue = "'" + textValue;
+  return '"' + textValue.replace(/"/g, '""').replace(/\\r?\\n/g, " ") + '"';
 }
 
 function csvDownload(filename, rows) {
