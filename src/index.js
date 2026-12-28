@@ -1051,7 +1051,7 @@ export default {
         }
       }
 
-      const indexablePage = url.pathname === "/" || url.pathname.startsWith("/tools/") || url.pathname.startsWith("/legal/");
+      const indexablePage = url.pathname === "/" || url.pathname.startsWith("/tools/") || url.pathname.startsWith("/pricing/") || url.pathname.startsWith("/legal/");
       if (indexablePage) {
         const canonicalUrl = publicUrl.origin + publicUrl.pathname;
         const canonicalTag = html.match(/<link\s+rel=["']canonical["']\s+href=["'][^"']*["'][^>]*>/i);
