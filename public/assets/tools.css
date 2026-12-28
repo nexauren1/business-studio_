@@ -117,3 +117,5 @@ footer nav a:hover{color:#c3f4d4}
 .pro-tools-section{margin:28px 0 32px;padding:22px;border:1px solid rgba(166,239,197,.17);border-radius:18px;background:radial-gradient(ellipse at 90% 0,rgba(166,239,197,.07),transparent 40%),linear-gradient(145deg,#121f25,#0e171c)}
 .pro-tools-section>.section-head{margin:0 0 17px}.pro-tools-section>.section-head p{max-width:620px;color:#91a69b;font-size:11px;line-height:1.7}.pro-tools-section .tool-grid{margin:0}
 @media(max-width:600px){.pro-tools-section{padding:15px;margin:20px 0 25px}}
+
+.tool-utility-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:11px}.tool-action-status{min-height:18px;color:var(--muted);font-size:10px;flex-basis:100%}.pro-scenario-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pro-load-scenario,.pro-remove-scenario{border:1px solid var(--line);border-radius:8px;background:#17252a;color:var(--text);padding:8px 10px;font-size:10px;font-weight:700;cursor:pointer}.pro-load-scenario{color:var(--accent);border-color:rgba(166,239,197,.22)}.pro-load-scenario:hover,.pro-remove-scenario:hover{border-color:rgba(166,239,197,.5)}

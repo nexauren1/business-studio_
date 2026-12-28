@@ -1,4 +1,5 @@
 import { dictionaries, wordMaps, supportedLanguages } from "./i18n-data.js";
+import { newToolDictionaries } from "./new-tools-translations.js";
 
 const brandPairs = [
   ["Business Studio","__BS_BRAND_UPPER__"],["business studio","__BS_BRAND_LOWER__"],
@@ -12,7 +13,7 @@ function restore(text){let value=text;for(const [brand,token] of brandPairs)valu
 export function translateText(text,locale){
  let value=protect(String(text??""));
  if(!supportedLanguages.includes(locale)||locale==="en")return restore(value);
- const phrases=dictionaries[locale]||{};
+ const phrases={...(dictionaries[locale]||{}),...(newToolDictionaries[locale]||{})};
  for(const key of Object.keys(phrases).sort((a,b)=>b.length-a.length)){
   if(!key)continue;
   if(/^[A-Za-z]+$/.test(key)){

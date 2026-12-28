@@ -17,6 +17,8 @@ let auth = null;
 let activeUser = null;
 let activePlan = "starter";
 let maxScenarios = 0;
+const proUi = {"en":{"Load assumptions":"Load assumptions","Scenario assumptions loaded. Review the values and save a new snapshot.":"Scenario assumptions loaded. Review the values and save a new snapshot.","This snapshot has no saved inputs.":"This snapshot has no saved inputs."},"pt":{"Load assumptions":"Carregar valores","Scenario assumptions loaded. Review the values and save a new snapshot.":"Pressupostos carregados. Reveja os valores e guarde um novo cenário.","This snapshot has no saved inputs.":"Este cenário não tem valores guardados."},"es":{"Load assumptions":"Cargar supuestos","Scenario assumptions loaded. Review the values and save a new snapshot.":"Supuestos cargados. Revisa los valores y guarda una nueva instantánea.","This snapshot has no saved inputs.":"Esta instantánea no contiene datos guardados."},"fr":{"Load assumptions":"Charger les hypothèses","Scenario assumptions loaded. Review the values and save a new snapshot.":"Hypothèses chargées. Vérifiez les valeurs et enregistrez un nouvel instantané.","This snapshot has no saved inputs.":"Cet instantané ne contient aucune donnée enregistrée."},"zh":{"Load assumptions":"加载假设","Scenario assumptions loaded. Review the values and save a new snapshot.":"假设已加载。请检查数值并保存新的方案快照。","This snapshot has no saved inputs.":"此快照没有已保存的输入数据。"}};
+function proText(key){const locale=(document.documentElement.lang||"en").toLowerCase().slice(0,2);return proUi[locale]?.[key]||proUi.en[key]||key;}
 
 function showStatus(message, isError = false) {
   const target = calculator && !calculator.hidden ? (activeStatus || gateStatus) : (gateStatus || activeStatus);
@@ -77,7 +79,7 @@ function renderScenarios() {
       '<div class="pro-scenario-result"><strong>' + escapeHtml(item.result?.value || "—") + '</strong>' +
       '<small>' + escapeHtml(item.result?.title || "Result") + '</small></div>' +
       '<p>' + escapeHtml(item.result?.detail || "") + '</p>' +
-      '<button type="button" class="pro-remove-scenario" data-remove-scenario="' + escapeHtml(item.id) + '">Remove</button>' +
+      '<div class="pro-scenario-actions"><button type="button" class="pro-load-scenario" data-load-scenario="' + escapeHtml(item.id) + '">' + escapeHtml(proText("Load assumptions")) + '</button><button type="button" class="pro-remove-scenario" data-remove-scenario="' + escapeHtml(item.id) + '">Remove</button></div>' +
     '</article>'
   ).join("");
 }
@@ -189,6 +191,21 @@ if (!config?.projectId) {
 saveButton?.addEventListener("click", saveScenario);
 exportButton?.addEventListener("click", exportScenarios);
 scenarioList?.addEventListener("click", event => {
+  const loadButton = event.target.closest("[data-load-scenario]");
+  if (loadButton) {
+    const selected = getScenarios().find(item => item.id === loadButton.dataset.loadScenario);
+    if (!selected?.inputs || !form) { showStatus(proText("This snapshot has no saved inputs."), true); return; }
+    const allowed = new Set(["starting","newCustomers","churnRate","averageRevenue","grossMargin","months","price","unitCost","volume","overhead","fee","fixed","variable","low","base","high","opening","inflows","growth"]);
+    for (const [name,value] of Object.entries(selected.inputs)) {
+      if (!allowed.has(name)) continue;
+      const field = form.elements.namedItem(name);
+      if (field && "value" in field) field.value = String(value);
+    }
+    form.dispatchEvent(new Event("input",{bubbles:true}));
+    form.dispatchEvent(new Event("change",{bubbles:true}));
+    showStatus(proText("Scenario assumptions loaded. Review the values and save a new snapshot."));
+    return;
+  }
   const button = event.target.closest("[data-remove-scenario]");
   if (!button) return;
   const id = button.dataset.removeScenario;

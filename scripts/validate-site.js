@@ -22,7 +22,11 @@ for (const language of languages.slice(1)) {
     "Free Project Profitability Calculator",
     "Pro Pricing Scenario Planner",
     "Pro Break-Even Scenario Planner",
-    "Pro Cash Flow Scenario Planner"
+    "Pro Cash Flow Scenario Planner",
+    "Free Average Order Value Calculator",
+    "Free Customer Churn Rate Calculator",
+    "Free Payment Processing Fee Calculator",
+    "Pro Customer Retention Scenario Planner"
   ]) {
     assert(translateText(phrase,language) !== phrase,language + " has no translation for " + phrase);
   }
@@ -46,7 +50,8 @@ const toolPaths = [
  "inventory-reorder-point-calculator","cash-flow-forecast-calculator","revenue-target-calculator",
  "contribution-margin-calculator","cash-conversion-cycle-calculator","inventory-carrying-cost-calculator",
  "operating-expense-ratio-calculator","days-sales-outstanding-calculator","project-profitability-calculator",
- "pricing-scenario-planner","break-even-scenario-planner","cash-flow-scenario-planner"
+ "average-order-value-calculator","customer-churn-rate-calculator","payment-processing-fee-calculator",
+ "pricing-scenario-planner","break-even-scenario-planner","cash-flow-scenario-planner","customer-retention-scenario-planner"
 ];
 const seoTitles = [];
 const seoDescriptions = [];
@@ -78,12 +83,12 @@ assert(new Set(seoDescriptions).size === toolPaths.length,"tool pages must have 
 assert(read("public/assets/tools.js").length > 1000,"public tool calculators are missing their client-side functionality");
 assert(!/Firebase|onAuthStateChanged|loginUrl/.test(read("public/assets/tools.js")),"public calculators must not depend on sign-in");
 const collection = read("public/tools/index.html");
-assert((collection.match(/"@type":"ListItem"/g) || []).length === 33,"tool directory schema must list 33 tools");
+assert((collection.match(/"@type":"ListItem"/g) || []).length === 37,"tool directory schema must list 37 tools");
 assert(collection.includes('"@type":"CollectionPage"'),"tool directory has no CollectionPage schema");
 
 const sitemap = read("public/sitemap.xml");
 const urlBlocks = sitemap.match(/<url>[\s\S]*?<\/url>/g) || [];
-assert(urlBlocks.length === 40,"sitemap must include the homepage, tools directory, pricing page, 33 tools and four legal pages");
+assert(urlBlocks.length === 44,"sitemap must include the homepage, tools directory, pricing page, 37 tools and four legal pages");
 for (const [index,block] of urlBlocks.entries()) {
   for (const tag of ["en","pt","es","fr","zh-CN","x-default"]) {
     assert(block.includes('hreflang="' + tag + '"'),"sitemap URL entry " + (index + 1) + " is missing " + tag);
@@ -94,7 +99,7 @@ assert(urlBlocks[0].includes("<loc>https://business.nexaurenstory.com/</loc>"),"
 
 const pricing = read("public/pricing/index.html");
 assert(pricing.includes("$4.99") && pricing.includes("$9.99") && pricing.includes("Starter"),"pricing page is missing one or more planned tiers");
-assert(pricing.includes("30 free business tools") && pricing.includes("Three advanced Pro planners"),"pricing page is not aligned with the expanded free and Pro tool catalog");
+assert(pricing.includes("33 free business tools") && pricing.includes("Four advanced Pro planners"),"pricing page is not aligned with the expanded free and Pro tool catalog");
 assert(pricing.includes("Save up to 10 scenario snapshots per planner") && pricing.includes("No fixed per-planner scenario cap"),"pricing page is missing the Pro and Business scenario limits");
 assert(pricing.includes("Scenario snapshots are stored in this browser") && pricing.includes("Available capacity depends on browser storage"),"pricing page does not disclose local browser storage for scenarios");
 assert(pricing.includes('data-plan="pro"') && pricing.includes('data-plan="business"'),"pricing page is missing paid plan checkout controls");
@@ -104,7 +109,7 @@ assert(pricingController.includes("/api/billing/subscribe") && pricingController
 assert(pricingController.includes("/api/billing/cancel"),"pricing controller is missing cancellation");
 assert(read("public/index.html").includes("home-new-tools") && read("public/index.html").includes("JUST ADDED"),"homepage does not highlight the nine newly added free and Pro tools");
 assert(read("public/tools/index.html").includes("new-tools-section"),"tool catalogue does not show the featured tools near the top");
-assert((read("public/tools/index.html").match(/data-access="pro"/g) || []).length === 3,"tool catalogue must identify all three Pro scenario planners");
+assert((read("public/tools/index.html").match(/data-access="pro"/g) || []).length === 4,"tool catalogue must identify all four Pro scenario planners");
 const proController = read("public/assets/pro-tools.js");
 assert(proController.includes("/api/billing") && proController.includes("localStorage"),"Pro scenario tools must verify subscription and store scenario snapshots locally");
 const slash = String.fromCharCode(92);
@@ -114,6 +119,17 @@ const expectedCsvBom = 'const csv = "' + slash + 'uFEFF"';
 assert(proController.includes("pro-tool-status") && proController.includes(expectedNewlinePattern),"Pro planner feedback or CSV line-break handling is missing");
 assert(proController.includes(expectedFormulaPattern) && proController.includes(expectedCsvBom),"Pro CSV export is missing formula injection protection or a UTF-8 BOM");
 assert(read("public/workspace/index.html").includes('href="/pricing/"'),"workspace is missing the Plans and Billing link");
+
+for (const [slug,type] of [["average-order-value-calculator","ordervalue"],["customer-churn-rate-calculator","churn"],["payment-processing-fee-calculator","processing"],["customer-retention-scenario-planner","proretention"]]) {
+  const html = read("public/tools/" + slug + "/index.html");
+  assert(html.includes('data-tool="' + type + '"'),slug + " is missing its calculator identity");
+  assert(html.includes('application/ld+json') && html.includes('"@type":"FAQPage"'),slug + " is missing application or FAQ structured data");
+}
+const calculators = read("public/assets/tools.js");
+for (const type of ["ordervalue","churn","processing","proretention"]) assert(calculators.includes('type==="' + type + '"'),"calculator formula is missing for " + type);
+assert(calculators.includes("Copy result") && calculators.includes("Download CSV") && calculators.includes("safeCsvCell"),"free result copy or protected CSV export is missing");
+assert(read("public/assets/pro-tools.js").includes("data-load-scenario") && read("public/assets/pro-tools.js").includes("selected.inputs"),"Pro saved scenario assumptions cannot be restored");
+
 
 const backend = read("src/index.js");
 assert(backend.includes("/api/paypal/webhook") && backend.includes("verify-webhook-signature"),"PayPal webhook signature verification is missing");
@@ -136,7 +152,7 @@ assert(read("migrations/0004_paypal_sandbox_setup.sql").includes("paypal_sandbox
 
 const home = read("public/index.html");
 assert(/<title>Free Business Tools (?:&amp;|&) Calculators \| Business Studio<\/title>/i.test(home),"public homepage title is not search-focused");
-assert(/name="description"\s+content="(?:Use )?30 free online business calculators/i.test(home),"public homepage description does not describe the 30 free calculator offer");
+assert(/name="description"\s+content="(?:Use )?33 free online business calculators/i.test(home),"public homepage description does not describe the 33 free calculator offer");
 assert(/name="robots"\s+content="index,follow/i.test(home),"public homepage must be indexable");
 assert(/<h1\b[^>]*>Free business tools\./i.test(home),"public homepage H1 must identify the site as business tools");
 assert(home.includes('"@type":"ItemList"') && home.includes("Featured Free Business Calculators"),"public homepage is missing its featured calculator ItemList schema");
@@ -200,4 +216,4 @@ assert(testConfig.vars?.APP_ENV === "test","test environment variable is wrong")
 assert(testConfig.d1_databases?.[0]?.database_name === "business_test","test D1 database changed");
 for (const route of ["/workspace","/workspace/*","/login","/login/*"]) assert(testConfig.assets?.run_worker_first?.includes(route),"test Worker is missing the route " + route);
 
-console.log("Site validation passed: public homepage, pricing and billing UI, 33 SEO tool pages, 4 legal pages, 40 sitemap entries, 5 languages, localization, account gate and isolated D1 targets.");
+console.log("Site validation passed: public homepage, pricing and billing UI, 37 SEO tool pages, 4 legal pages, 44 sitemap entries, 5 languages, localization, account gate and isolated D1 targets.");
