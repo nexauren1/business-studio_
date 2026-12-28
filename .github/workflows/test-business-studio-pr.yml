@@ -105,7 +105,7 @@ jobs:
           echo "Temporary PayPal setup token is bound to the test Worker."
 
           HTTP_STATUS="$(curl --silent --show-error --request POST \
-            --header "Authorization: Bearer $SETUP_TOKEN" \
+            --header "X-Business-Studio-Setup-Token: $SETUP_TOKEN" \
             --header "Accept: application/json" \
             --output "$RUNNER_TEMP/paypal-setup-result.json" \
             --write-out "%{http_code}" \
