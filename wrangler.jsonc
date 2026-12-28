@@ -10,7 +10,7 @@
   "vars": {
     "APP_ENV": "production",
     "FIREBASE_PROJECT_ID": "studio-5739835328-59443",
-    "PAYPAL_MODE": "disabled"
+    "PAYPAL_MODE": "live"
   },
   "assets": {
     "directory": "./public",
