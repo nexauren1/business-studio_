@@ -110,17 +110,28 @@ function injectEcosystemNavigation(html, locale) {
   }
 
   const styles = '<style id="nx-ecosystem-menu-styles">' +
-    '.nx-ecosystem-nav{position:relative;display:inline-block;flex:0 0 auto;margin-left:8px}' +
-    '.nx-ecosystem-nav>summary{list-style:none;cursor:pointer;color:#b6c4bd;font-size:12px;font-weight:700;white-space:nowrap}' +
+    '.site-header{position:relative;z-index:40;background:rgba(8,15,20,.94);backdrop-filter:blur(18px);border-bottom:1px solid rgba(209,235,220,.1)}' +
+    '.site-header nav{gap:clamp(9px,1.7vw,22px);align-items:center}' +
+    '.site-header nav>a{transition:color .18s,background .18s,border-color .18s}' +
+    '.site-header nav>a.header-cta,.site-header nav>a[aria-current=page]{color:#b9f2ce}' +
+    '.nx-ecosystem-nav{position:relative;display:inline-flex;flex:0 0 auto;margin-left:4px;align-items:center}' +
+    '.nx-ecosystem-nav>summary{list-style:none;cursor:pointer;color:#b9c9c1;font-size:11px;font-weight:750;white-space:nowrap;padding:9px 12px;border:1px solid rgba(210,235,220,.13);border-radius:10px;background:rgba(255,255,255,.035);transition:.18s}' +
     '.nx-ecosystem-nav>summary::-webkit-details-marker{display:none}' +
-    '.nx-ecosystem-nav[open]>summary,.nx-ecosystem-nav>summary:hover{color:var(--accent,#a6efc5)}' +
-    '.nx-ecosystem-nav-panel{position:absolute;top:calc(100% + 10px);right:0;z-index:250;min-width:225px;padding:8px;border:1px solid var(--line,rgba(222,239,231,.12));border-radius:13px;background:#111b21;box-shadow:0 18px 42px rgba(0,0,0,.38);display:grid;gap:3px}' +
-    '.nx-ecosystem-nav-panel a{display:block!important;padding:9px 10px;border-radius:8px;color:#dce9e1!important;font-size:12px!important;font-weight:650;white-space:nowrap}' +
-    '.nx-ecosystem-nav-panel a:hover{background:rgba(255,255,255,.07);color:var(--accent,#a6efc5)!important}' +
-    '.side-nav .nx-ecosystem-nav{margin:7px 4px 0;padding:11px 9px;border-top:1px solid var(--line)}' +
-    '.side-nav .nx-ecosystem-nav>summary{font-size:11px;color:#a9b7b1}' +
-    '.side-nav .nx-ecosystem-nav-panel{position:static;min-width:0;margin-top:10px;box-shadow:none;background:#0c1419}' +
-    '@media(max-width:600px){.site-header .nx-ecosystem-nav{margin-left:0}.site-header .nx-ecosystem-nav-panel{right:0;min-width:205px}.side-nav .nx-ecosystem-nav-panel{position:static}}' +
+    '.nx-ecosystem-nav[open]>summary,.nx-ecosystem-nav>summary:hover{color:#c5f5d7;border-color:rgba(166,239,197,.38);background:rgba(166,239,197,.08)}' +
+    '.nx-ecosystem-nav-panel{position:absolute;top:calc(100% + 10px);right:0;z-index:250;min-width:248px;padding:9px;border:1px solid rgba(205,235,216,.15);border-radius:15px;background:linear-gradient(145deg,#152329,#0d171d);box-shadow:0 22px 55px rgba(0,0,0,.48);display:grid;gap:4px}' +
+    '.nx-ecosystem-nav-panel a{display:flex!important;align-items:center;justify-content:space-between;padding:10px 11px;border-radius:9px;color:#dce9e1!important;font-size:11px!important;font-weight:650;white-space:nowrap}' +
+    '.nx-ecosystem-nav-panel a:hover{background:rgba(166,239,197,.08);color:#baf2ce!important}' +
+    '.side-nav .nx-ecosystem-nav{display:block;margin:9px 4px 0;padding:11px 9px;border-top:1px solid var(--line)}' +
+    '.side-nav .nx-ecosystem-nav>summary{display:block;font-size:11px;color:#a9b7b1;background:transparent;border:0;padding:6px 2px}' +
+    '.side-nav .nx-ecosystem-nav-panel{position:static;min-width:0;margin-top:8px;box-shadow:none;background:#0c1419}' +
+    'body>footer,.home-footer,.pricing-footer,.app-footer{background:linear-gradient(180deg,rgba(18,31,36,.72),rgba(8,14,19,.98));border-top:1px solid rgba(210,235,220,.1);color:#8da198}' +
+    'body>footer nav,.home-footer nav,.pricing-footer nav,.app-footer nav{display:flex;flex-wrap:wrap;gap:9px 17px;align-items:center}' +
+    'body>footer a,.home-footer a,.pricing-footer a,.app-footer a{color:#aebfb6;transition:color .18s}' +
+    'body>footer a:hover,.home-footer a:hover,.pricing-footer a:hover,.app-footer a:hover{color:#bdf2d0}' +
+    '.nx-ecosystem-footer{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 17px;margin-top:13px;padding-top:12px;border-top:1px solid rgba(210,235,220,.08)}' +
+    '.nx-ecosystem-footer a{font-size:10px!important;color:#83998e!important}' +
+    '@media(max-width:760px){.site-header{height:auto;min-height:66px;padding-top:10px;padding-bottom:10px;gap:10px;align-items:center}.site-header nav{justify-content:flex-end;flex-wrap:wrap;gap:7px 10px}.site-header nav>a{font-size:10px}.nx-ecosystem-nav{margin:0}.nx-ecosystem-nav>summary{font-size:10px;padding:8px 9px}.site-header .nx-ecosystem-nav-panel{right:0;min-width:220px}.side-nav .nx-ecosystem-nav-panel{position:static}}' +
+    '@media(max-width:480px){.site-header{flex-wrap:wrap}.site-header .brand{flex:1 1 150px}.site-header nav{width:100%;justify-content:space-between}.site-header nav>a{font-size:10px}.nx-ecosystem-nav-panel{right:0}}' +
     '</style>';
   if (!html.includes('id="nx-ecosystem-menu-styles"')) html = html.replace(/<\/head>/i, styles + '</head>');
 
@@ -209,9 +220,10 @@ async function ownedBusiness(db, businessId, uid) {
 
 async function getUserPlan(db, uid) {
   const subscription = await db.prepare(
-    "SELECT plan_key FROM business_subscriptions WHERE firebase_uid=? AND status='ACTIVE' ORDER BY updated_at DESC LIMIT 1"
+    "SELECT plan_key,status FROM business_subscriptions WHERE firebase_uid=? ORDER BY updated_at DESC,created_at DESC LIMIT 1"
   ).bind(uid).first();
-  return subscription?.plan_key === "business" ? "business" : (subscription?.plan_key === "pro" ? "pro" : "starter");
+  if (subscription?.status !== "ACTIVE") return "starter";
+  return subscription.plan_key === "business" ? "business" : (subscription.plan_key === "pro" ? "pro" : "starter");
 }
 
 function csvCell(value) {
@@ -606,6 +618,37 @@ async function routeApi(request, env, url) {
   }
 
   if (path === "/api/billing/confirm" && method === "POST") {
+    const body = await readJson(request);
+    let subscriptionId = text(body.subscriptionId, 120);
+    let recoveredFromPending = false;
+    if (!subscriptionId) {
+      const pending = await env.DB.prepare(
+        "SELECT paypal_subscription_id FROM business_subscriptions WHERE firebase_uid=? AND status IN ('APPROVAL_PENDING','APPROVED') AND created_at > datetime('now','-24 hours') ORDER BY created_at DESC LIMIT 1"
+      ).bind(user.uid).first();
+      subscriptionId = text(pending?.paypal_subscription_id, 120);
+      recoveredFromPending = Boolean(subscriptionId);
+    }
+    if (!subscriptionId || !/^I-[A-Z0-9]+$/i.test(subscriptionId)) {
+      return fail("No recent PayPal approval is waiting to be confirmed on this account. Open Plans & Billing before trying again.", 404, "PENDING_SUBSCRIPTION_NOT_FOUND");
+    }
+    let subscription;
+    try { subscription = await paypalApi(env, "/v1/billing/subscriptions/" + encodeURIComponent(subscriptionId)); }
+    catch (error) { return fail(error.message || "PayPal could not verify the subscription.", 502, "PAYPAL_LOOKUP_FAILED"); }
+    if (subscription.custom_id !== user.uid) return fail("This PayPal subscription is not linked to the signed-in account.", 403, "SUBSCRIPTION_OWNER_MISMATCH");
+    const proPlanId = text(env.PAYPAL_PRO_PLAN_ID, 128);
+    const businessPlanId = text(env.PAYPAL_BUSINESS_PLAN_ID, 128);
+    const planKey = subscription.plan_id === proPlanId ? "pro" : (subscription.plan_id === businessPlanId ? "business" : null);
+    if (!planKey) return fail("The PayPal subscription uses an unknown Business Studio plan.", 400, "UNKNOWN_PAYPAL_PLAN");
+    const linked = await storePaypalSubscription(env.DB, user, subscription, planKey);
+    if (!linked) return fail("The subscription could not be linked to this account.", 409, "SUBSCRIPTION_LINK_FAILED");
+    return json({
+      subscriptionId,
+      plan: planKey,
+      status: subscription.status,
+      active: subscription.status === "ACTIVE",
+      recoveredFromPending
+    });
+  }
     const body = await readJson(request);
     const subscriptionId = text(body.subscriptionId, 120);
     if (!subscriptionId || !/^I-[A-Z0-9]+$/i.test(subscriptionId)) return fail("A valid PayPal subscription ID is required.", 400, "INVALID_SUBSCRIPTION_ID");
