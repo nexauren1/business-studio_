@@ -153,6 +153,61 @@ function calculate(form){
     const contribution=1-variable/100,revenue=(target+fixed)/contribution,transactions=Math.ceil(revenue/average);
     return result("Required revenue target",fmt(revenue),"Estimated sales required: "+transactions.toLocaleString()+" · Contribution margin: "+fmt(contribution*100)+"% · Target profit: "+fmt(target));
   }
+  if(type==="contribution"){
+    const price=value(form,"price"),variable=value(form,"variable"),fixed=value(form,"fixed");
+    if(price<=0||variable<0||fixed<0||variable>=price)return result("Check contribution inputs","—","Selling price must be greater than zero, and variable cost must be lower than the selling price.");
+    const contribution=price-variable,ratio=contribution/price*100,units=fixed>0?Math.ceil(fixed/contribution):0;
+    return result("Contribution per unit",fmt(contribution),"Contribution margin: "+fmt(ratio)+"% · Break-even volume: "+(fixed>0?units.toLocaleString()+" units":"No fixed cost entered"));
+  }
+  if(type==="cashcycle"){
+    const inventory=value(form,"inventoryDays"),receivable=value(form,"receivableDays"),payable=value(form,"payableDays");
+    if(inventory<0||receivable<0||payable<0)return result("Check day values","—","Inventory, receivable and payable days cannot be negative.");
+    const cycle=inventory+receivable-payable;
+    return result("Cash conversion cycle",fmt(cycle)+" days","Inventory days: "+fmt(inventory)+" · Receivable days: "+fmt(receivable)+" · Payable days: "+fmt(payable));
+  }
+  if(type==="carrying"){
+    const inventory=value(form,"inventory"),rate=value(form,"rate");
+    if(inventory<0||rate<0||rate>100)return result("Check inventory values","—","Inventory value cannot be negative and the annual carrying-cost rate must be from 0% to 100%.");
+    const annual=inventory*rate/100,monthly=annual/12;
+    return result("Annual inventory carrying cost",fmt(annual),"Monthly estimate: "+fmt(monthly)+" · Rate applied to average inventory value: "+fmt(rate)+"%");
+  }
+  if(type==="opex"){
+    const expenses=value(form,"expenses"),revenue=value(form,"revenue");
+    if(expenses<0||revenue<=0)return result("Check expense and revenue","—","Operating expenses cannot be negative and revenue must be greater than zero.");
+    const ratio=expenses/revenue*100,remaining=revenue-expenses;
+    return result("Operating expense ratio",fmt(ratio)+"%","Operating expenses: "+fmt(expenses)+" · Revenue remaining before other costs: "+fmt(remaining));
+  }
+  if(type==="dso"){
+    const receivables=value(form,"receivables"),sales=value(form,"sales"),days=value(form,"days");
+    if(receivables<0||sales<=0||days<=0)return result("Check receivable figures","—","Average receivables cannot be negative. Credit sales and period days must be greater than zero.");
+    const dso=receivables/sales*days;
+    return result("Days sales outstanding",fmt(dso)+" days","Average receivables: "+fmt(receivables)+" · Credit sales in period: "+fmt(sales)+" · Period length: "+days+" days");
+  }
+  if(type==="projectprofit"){
+    const revenue=value(form,"revenue"),labour=value(form,"labour"),materials=value(form,"materials"),other=value(form,"other");
+    if(revenue<0||labour<0||materials<0||other<0)return result("Check project figures","—","Revenue and project costs must be non-negative.");
+    const costs=labour+materials+other,profit=revenue-costs,margin=revenue>0?profit/revenue*100:0;
+    return result("Estimated project profit",fmt(profit),"Total entered project costs: "+fmt(costs)+" · Project margin: "+fmt(margin)+"%");
+  }
+  if(type==="propricing"){
+    const price=value(form,"price"),cost=value(form,"unitCost"),volume=value(form,"volume"),overhead=value(form,"overhead"),fee=value(form,"fee");
+    if(price<=0||cost<0||volume<0||overhead<0||fee<0||fee>=100)return result("Check scenario assumptions","—","Price must be positive; costs and units cannot be negative; payment fees must be below 100%.");
+    const contribution=price*(1-fee/100)-cost,monthlyProfit=contribution*volume-overhead,breakEven=contribution>0?Math.ceil(overhead/contribution):null,revenue=price*volume,margin=revenue>0?monthlyProfit/revenue*100:0;
+    return result("Projected monthly profit",fmt(monthlyProfit),"Revenue: "+fmt(revenue)+" · Contribution after fees: "+fmt(contribution)+" per unit · Break-even: "+(breakEven===null?"Not reached":breakEven.toLocaleString()+" units")+" · Net margin: "+fmt(margin)+"%");
+  }
+  if(type==="prosensitivity"){
+    const fixed=value(form,"fixed"),price=value(form,"price"),variable=value(form,"variable"),low=value(form,"low"),base=value(form,"base"),high=value(form,"high");
+    if(fixed<0||price<=0||variable<0||variable>=price||low<0||base<0||high<0)return result("Check sensitivity inputs","—","Fixed and variable costs cannot be negative. Price must exceed variable cost and all sales volumes must be non-negative.");
+    const contribution=price-variable,breakEven=Math.ceil(fixed/contribution),profitAt=units=>units*contribution-fixed;
+    return result("Break-even volume",breakEven.toLocaleString()+" units","Low volume profit: "+fmt(profitAt(low))+" · Planned volume profit: "+fmt(profitAt(base))+" · High volume profit: "+fmt(profitAt(high)));
+  }
+  if(type==="procash"){
+    const opening=value(form,"opening"),inflows=value(form,"inflows"),fixed=value(form,"fixed"),variable=value(form,"variable"),months=value(form,"months"),growth=value(form,"growth");
+    if(opening<0||inflows<0||fixed<0||variable<0||months<1||months>24||!Number.isInteger(months)||growth<=-100||growth>100)return result("Check cash-flow assumptions","—","Enter non-negative cash amounts, 1–24 months and a monthly inflow change from above -100% to 100%.");
+    let balance=opening,lowest=opening,totalInflow=0,totalOutflow=0;
+    for(let month=0;month<months;month++){const incoming=inflows*Math.pow(1+growth/100,month),outgoing=fixed+variable;balance+=incoming-outgoing;totalInflow+=incoming;totalOutflow+=outgoing;lowest=Math.min(lowest,balance);}
+    return result("Projected ending cash",fmt(balance),"Lowest projected balance: "+fmt(lowest)+" · Total inflows: "+fmt(totalInflow)+" · Total outflows: "+fmt(totalOutflow)+" · Period: "+months+" months");
+  }
   return result("Result","—","Enter your figures to calculate.");
 }
 function update(form){
