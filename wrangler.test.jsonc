@@ -10,7 +10,11 @@
   "vars": {
     "APP_ENV": "test",
     "FIREBASE_PROJECT_ID": "studio-5739835328-59443",
-    "PAYPAL_MODE": "sandbox"
+    "PAYPAL_MODE": "sandbox",
+    "PAYPAL_SETUP_ENABLED": "true"
+  },
+  "triggers": {
+    "crons": ["* * * * *"]
   },
   "assets": {
     "directory": "./public",
