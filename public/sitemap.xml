@@ -271,6 +271,16 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/legal/privacy-policy/" />
   </url>
   <url>
+    <loc>https://business.nexaurenstory.com/pricing/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/pricing/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/pricing/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/pricing/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/pricing/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/pricing/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/pricing/" />
+  </url>
+  <url>
     <loc>https://business.nexaurenstory.com/legal/terms-of-use/</loc>
     <lastmod>2026-12-12</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/legal/terms-of-use/" />
