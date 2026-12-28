@@ -225,6 +225,8 @@ assert(loginPage.includes('data-choice="signin"') && loginPage.includes('data-ch
 assert(loginScript.includes("signInWithEmailAndPassword") && loginScript.includes("createUserWithEmailAndPassword") && loginScript.includes("signInWithPopup"),"login methods are incomplete");
 
 const worker = read("src/index.js");
+assert(worker.includes("function paypalModeMatchesEnvironment(env)") && worker.includes("https://api-m.paypal.com") && worker.includes("https://api-m.sandbox.paypal.com"),"PayPal Live/Sandbox environment separation is missing");
+assert(worker.includes('path === "/api/admin/paypal/live-setup"') && worker.includes("runPaypalLiveSetup(env)"),"Protected PayPal Live provisioning route is missing");
 assert(worker.includes("injectEcosystemNavigation(html, locale)"),"shared Nexauren navigation is not injected into HTML pages");
 for (const domain of ["nexaurenstory.com","tools.nexaurenstory.com","business.nexaurenstory.com","artist.nexaurenstory.com","discover.nexaurenstory.com","marketplace.nexaurenstory.com","pt.nexaurenstory.com","en.nexaurenstory.com"]) {
   assert(worker.includes("https://" + domain), "ecosystem menu is missing " + domain);
@@ -253,14 +255,17 @@ const productionConfig = JSON.parse(read("wrangler.production.jsonc"));
 assert(productionConfig.name === "business-studio","production Worker name changed");
 assert(productionConfig.main === "src/index.js","production Worker entry point is not configured");
 assert(productionConfig.vars?.FIREBASE_PROJECT_ID === "studio-5739835328-59443","production Firebase project ID is missing");
+assert(productionConfig.vars?.PAYPAL_MODE === "live","production PayPal must use the Live API");
 const defaultConfig = JSON.parse(read("wrangler.jsonc"));
 assert(defaultConfig.name === "business-studio" && defaultConfig.main === "src/index.js","default Wrangler configuration does not target the production Worker");
+assert(defaultConfig.vars?.PAYPAL_MODE === "live","default Worker config must use PayPal Live");
 assert(defaultConfig.d1_databases?.[0]?.database_name === "business_production","default Wrangler configuration is not isolated to production D1");
 for (const route of ["/workspace","/workspace/*","/login","/login/*"]) assert(defaultConfig.assets?.run_worker_first?.includes(route),"default Worker is missing the route " + route);
 
 const testConfig = JSON.parse(read("wrangler.test.jsonc"));
 assert(testConfig.name === "business-studio-test","test deploy target changed");
 assert(testConfig.vars?.APP_ENV === "test","test environment variable is wrong");
+assert(testConfig.vars?.PAYPAL_MODE === "sandbox","test Worker must remain on PayPal Sandbox");
 assert(testConfig.d1_databases?.[0]?.database_name === "business_test","test D1 database changed");
 for (const route of ["/workspace","/workspace/*","/login","/login/*"]) assert(testConfig.assets?.run_worker_first?.includes(route),"test Worker is missing the route " + route);
 
