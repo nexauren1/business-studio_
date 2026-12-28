@@ -11,7 +11,7 @@ It is already set in `wrangler.test.jsonc`:
 - `APP_ENV=test`
 - `PAYPAL_MODE=sandbox`
 
-The production configs keep `PAYPAL_MODE=disabled`. Do not change them as part of Sandbox testing.
+Production uses `PAYPAL_MODE=live`. Keep Sandbox credentials, plan IDs and webhook IDs exclusively on `business-studio-test`.
 
 ## Worker secrets
 
@@ -75,7 +75,7 @@ Do not configure a production webhook against this test URL.
 - Self-service cancellation from Plans & Pricing.
 - Starter limits enforced server-side: one saved business profile, five saved clients and fifty cloud-saved documents.
 - Business-only client and document CSV export endpoints.
-- All 24 public calculators remain free and run in the browser.
+- Public calculators remain free and run in the browser.
 
 ## Test boundaries
 
@@ -83,4 +83,4 @@ Do not configure a production webhook against this test URL.
 - A plan is not activated just because a user returns from PayPal; the server re-reads the subscription from PayPal and grants entitlements only when the status is `ACTIVE`.
 - Webhook processing requires `PAYPAL_WEBHOOK_ID` and a valid PayPal signature.
 - The test deployment workflow applies migrations only to `business_test`.
-- Keep the PR unmerged until the Sandbox checkout, approval return, webhook, cancellation and CSV export flows have been exercised.
+- Before enabling real billing, exercise the full Sandbox checkout, approval return, webhook, cancellation and CSV export flows.
