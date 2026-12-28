@@ -83,8 +83,12 @@ async function refreshBilling() {
   try {
     const data = await api("/api/billing");
     setBilling(data.subscription, data.plan);
-    if (!data.checkoutReady) {
-      showStatus("PayPal Sandbox checkout is not fully configured on the test Worker yet. Check the Worker secrets for the Sandbox credentials and both plan IDs.", true);
+    if (!data.modeReady) {
+      showStatus("The test Worker is not in PayPal Sandbox mode. PAYPAL_MODE must be the plain-text Worker variable sandbox; it is not a PayPal dashboard credential.", true);
+    } else if (!data.credentialsReady) {
+      showStatus("PayPal Sandbox REST credentials are missing from the test Worker. Add PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET as Worker secrets.", true);
+    } else if (!data.planIdsReady) {
+      showStatus("PayPal Sandbox REST credentials are present, but one or both plan IDs are missing. Add PAYPAL_PRO_PLAN_ID and PAYPAL_BUSINESS_PLAN_ID as Worker secrets.", true);
     } else if (!data.webhookReady) {
       showStatus("PayPal Sandbox checkout is configured. One final setup remains: create a Sandbox webhook for https://businesstest.nexaurenstory.com/api/paypal/webhook, then save its Webhook ID as PAYPAL_WEBHOOK_ID on the test Worker.", false);
     }
