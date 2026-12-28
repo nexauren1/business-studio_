@@ -105,20 +105,36 @@ jobs:
           fi
           echo "Exact temporary PayPal setup token version is active on the test Worker."
 
-          printf -v SETUP_BODY '{"setupToken":"%s"}' "$SETUP_TOKEN"
-          HTTP_STATUS="$(curl --silent --show-error --request POST \
-            --header "Content-Type: application/json" \
-            --header "Accept: application/json" \
-            --data "$SETUP_BODY" \
-            --output "$RUNNER_TEMP/paypal-setup-result.json" \
-            --write-out "%{http_code}" \
-            "https://business-studio-test.nexaurenstore.workers.dev/api/admin/paypal/sandbox-setup")"
-          if [ "$HTTP_STATUS" != "200" ]; then
+          SETUP_TOKEN_FINGERPRINT="$(printf '%s' "$SETUP_TOKEN" | sha256sum | cut -d ' ' -f1)"
+          printf -v SETUP_BODY '{"setupTokenFingerprint":"%s"}' "$SETUP_TOKEN_FINGERPRINT"
+          SETUP_COMPLETE="false"
+          for attempt in {1..12}; do
+            HTTP_STATUS="$(curl --silent --show-error --request POST \
+              --header "Content-Type: application/json" \
+              --header "Accept: application/json" \
+              --data "$SETUP_BODY" \
+              --output "$RUNNER_TEMP/paypal-setup-result.json" \
+              --write-out "%{http_code}" \
+              "https://business-studio-test.nexaurenstore.workers.dev/api/admin/paypal/sandbox-setup")"
+            if [ "$HTTP_STATUS" = "200" ]; then
+              SETUP_COMPLETE="true"
+              break
+            fi
+            ERROR_CODE="$(node -e 'const r=require(process.env.RUNNER_TEMP+"/paypal-setup-result.json"); process.stdout.write(r.code||"UNKNOWN")')"
+            echo "PayPal setup authentication/activation attempt $attempt returned $ERROR_CODE."
+            if [ "$ERROR_CODE" != "SETUP_TOKEN_FINGERPRINT_MISMATCH" ]; then
+              cat "$RUNNER_TEMP/paypal-setup-result.json"
+              echo "PayPal Sandbox setup endpoint returned HTTP $HTTP_STATUS."
+              exit 1
+            fi
+            sleep 5
+          done
+          if [ "$SETUP_COMPLETE" != "true" ]; then
             cat "$RUNNER_TEMP/paypal-setup-result.json"
-            echo "PayPal Sandbox setup endpoint returned HTTP $HTTP_STATUS."
+            echo "The test Worker did not activate the exact PayPal setup secret version."
             exit 1
           fi
-          PAYLOAD="$(cat "$RUNNER_TEMP/paypal-setup-result.json")"
+                    PAYLOAD="$(cat "$RUNNER_TEMP/paypal-setup-result.json")"
 
           node --input-type=module <<'NODE'
           import fs from "node:fs";
