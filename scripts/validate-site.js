@@ -62,7 +62,7 @@ assert(collection.includes('"@type":"CollectionPage"'),"tool directory has no Co
 
 const sitemap = read("public/sitemap.xml");
 const urlBlocks = sitemap.match(/<url>[\s\S]*?<\/url>/g) || [];
-assert(urlBlocks.length === 30,"sitemap must include the public homepage, tools directory, 24 tools and four legal pages");
+assert(urlBlocks.length === 31,"sitemap must include the homepage, tools directory, pricing page, 24 tools and four legal pages");
 for (const [index,block] of urlBlocks.entries()) {
   for (const tag of ["en","pt","es","fr","zh-CN","x-default"]) {
     assert(block.includes('hreflang="' + tag + '"'),"sitemap URL entry " + (index + 1) + " is missing " + tag);
@@ -70,6 +70,10 @@ for (const [index,block] of urlBlocks.entries()) {
 }
 assert(sitemap.includes("xmlns:xhtml="),"sitemap is missing the XHTML namespace required for hreflang alternates");
 assert(urlBlocks[0].includes("<loc>https://business.nexaurenstory.com/</loc>"),"sitemap must include the public homepage first");
+
+const pricing = read("public/pricing/index.html");
+assert(pricing.includes("$4.99") && pricing.includes("$9.99") && pricing.includes("Starter"),"pricing page is missing one or more planned tiers");
+assert(pricing.includes("paid checkout is not active yet"),"pricing page must disclose that paid checkout is not active in this test preview");
 
 const home = read("public/index.html");
 assert(/<title>Free Business Tools (?:&amp;|&) Calculators \| Business Studio<\/title>/i.test(home),"public homepage title is not search-focused");
