@@ -131,6 +131,25 @@ for (const type of ["ordervalue","churn","processing","proretention"]) assert(ca
 assert(calculators.includes("Copy result") && calculators.includes("Download CSV") && calculators.includes("safeCsvCell"),"free result copy or protected CSV export is missing");
 assert(read("public/assets/pro-tools.js").includes("data-load-scenario") && read("public/assets/pro-tools.js").includes("selected.inputs"),"Pro saved scenario assumptions cannot be restored");
 
+const translatedToolPageChecks = [
+  ["average-order-value-calculator",["Free Average Order Value Calculator","Total sales revenue","Use your result as a planning estimate. Check your assumptions and local tax or accounting requirements before making business decisions.","Practical business tools for independent professionals and small businesses."]],
+  ["customer-churn-rate-calculator",["Free Customer Churn Rate Calculator","Customers at start of period","What this tool helps you work out"]],
+  ["payment-processing-fee-calculator",["Free Payment Processing Fee Calculator","Transaction amount","Keep your business records organised."]],
+  ["customer-retention-scenario-planner",["Pro Customer Retention Scenario Planner","Starting active customers","PRO · ADVANCED CUSTOMER PLANNING","Included with Pro and Business","Snapshots are stored in this browser only. Export them as CSV before clearing browser data or switching devices."]]
+];
+for (const language of languages.slice(1)) {
+  for (const [slug,phrases] of translatedToolPageChecks) {
+    const html = read("public/tools/" + slug + "/index.html");
+    const localized = translateHtml(html,language,new URL("https://business.nexaurenstory.com/" + language + "/tools/" + slug + "/"));
+    for (const phrase of phrases) {
+      const translated = translateText(phrase,language);
+      assert(translated !== phrase,language + " has an untranslated phrase on " + slug + ": " + phrase);
+      assert(localized.includes(translated),language + " page " + slug + " does not render its translated phrase: " + phrase);
+    }
+  }
+}
+
+
 const calculatorSource = read("public/assets/tools.js");
 const calculateStart = calculatorSource.indexOf("function calculate(form){");
 const calculateEnd = calculatorSource.indexOf("\nfunction update(form){",calculateStart);
