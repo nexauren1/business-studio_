@@ -86,7 +86,7 @@ jobs:
             STATUS="$(curl -sS -o health.json -w '%{http_code}' "$URL" || true)"
             echo "Test health check attempt $attempt: HTTP $STATUS"
             if [ "$STATUS" = "200" ]; then
-              node -e 'const h=require("./health.json"); if(h.status!=="ok"||h.database!=="connected"||h.schemaReady!==true||h.environment!=="test") throw new Error("Test Worker health check did not confirm the expected test environment."); console.log("Test Worker and test D1 are healthy.");'
+              node -e 'const h=require("./health.json"); if(h.status!=="ok"||h.database!=="connected"||h.schemaReady!==true||h.environment!=="test") throw new Error("Test Worker health check did not confirm the expected test environment."); console.log("Test Worker and test D1 are healthy."); console.log("PayPal Sandbox checkout secrets ready:",Boolean(h.paypalCheckoutReady)); console.log("PayPal webhook ID configured:",Boolean(h.paypalWebhookReady));'
               exit 0
             fi
             sleep 5
