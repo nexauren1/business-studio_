@@ -522,7 +522,8 @@ async function routeApi(request, env, url) {
       return fail("Sandbox setup is disabled.", 404, "NOT_FOUND");
     }
     const setupBody = await readJson(request);
-    const suppliedFingerprint = text(setupBody.setupTokenFingerprint, 64) || "";
+    const headerFingerprint = text(request.headers.get("x-business-studio-setup-fingerprint"), 64) || "";
+    const suppliedFingerprint = headerFingerprint || text(setupBody.setupTokenFingerprint, 64) || "";
     const expectedFingerprint = await shortSecretFingerprint(env.PAYPAL_SETUP_TOKEN);
     if (!expectedFingerprint) return fail("The setup token fingerprint is missing or malformed.", 401, "SETUP_TOKEN_FINGERPRINT_INVALID");
     if (!/^[a-f0-9]{64}$/i.test(suppliedFingerprint)) return fail("The setup token fingerprint is missing or malformed.", 401, "SETUP_TOKEN_FINGERPRINT_INVALID");
