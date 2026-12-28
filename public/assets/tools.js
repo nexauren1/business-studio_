@@ -99,6 +99,60 @@ function calculate(form){
     const tax=amount*rate/100;
     return result("Total including sales tax",fmt(amount+tax),"Sales tax: "+fmt(tax)+" · Pre-tax amount: "+fmt(amount));
   }
+
+  if(type==="pricing"){
+    const cost=value(form,"cost"),overhead=value(form,"overhead"),margin=value(form,"margin"),feeRate=value(form,"feeRate"),fixedFee=value(form,"fixedFee");
+    if(cost<0||overhead<0||fixedFee<0||margin<0||margin>=100||feeRate<0||feeRate>=100||margin+feeRate>=100)
+      return result("Check your pricing assumptions","—","Costs and fees must be non-negative, and target margin plus payment fee must be below 100%.");
+    const price=(cost+overhead+fixedFee)/(1-(margin+feeRate)/100);
+    const fee=price*feeRate/100+fixedFee,profit=price-fee-cost-overhead;
+    return result("Suggested selling price",fmt(price),"Estimated payment fee: "+fmt(fee)+" · Profit after entered costs and fees: "+fmt(profit)+" · Target margin: "+fmt(margin)+"%");
+  }
+  if(type==="cac"){
+    const spend=value(form,"marketing")+value(form,"sales"),customers=value(form,"customers");
+    if(customers<=0)return result("Enter new customers acquired","—","The customer count must be greater than zero.");
+    return result("Customer acquisition cost",fmt(spend/customers),"Combined marketing and sales spend: "+fmt(spend)+" · New customers: "+customers.toLocaleString());
+  }
+  if(type==="ltv"){
+    const purchase=value(form,"purchaseValue"),frequency=value(form,"frequency"),years=value(form,"lifespan"),margin=value(form,"grossMargin"),cac=value(form,"cac");
+    if(purchase<=0||frequency<=0||years<=0||margin<0||margin>100||cac<0)
+      return result("Check your customer assumptions","—","Purchase value, frequency and lifespan must be greater than zero. Gross margin must be 0% to 100%.");
+    const revenue=purchase*frequency*years,grossProfit=revenue*margin/100,ratio=cac>0?grossProfit/cac:null;
+    return result("Gross-profit lifetime value",fmt(grossProfit),"Estimated lifetime revenue: "+fmt(revenue)+" · Gross margin: "+fmt(margin)+"%"+(ratio===null?"":" · LTV:CAC ratio: "+fmt(ratio)+":1"));
+  }
+  if(type==="roi"){
+    const investment=value(form,"initial"),returned=value(form,"returned"),additional=value(form,"additional");
+    if(investment<=0||returned<0||additional<0)return result("Check the investment figures","—","Initial investment must be greater than zero. Other values cannot be negative.");
+    const net=returned-investment-additional,roi=net/investment*100;
+    return result("Return on investment",fmt(roi)+"%","Estimated net gain: "+fmt(net)+" · Total cost basis: "+fmt(investment+additional));
+  }
+  if(type==="reorder"){
+    const daily=value(form,"daily"),lead=value(form,"leadTime"),safety=value(form,"safetyStock");
+    if(daily<0||lead<0||safety<0)return result("Check stock inputs","—","Daily usage, lead time and safety stock cannot be negative.");
+    const demand=daily*lead,point=Math.ceil(demand+safety);
+    return result("Reorder when stock reaches",point.toLocaleString()+" units","Expected demand during lead time: "+fmt(demand)+" units · Safety stock: "+fmt(safety)+" units");
+  }
+  if(type==="cashforecast"){
+    const opening=value(form,"opening"),inflows=value(form,"inflows"),outflows=value(form,"outflows"),months=value(form,"months");
+    if(opening<0||inflows<0||outflows<0||months<1||months>24||!Number.isInteger(months))
+      return result("Check forecast inputs","—","Enter non-negative cash values and a whole forecast period between 1 and 24 months.");
+    const net=inflows-outflows,ending=opening+net*months;
+    let detail="Monthly net cash movement: "+fmt(net)+" · Projected ending cash: "+fmt(ending);
+    if(net<0){
+      const depletion=opening/Math.abs(net);
+      detail+=" · Estimated cash depletion: "+fmt(depletion)+" months";
+    } else if(net>0){
+      detail+=" · Cash increases by "+fmt(net)+" each month in this simple model";
+    }
+    return result("Projected cash after "+months+" months",fmt(ending),detail);
+  }
+  if(type==="revenue"){
+    const target=value(form,"profitTarget"),fixed=value(form,"fixed"),variable=value(form,"variableRate"),average=value(form,"averageSale");
+    if(target<0||fixed<0||variable<0||variable>=100||average<=0)
+      return result("Check your sales target inputs","—","Profit target and fixed costs cannot be negative. Variable costs must be below 100%, and average sale must be greater than zero.");
+    const contribution=1-variable/100,revenue=(target+fixed)/contribution,transactions=Math.ceil(revenue/average);
+    return result("Required revenue target",fmt(revenue),"Estimated sales required: "+transactions.toLocaleString()+" · Contribution margin: "+fmt(contribution*100)+"% · Target profit: "+fmt(target));
+  }
   return result("Result","—","Enter your figures to calculate.");
 }
 function update(form){
