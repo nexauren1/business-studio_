@@ -503,9 +503,7 @@ async function routeApi(request, env, url) {
     if (env.APP_ENV !== "test" || String(env.PAYPAL_SETUP_ENABLED || "").trim().toLowerCase() !== "true") {
       return fail("Sandbox setup is disabled.", 404, "NOT_FOUND");
     }
-    const authorization = request.headers.get("authorization") || "";
-    const match = authorization.match(/^Bearer\\s+(.+)$/i);
-    const supplied = match ? match[1].trim() : "";
+    const supplied = (request.headers.get("x-business-studio-setup-token") || "").trim();
     const expected = text(env.PAYPAL_SETUP_TOKEN, 256);
     if (!expected) return fail("The temporary setup token is not bound to the test Worker.", 503, "SETUP_TOKEN_MISSING");
     if (!supplied) return fail("The setup authorization header is missing or malformed.", 401, "SETUP_AUTH_HEADER_INVALID");
