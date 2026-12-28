@@ -133,7 +133,7 @@ assert(read("public/assets/pro-tools.js").includes("data-load-scenario") && read
 
 const calculatorSource = read("public/assets/tools.js");
 const calculateStart = calculatorSource.indexOf("function calculate(form){");
-const calculateEnd = calculatorSource.indexOf("\\nfunction update(form){",calculateStart);
+const calculateEnd = calculatorSource.indexOf("\nfunction update(form){",calculateStart);
 assert(calculateStart >= 0 && calculateEnd > calculateStart,"calculator implementation boundaries could not be identified");
 const calculatorRuntime = calculatorSource.slice(0,calculateEnd) + `
 const form = (type,values) => ({dataset:{tool:type},elements:Object.fromEntries(Object.entries(values).map(([key,value])=>[key,{value:String(value)}]))});
