@@ -87,7 +87,7 @@ assert(pricing.includes("/assets/pricing.js"),"pricing page is not connected to 
 const pricingController = read("public/assets/pricing.js");
 assert(pricingController.includes("/api/billing/subscribe") && pricingController.includes("/api/billing/confirm"),"pricing controller is missing checkout or confirmation");
 assert(pricingController.includes("/api/billing/cancel"),"pricing controller is missing cancellation");
-assert(read("public/index.html").includes("home-new-tools") && read("public/index.html").includes("JUST ADDED"),"homepage does not highlight the seven new calculators");
+assert(read("public/index.html").includes("home-new-tools") && read("public/index.html").includes("JUST ADDED"),"homepage does not highlight the nine newly added free and Pro tools");
 assert(read("public/tools/index.html").includes("new-tools-section"),"tool catalogue does not show the featured tools near the top");
 assert((read("public/tools/index.html").match(/data-access="pro"/g) || []).length === 3,"tool catalogue must identify all three Pro scenario planners");
 assert(read("public/assets/pro-tools.js").includes("/api/billing") && read("public/assets/pro-tools.js").includes("localStorage"),"Pro scenario tools must verify subscription and store scenario snapshots locally");
@@ -124,6 +124,12 @@ assert(root.includes('class="app-shell" style="visibility:hidden"'),"workspace s
 assert(/name="robots"\s+content="noindex,nofollow"/i.test(root),"private workspace entry must not be indexed");
 assert(root.includes('canonical" href="https://business.nexaurenstory.com/workspace/"'),"workspace canonical URL is incorrect");
 const app = read("public/assets/app.js");
+const previewStart = app.indexOf("function showPreview(data)");
+const previewEnd = app.indexOf("async function saveCurrentDocument", previewStart);
+const previewMarkup = app.slice(previewStart, previewEnd);
+assert(previewStart >= 0 && previewEnd > previewStart && !/Nexauren|watermark/i.test(previewMarkup),"generated document preview must not add a Nexauren watermark");
+const printStyles = read("public/assets/app.css");
+assert(printStyles.includes(".preview-sheet::before") && printStyles.includes("content:none!important"),"print stylesheet must suppress platform watermark overlays");
 assert(app.includes('window.location.replace(loginUrl())'),"unauthenticated users must be redirected to login");
 assert(app.includes('if (shell) shell.style.visibility = "visible"'),"workspace is only revealed after auth state is confirmed");
 const loginPage = read("public/login/index.html");
@@ -172,4 +178,4 @@ assert(testConfig.vars?.APP_ENV === "test","test environment variable is wrong")
 assert(testConfig.d1_databases?.[0]?.database_name === "business_test","test D1 database changed");
 for (const route of ["/workspace","/workspace/*","/login","/login/*"]) assert(testConfig.assets?.run_worker_first?.includes(route),"test Worker is missing the route " + route);
 
-console.log("Site validation passed: public homepage, pricing and billing UI, 24 SEO 33 tool pages, 4 legal pages, 40 sitemap entries, 5 languages, localization, account gate and isolated D1 targets.");
+console.log("Site validation passed: public homepage, pricing and billing UI, 33 SEO tool pages, 4 legal pages, 40 sitemap entries, 5 languages, localization, account gate and isolated D1 targets.");
