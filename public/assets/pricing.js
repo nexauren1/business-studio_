@@ -88,7 +88,7 @@ async function refreshBilling() {
     if (!data.modeReady) {
       showStatus("PayPal billing mode is not configured for this environment. Checkout is unavailable until the Worker configuration is corrected.", true);
     } else if (!data.credentialsReady || !data.planIdsReady || !data.webhookReady) {
-      showStatus("PayPal checkout is not fully configured yet. Please contact Business Studio support before starting another checkout.", true);
+      showStatus("PayPal checkout is not fully configured yet. Please contact support before starting another checkout.", true);
     }
     return data;
   } catch (error) {
