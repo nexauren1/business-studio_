@@ -4,13 +4,14 @@
   "private": true,
   "description": "Professional business document workspace",
   "scripts": {
-    "build": "node --check src/index.js && node --check src/i18n.js && node --check src/i18n-data.js && node --check public/assets/app.js && node --check public/assets/tools.js && node --check public/assets/login.js && node --check public/assets/i18n.js && node --check public/assets/analytics-consent.js && node scripts/validate-site.js",
+    "build": "node --check src/index.js && node --check src/i18n.js && node --check src/i18n-data.js && node --check public/assets/app.js && node --check public/assets/tools.js && node --check public/assets/pro-tools.js && node --check public/assets/tools-directory.js && node --check public/assets/login.js && node --check public/assets/pricing.js && node --check public/assets/i18n.js && node --check public/assets/analytics-consent.js && node scripts/validate-site.js",
     "dev:test": "wrangler dev --config wrangler.test.jsonc",
     "dev:production": "wrangler dev --config wrangler.production.jsonc",
     "deploy:test": "wrangler deploy --config wrangler.test.jsonc",
     "deploy:production": "wrangler deploy --config wrangler.production.jsonc",
     "db:migrate:test": "wrangler d1 migrations apply business_test --remote --config wrangler.test.jsonc",
-    "db:migrate:production": "wrangler d1 migrations apply business_production --remote --config wrangler.production.jsonc"
+    "db:migrate:production": "wrangler d1 migrations apply business_production --remote --config wrangler.production.jsonc",
+    "paypal:setup": "node scripts/paypal-setup.js"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

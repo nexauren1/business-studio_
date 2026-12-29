@@ -15,6 +15,7 @@ on:
       - "package.json"
       - ".github/workflows/test-business-studio-pr.yml"
       - ".github/workflows/deploy-business-studio-production.yml"
+      - ".github/workflows/production-d1-migrations.yml"
 
 permissions:
   contents: read
@@ -60,7 +61,10 @@ jobs:
               config.vars?.APP_ENV !== "test" ||
               config.d1_databases?.length !== 1 ||
               database?.database_name !== "business_test" ||
-              database?.database_id !== "2bf41fa3-2ec1-44b3-bb90-e335b1e7b642") {
+              database?.database_id !== "2bf41fa3-2ec1-44b3-bb90-e335b1e7b642" ||
+              config.vars?.PAYPAL_MODE !== "sandbox" ||
+              config.vars?.PAYPAL_SETUP_ENABLED !== "true" ||
+              !config.assets?.run_worker_first?.includes("/pricing/*")) {
             throw new Error("Refusing deployment: test Worker/database target does not match.");
           }
           if (!process.env.CLOUDFLARE_ACCOUNT_ID || !process.env.CLOUDFLARE_API_TOKEN) {
@@ -69,23 +73,138 @@ jobs:
           console.log("Confirmed target: business-studio-test / business_test.");
           NODE
 
+      - name: Apply pending migrations to test D1 only
+        run: npm run db:migrate:test
+
       - name: Deploy test Worker only
         run: npm run deploy:test
 
-      - name: Verify test Worker and D1
+      - name: Create PayPal Sandbox product, plans and webhook
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup_paypal_setup_token() {
+            status="$(curl --silent --show-error --request DELETE \
+              --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              --output "$RUNNER_TEMP/paypal-token-delete.json" \
+              --write-out "%{http_code}" \
+              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/business-studio-test/secrets/PAYPAL_SETUP_TOKEN" || true)"
+            case "$status" in
+              200|204) echo "Temporary PayPal setup token deleted." ;;
+              404) echo "Temporary PayPal setup token was already absent." ;;
+              *) echo "Warning: temporary PayPal setup token cleanup returned HTTP $status." ;;
+            esac
+            rm -f "$RUNNER_TEMP/paypal-token-delete.json" "$RUNNER_TEMP/paypal-setup-result.json" "$RUNNER_TEMP/paypal-resource-secrets.json" "$RUNNER_TEMP/paypal-setup-body.json" "$RUNNER_TEMP/paypal-setup-fingerprint.txt"
+          }
+          trap cleanup_paypal_setup_token EXIT
+          PREFLIGHT_STATUS="$(curl --silent --show-error --request POST \
+            --header "Content-Type: application/json" \
+            --data '{"setupTokenFingerprint":"invalid"}' \
+            --output "$RUNNER_TEMP/paypal-preflight.json" \
+            --write-out "%{http_code}" \
+            "https://business-studio-test.nexaurenstore.workers.dev/api/admin/paypal/sandbox-setup")"
+          PREFLIGHT_CODE="$(node -e 'const r=require(process.env.RUNNER_TEMP+"/paypal-preflight.json"); process.stdout.write(r.code||"UNKNOWN")')"
+          if [ "$PREFLIGHT_STATUS" != "401" ] || { [ "$PREFLIGHT_CODE" != "SETUP_TOKEN_FINGERPRINT_INVALID" ] && [ "$PREFLIGHT_CODE" != "SETUP_TOKEN_MISSING" ]; }; then
+            cat "$RUNNER_TEMP/paypal-preflight.json"
+            echo "The active test Worker is not serving the protected SHA-256 setup endpoint expected by this commit."
+            exit 1
+          fi
+          echo "Test Worker is serving the expected SHA-256 setup endpoint."
+
+          SETUP_TOKEN="$(openssl rand -hex 32)"
+          echo "::add-mask::$SETUP_TOKEN"
+          printf '%s' "$SETUP_TOKEN" | npx wrangler secret put PAYPAL_SETUP_TOKEN --config wrangler.test.jsonc
+
+          TOKEN_READY="false"
+          for attempt in {1..12}; do
+            curl --fail --silent --show-error \
+              "https://business-studio-test.nexaurenstore.workers.dev/api/health" \
+              --output "$RUNNER_TEMP/paypal-health.json"
+            TOKEN_READY="$(node -e 'const h=require(process.env.RUNNER_TEMP+"/paypal-health.json"); process.stdout.write(h.paypalSetupTokenReady===true?"true":"false")')"
+            echo "Temporary PayPal token version check $attempt: $TOKEN_READY"
+            if [ "$TOKEN_READY" = "true" ]; then break; fi
+            sleep 5
+          done
+          if [ "$TOKEN_READY" != "true" ]; then
+            cat "$RUNNER_TEMP/paypal-health.json"
+            throw_error="Cloudflare did not activate the exact temporary PayPal setup token version."
+            echo "$throw_error"
+            exit 1
+          fi
+          echo "Exact temporary PayPal setup token version is active on the test Worker."
+
+          SETUP_TOKEN_FINGERPRINT="$(printf '%s' "$SETUP_TOKEN" | sha256sum | cut -d ' ' -f1)"
+          node -e 'const f=process.argv[1]||""; if(!/^[a-f0-9]{64}$/.test(f)) throw new Error("PayPal setup fingerprint is not a 64-character SHA-256 digest."); console.log("PayPal setup fingerprint validated:", f.length, "hex characters.");' "$SETUP_TOKEN_FINGERPRINT"
+          printf '%s' "$SETUP_TOKEN_FINGERPRINT" > "$RUNNER_TEMP/paypal-setup-fingerprint.txt"
+          SETUP_COMPLETE="false"
+          for attempt in {1..12}; do
+            HTTP_STATUS="$(curl --silent --show-error --request POST \
+              --header "Content-Type: application/json" \
+              --header "Accept: application/json" \
+              --header "x-business-studio-setup-fingerprint: $(cat "$RUNNER_TEMP/paypal-setup-fingerprint.txt")" \
+              --data '{}' \
+              --output "$RUNNER_TEMP/paypal-setup-result.json" \
+              --write-out "%{http_code}" \
+              "https://business-studio-test.nexaurenstore.workers.dev/api/admin/paypal/sandbox-setup")"
+            if [ "$HTTP_STATUS" = "200" ]; then
+              SETUP_COMPLETE="true"
+              break
+            fi
+            ERROR_CODE="$(node -e 'const r=require(process.env.RUNNER_TEMP+"/paypal-setup-result.json"); process.stdout.write(r.code||"UNKNOWN")')"
+            echo "PayPal setup authentication/activation attempt $attempt returned $ERROR_CODE."
+            if [ "$ERROR_CODE" != "SETUP_TOKEN_FINGERPRINT_MISMATCH" ]; then
+              cat "$RUNNER_TEMP/paypal-setup-result.json"
+              echo "PayPal Sandbox setup endpoint returned HTTP $HTTP_STATUS."
+              exit 1
+            fi
+            sleep 5
+          done
+          if [ "$SETUP_COMPLETE" != "true" ]; then
+            cat "$RUNNER_TEMP/paypal-setup-result.json"
+            echo "The test Worker did not activate the exact PayPal setup secret version."
+            exit 1
+          fi
+                    PAYLOAD="$(cat "$RUNNER_TEMP/paypal-setup-result.json")"
+
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const result = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/paypal-setup-result.json", "utf8"));
+          if (result.status !== "completed" || !result.proPlanId || !result.businessPlanId || !result.webhookId) {
+            throw new Error("PayPal Sandbox provisioning did not return all required resource IDs.");
+          }
+          const secrets = {
+            PAYPAL_PRO_PLAN_ID: result.proPlanId,
+            PAYPAL_BUSINESS_PLAN_ID: result.businessPlanId,
+            PAYPAL_WEBHOOK_ID: result.webhookId
+          };
+          fs.writeFileSync(process.env.RUNNER_TEMP + "/paypal-resource-secrets.json", JSON.stringify(secrets), { mode: 0o600 });
+          console.log("PayPal Sandbox product, Pro plan, Business plan and webhook were provisioned.");
+          console.log("Pro plan ID present:", Boolean(secrets.PAYPAL_PRO_PLAN_ID));
+          console.log("Business plan ID present:", Boolean(secrets.PAYPAL_BUSINESS_PLAN_ID));
+          console.log("Webhook ID present:", Boolean(secrets.PAYPAL_WEBHOOK_ID));
+          NODE
+
+          npx wrangler secret bulk "$RUNNER_TEMP/paypal-resource-secrets.json" --config wrangler.test.jsonc
+          rm -f "$RUNNER_TEMP/paypal-setup-result.json" "$RUNNER_TEMP/paypal-resource-secrets.json"
+
+      - name: Verify test Worker, D1 and PayPal Sandbox
         shell: bash
         run: |
           set -euo pipefail
           URL="https://business-studio-test.nexaurenstore.workers.dev/api/health"
+          READY="false"
           for attempt in {1..12}; do
             STATUS="$(curl -sS -o health.json -w '%{http_code}' "$URL" || true)"
             echo "Test health check attempt $attempt: HTTP $STATUS"
             if [ "$STATUS" = "200" ]; then
-              node -e 'const h=require("./health.json"); if(h.status!=="ok"||h.database!=="connected"||h.schemaReady!==true||h.environment!=="test") throw new Error("Test Worker health check did not confirm the expected test environment."); console.log("Test Worker and test D1 are healthy.");'
-              exit 0
+              READY="$(node -e 'const h=require("./health.json"); const ok=h.status==="ok"&&h.database==="connected"&&h.schemaReady===true&&h.environment==="test"&&h.paypalModeReady===true&&h.paypalCredentialsReady===true&&h.paypalPlanIdsReady===true&&h.paypalCheckoutReady===true&&h.paypalWebhookReady===true; process.stdout.write(ok?"true":"false")')"
+              if [ "$READY" = "true" ]; then
+                node -e 'const h=require("./health.json"); console.log("Test Worker and test D1 are healthy."); console.log("PayPal Sandbox mode:",Boolean(h.paypalModeReady)); console.log("PayPal REST credentials:",Boolean(h.paypalCredentialsReady)); console.log("PayPal plan IDs:",Boolean(h.paypalPlanIdsReady)); console.log("PayPal checkout:",Boolean(h.paypalCheckoutReady)); console.log("PayPal webhook:",Boolean(h.paypalWebhookReady));'
+                exit 0
+              fi
             fi
             sleep 5
           done
           cat health.json || true
-          echo "Test Worker health check failed."
+          echo "Test Worker, D1 or PayPal Sandbox readiness checks did not pass."
           exit 1

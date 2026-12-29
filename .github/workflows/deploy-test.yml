@@ -54,7 +54,8 @@ jobs:
           if (config.name !== "business-studio-test" ||
               config.vars?.APP_ENV !== "test" ||
               database?.database_name !== "business_test" ||
-              database?.database_id !== "2bf41fa3-2ec1-44b3-bb90-e335b1e7b642") {
+              database?.database_id !== "2bf41fa3-2ec1-44b3-bb90-e335b1e7b642" ||
+              config.vars?.PAYPAL_MODE !== "sandbox") {
             throw new Error("Refusing deployment: test target does not match.");
           }
           if (!process.env.CLOUDFLARE_ACCOUNT_ID || !process.env.CLOUDFLARE_API_TOKEN) {
@@ -62,6 +63,9 @@ jobs:
           }
           console.log("Confirmed deployment target: business-studio-test / business_test.");
           NODE
+
+      - name: Apply pending migrations to test D1 only
+        run: npm run db:migrate:test
 
       - name: Deploy test Worker
         run: npm run deploy:test

@@ -72,7 +72,7 @@ The Worker adds the consent interface to the public homepage, tool pages and leg
 - `/workspace/` contains the private document workspace and requires a Firebase-authenticated session.
 - `/login/` is the sign-in/create-account route. Successful sign-in redirects to `/workspace/`.
 - The workspace and login routes send `X-Robots-Tag: noindex, nofollow`; they are not included in the XML sitemap.
-- The sitemap contains the public homepage, tools directory, 17 individual tool pages and four legal pages, with five-language alternates.
+- The sitemap contains the public homepage, tools directory, 37 individual tool pages and four legal pages, with five-language alternates.
 
 ## D1 migrations
 

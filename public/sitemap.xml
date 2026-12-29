@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://business.nexaurenstory.com/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/" />
@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/" />
@@ -21,8 +21,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/" />
   </url>
   <url>
+    <loc>https://business.nexaurenstory.com/pricing/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/pricing/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/pricing/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/pricing/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/pricing/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/pricing/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/pricing/" />
+  </url>
+  <url>
     <loc>https://business.nexaurenstory.com/tools/free-invoice-generator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/free-invoice-generator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/free-invoice-generator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/free-invoice-generator/" />
@@ -32,7 +42,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/free-quote-generator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/free-quote-generator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/free-quote-generator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/free-quote-generator/" />
@@ -42,7 +52,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/free-receipt-generator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/free-receipt-generator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/free-receipt-generator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/free-receipt-generator/" />
@@ -52,7 +62,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/profit-margin-calculator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/profit-margin-calculator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/profit-margin-calculator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/profit-margin-calculator/" />
@@ -62,7 +72,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/markup-calculator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/markup-calculator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/markup-calculator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/markup-calculator/" />
@@ -72,7 +82,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/break-even-calculator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/break-even-calculator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/break-even-calculator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/break-even-calculator/" />
@@ -82,7 +92,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/vat-calculator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/vat-calculator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/vat-calculator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/vat-calculator/" />
@@ -92,7 +102,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/hourly-rate-calculator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/hourly-rate-calculator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/hourly-rate-calculator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/hourly-rate-calculator/" />
@@ -102,7 +112,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/discount-calculator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/discount-calculator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/discount-calculator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/discount-calculator/" />
@@ -112,7 +122,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/commission-calculator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/commission-calculator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/commission-calculator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/commission-calculator/" />
@@ -122,7 +132,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/loan-payment-calculator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/loan-payment-calculator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/loan-payment-calculator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/loan-payment-calculator/" />
@@ -132,7 +142,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/cash-runway-calculator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/cash-runway-calculator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/cash-runway-calculator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/cash-runway-calculator/" />
@@ -142,7 +152,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/sales-growth-calculator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/sales-growth-calculator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/sales-growth-calculator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/sales-growth-calculator/" />
@@ -152,7 +162,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/inventory-turnover-calculator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/inventory-turnover-calculator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/inventory-turnover-calculator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/inventory-turnover-calculator/" />
@@ -162,7 +172,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/net-profit-calculator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/net-profit-calculator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/net-profit-calculator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/net-profit-calculator/" />
@@ -172,7 +182,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/unit-cost-calculator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/unit-cost-calculator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/unit-cost-calculator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/unit-cost-calculator/" />
@@ -182,7 +192,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/tools/sales-tax-calculator/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/sales-tax-calculator/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/sales-tax-calculator/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/sales-tax-calculator/" />
@@ -191,8 +201,168 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/sales-tax-calculator/" />
   </url>
   <url>
+    <loc>https://business.nexaurenstory.com/tools/product-pricing-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/product-pricing-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/product-pricing-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/product-pricing-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/product-pricing-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/product-pricing-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/product-pricing-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/customer-acquisition-cost-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/customer-acquisition-cost-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/customer-acquisition-cost-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/customer-acquisition-cost-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/customer-acquisition-cost-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/customer-acquisition-cost-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/customer-acquisition-cost-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/customer-lifetime-value-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/customer-lifetime-value-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/customer-lifetime-value-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/customer-lifetime-value-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/customer-lifetime-value-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/customer-lifetime-value-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/customer-lifetime-value-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/return-on-investment-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/return-on-investment-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/return-on-investment-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/return-on-investment-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/return-on-investment-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/return-on-investment-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/return-on-investment-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/inventory-reorder-point-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/inventory-reorder-point-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/inventory-reorder-point-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/inventory-reorder-point-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/inventory-reorder-point-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/inventory-reorder-point-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/inventory-reorder-point-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/cash-flow-forecast-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/cash-flow-forecast-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/cash-flow-forecast-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/cash-flow-forecast-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/cash-flow-forecast-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/cash-flow-forecast-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/cash-flow-forecast-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/revenue-target-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/revenue-target-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/revenue-target-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/revenue-target-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/revenue-target-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/revenue-target-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/revenue-target-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/contribution-margin-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/contribution-margin-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/contribution-margin-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/contribution-margin-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/contribution-margin-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/contribution-margin-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/contribution-margin-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/cash-conversion-cycle-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/cash-conversion-cycle-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/cash-conversion-cycle-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/cash-conversion-cycle-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/cash-conversion-cycle-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/cash-conversion-cycle-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/cash-conversion-cycle-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/inventory-carrying-cost-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/inventory-carrying-cost-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/inventory-carrying-cost-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/inventory-carrying-cost-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/inventory-carrying-cost-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/inventory-carrying-cost-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/inventory-carrying-cost-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/operating-expense-ratio-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/operating-expense-ratio-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/operating-expense-ratio-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/operating-expense-ratio-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/operating-expense-ratio-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/operating-expense-ratio-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/operating-expense-ratio-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/days-sales-outstanding-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/days-sales-outstanding-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/days-sales-outstanding-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/days-sales-outstanding-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/days-sales-outstanding-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/days-sales-outstanding-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/days-sales-outstanding-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/project-profitability-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/project-profitability-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/project-profitability-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/project-profitability-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/project-profitability-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/project-profitability-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/project-profitability-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/pricing-scenario-planner/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/pricing-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/pricing-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/pricing-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/pricing-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/pricing-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/pricing-scenario-planner/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/break-even-scenario-planner/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/break-even-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/break-even-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/break-even-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/break-even-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/break-even-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/break-even-scenario-planner/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/cash-flow-scenario-planner/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/cash-flow-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/cash-flow-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/cash-flow-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/cash-flow-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/cash-flow-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/cash-flow-scenario-planner/" />
+  </url>
+  <url>
     <loc>https://business.nexaurenstory.com/legal/privacy-policy/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/legal/privacy-policy/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/legal/privacy-policy/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/legal/privacy-policy/" />
@@ -202,7 +372,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/legal/terms-of-use/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/legal/terms-of-use/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/legal/terms-of-use/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/legal/terms-of-use/" />
@@ -212,7 +382,7 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/legal/cookie-policy/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/legal/cookie-policy/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/legal/cookie-policy/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/legal/cookie-policy/" />
@@ -222,12 +392,52 @@
   </url>
   <url>
     <loc>https://business.nexaurenstory.com/legal/disclaimer/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/legal/disclaimer/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/legal/disclaimer/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/legal/disclaimer/" />
     <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/legal/disclaimer/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/legal/disclaimer/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/legal/disclaimer/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/average-order-value-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/average-order-value-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/average-order-value-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/average-order-value-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/average-order-value-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/average-order-value-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/average-order-value-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/customer-churn-rate-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/customer-churn-rate-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/customer-churn-rate-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/customer-churn-rate-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/customer-churn-rate-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/customer-churn-rate-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/customer-churn-rate-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/payment-processing-fee-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/payment-processing-fee-calculator/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/payment-processing-fee-calculator/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/payment-processing-fee-calculator/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/payment-processing-fee-calculator/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/payment-processing-fee-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/payment-processing-fee-calculator/" />
+  </url>
+  <url>
+    <loc>https://business.nexaurenstory.com/tools/customer-retention-scenario-planner/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://business.nexaurenstory.com/tools/customer-retention-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://business.nexaurenstory.com/pt/tools/customer-retention-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://business.nexaurenstory.com/es/tools/customer-retention-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://business.nexaurenstory.com/fr/tools/customer-retention-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://business.nexaurenstory.com/zh/tools/customer-retention-scenario-planner/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://business.nexaurenstory.com/tools/customer-retention-scenario-planner/" />
   </url>
 </urlset>
