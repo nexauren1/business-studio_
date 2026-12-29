@@ -199,6 +199,7 @@ assert(testConfigForBilling.vars?.PAYPAL_SETUP_ENABLED === "true","PayPal Sandbo
 assert(!testConfigForBilling.triggers?.crons?.length,"PayPal setup must not consume an account cron trigger");
 assert(backend.includes("/api/admin/paypal/sandbox-setup") && backend.includes("PAYPAL_SETUP_TOKEN") && backend.includes("runPaypalSandboxSetup(env)"),"authenticated PayPal Sandbox setup endpoint is missing");
 assert(backend.includes("shortSecretFingerprint") && backend.includes("setupTokenFingerprint") && backend.includes("x-business-studio-setup-fingerprint"),"temporary PayPal setup token SHA-256 proof is missing");
+assert(backend.includes("SETUP_TOKEN_NOT_ACTIVE") && backend.includes("SETUP_FINGERPRINT_MALFORMED"),"PayPal Live provisioning diagnostics do not distinguish token activation from fingerprint formatting");
 assert(backend.includes("/v1/catalogs/products") && backend.includes("/v1/billing/plans") && backend.includes("/v1/notifications/webhooks"),"PayPal product, subscription plans or webhook creation is missing");
 assert(backend.includes("BILLING.SUBSCRIPTION.ACTIVATED") && backend.includes("PAYMENT.SALE.COMPLETED"),"PayPal webhook event subscriptions are incomplete");
 assert(read("migrations/0004_paypal_sandbox_setup.sql").includes("paypal_sandbox_setup"),"PayPal setup state migration is missing");
