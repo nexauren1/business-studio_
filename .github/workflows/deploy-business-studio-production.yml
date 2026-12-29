@@ -178,14 +178,19 @@ jobs:
         run: |
           set -euo pipefail
           URL="https://business.nexaurenstory.com/api/health"
+          READY="false"
           for attempt in {1..12}; do
             STATUS="$(curl -sS -o health.json -w '%{http_code}' "$URL" || true)"
             echo "Production health check attempt $attempt: HTTP $STATUS"
             if [ "$STATUS" = "200" ]; then
-              node -e 'const h=require("./health.json"); if(h.status!=="ok"||h.database!=="connected"||h.schemaReady!==true||h.environment!=="production"||h.paypalModeReady!==true||h.paypalCredentialsReady!==true||h.paypalPlanIdsReady!==true||h.paypalCheckoutReady!==true||h.paypalWebhookReady!==true||h.paypalSetupTokenReady!==false) throw new Error("Production Worker, D1 or PayPal Live readiness check failed."); console.log("Production Worker, production D1 and PayPal Live are healthy.");'
-              break
+              READY="$(node -e 'try{const h=require("./health.json");const ok=h.status==="ok"&&h.database==="connected"&&h.schemaReady===true&&h.environment==="production"&&h.paypalModeReady===true&&h.paypalCredentialsReady===true&&h.paypalPlanIdsReady===true&&h.paypalCheckoutReady===true&&h.paypalWebhookReady===true&&h.paypalSetupTokenReady===false;process.stdout.write(ok?"true":"false")}catch{process.stdout.write("false")}')"
+              if [ "$READY" = "true" ]; then
+                echo "Production Worker, production D1 and PayPal Live are healthy."
+                break
+              fi
+              echo "Production health endpoint is responding, waiting for all PayPal Live readiness flags to propagate."
             fi
-            if [ "$attempt" = "12" ]; then cat health.json || true; echo "Production health check failed."; exit 1; fi
+            if [ "$attempt" = "12" ]; then cat health.json || true; echo "Production health or PayPal Live readiness check failed."; exit 1; fi
             sleep 5
           done
 
