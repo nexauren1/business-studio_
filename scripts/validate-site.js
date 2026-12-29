@@ -28,6 +28,34 @@ for (const language of languages.slice(1)) {
     "Free Customer Churn Rate Calculator",
     "Free Payment Processing Fee Calculator",
     "Pro Customer Retention Scenario Planner",
+    "Sign in to manage your Business Studio plan.",
+    "The billing request could not be completed.",
+    "Starter plan",
+    "Pro plan",
+    "Business plan",
+    "Next billing date:",
+    "Your PayPal subscription is active.",
+    "Monthly billing in USD.",
+    "PayPal has received your approval. Business Studio is checking activation; paid features appear after the status becomes ACTIVE.",
+    "PayPal approval is pending. Complete the approval step to activate the paid plan.",
+    "Your PayPal subscription is suspended. Check your PayPal account for the reason.",
+    "The latest subscription payment failed. Check your PayPal account before trying again.",
+    "The previous paid subscription is cancelled. You are on Starter.",
+    "Sign in to see the plan linked to your account.",
+    "Your free plan includes all 33 public tools and the Starter workspace limits.",
+    "PayPal billing mode is not configured for this environment. Checkout is unavailable until the Worker configuration is corrected.",
+    "PayPal checkout is not fully configured yet. Please contact Business Studio support before starting another checkout.",
+    "The PayPal approval was cancelled. No paid plan was activated.",
+    "Your PayPal return is ready to be checked. Sign in to the same Business Studio account used before checkout; the approval will then be matched to your account.",
+    "Confirming your PayPal subscription with the Business Studio account…",
+    "Your pending approval has not been deleted. Refresh this page or open Plans & Billing to retry the check.",
+    "Checking…",
+    "Refresh plan status",
+    "Connecting to PayPal…",
+    "Cancel your Business Studio subscription through PayPal?",
+    "Your subscription cancellation was submitted to PayPal.",
+    "Cancelling…",
+    "Cancel subscription",
     "Checkout opens securely on PayPal. The test site uses Sandbox; production uses PayPal Live.",
     "Scenario snapshots are stored in this browser, not synced to cloud storage. Available capacity depends on browser storage. Test checkouts use PayPal Sandbox and do not collect real payments; production checkouts use PayPal Live and charge only after buyer approval.",
     "The amount and renewal details are shown during PayPal approval. Test checkouts use PayPal Sandbox; production checkouts use PayPal Live."
@@ -183,6 +211,8 @@ assert(calculatorResults.invalidRetention.main === "—","Customer Retention for
 
 
 const backend = read("src/index.js");
+const pricingScript = read("public/assets/pricing.js");
+assert(pricingScript.includes("all 33 public tools") && pricingScript.includes("PayPal billing mode is not configured for this environment"),"Pricing billing UI contains stale tool counts or test-only mode messaging");
 const pricingPage = read("public/pricing/index.html");
 assert(pricingPage.includes('property="og:description" content="Start free with 33 business tools.'),"Pricing Open Graph description has a stale free-tool count");
 assert(!pricingPage.includes("30 business tools"),"Pricing metadata still advertises the stale 30-tool count");
