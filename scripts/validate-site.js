@@ -3,16 +3,16 @@ import path from "node:path";
 import { runInNewContext } from "node:vm";
 import { dictionaries, wordMaps, supportedLanguages } from "../src/i18n-data.js";
 import { getLocalePath, translateHtml, translateText } from "../src/i18n.js";
+
+const fail = message => { throw new Error("Site validation failed: " + message); };
+const assert = (condition,message) => { if (!condition) fail(message); };
+const read = file => fs.readFileSync(new URL("../" + file, import.meta.url),"utf8");
+
 assert(translateText("SIDE-BY-SIDE","pt") === "COMPARAÇÃO LADO A LADO","Portuguese translated phrases must not be retranslated by the word map");
 assert(translateText("Questions, answered.","es") === "Respuestas a tus preguntas.","Spanish translated phrases must preserve the correct preposition");
 for (const language of ["pt","es","fr","zh"]) {
   assert(translateText("Start free with 33 business tools. Pro adds advanced pricing, break-even and cash-flow scenario planners.",language) !== "Start free with 33 business tools. Pro adds advanced pricing, break-even and cash-flow scenario planners.",language + " pricing SEO description is not translated");
 }
-
-
-const fail = message => { throw new Error("Site validation failed: " + message); };
-const assert = (condition,message) => { if (!condition) fail(message); };
-const read = file => fs.readFileSync(new URL("../" + file, import.meta.url),"utf8");
 
 const languages = ["en","pt","es","fr","zh"];
 assert(JSON.stringify(supportedLanguages) === JSON.stringify(languages),"expected exactly five supported languages");
