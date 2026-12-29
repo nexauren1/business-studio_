@@ -42,7 +42,7 @@ for (const language of languages.slice(1)) {
     "Sign in to see the plan linked to your account.",
     "Your free plan includes all 33 public tools and the Starter workspace limits.",
     "PayPal billing mode is not configured for this environment. Checkout is unavailable until the Worker configuration is corrected.",
-    "PayPal checkout is not fully configured yet. Please contact Business Studio support before starting another checkout.",
+    "PayPal checkout is not fully configured yet. Please contact support before starting another checkout.",
     "The PayPal approval was cancelled. No paid plan was activated.",
     "Your pending approval has not been deleted. Refresh this page or open Plans & Billing to retry the check.",
     "Checking…",
