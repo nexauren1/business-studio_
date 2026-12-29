@@ -27,7 +27,10 @@ for (const language of languages.slice(1)) {
     "Free Average Order Value Calculator",
     "Free Customer Churn Rate Calculator",
     "Free Payment Processing Fee Calculator",
-    "Pro Customer Retention Scenario Planner"
+    "Pro Customer Retention Scenario Planner",
+    "Checkout opens securely on PayPal. The test site uses Sandbox; production uses PayPal Live.",
+    "Scenario snapshots are stored in this browser, not synced to cloud storage. Available capacity depends on browser storage. Test checkouts use PayPal Sandbox and do not collect real payments; production checkouts use PayPal Live and charge only after buyer approval.",
+    "The amount and renewal details are shown during PayPal approval. Test checkouts use PayPal Sandbox; production checkouts use PayPal Live."
   ]) {
     assert(translateText(phrase,language) !== phrase,language + " has no translation for " + phrase);
   }
@@ -232,6 +235,7 @@ assert(loginScript.includes("signInWithEmailAndPassword") && loginScript.include
 
 const worker = read("src/index.js");
 assert(worker.includes("function paypalModeMatchesEnvironment(env)") && worker.includes("https://api-m.paypal.com") && worker.includes("https://api-m.sandbox.paypal.com"),"PayPal Live/Sandbox environment separation is missing");
+assert(pricingPage.includes("production uses PayPal Live") && pricingPage.includes("Test checkouts use PayPal Sandbox") && pricingPage.includes("production checkouts use PayPal Live"),"Pricing page still contains test-only PayPal Sandbox billing copy");
 assert(worker.includes('path === "/api/admin/paypal/live-setup"') && worker.includes("runPaypalLiveSetup(env)"),"Protected PayPal Live provisioning route is missing");
 assert(worker.includes("injectEcosystemNavigation(html, locale)"),"shared Nexauren navigation is not injected into HTML pages");
 for (const domain of ["nexaurenstory.com","tools.nexaurenstory.com","business.nexaurenstory.com","artist.nexaurenstory.com","discover.nexaurenstory.com","marketplace.nexaurenstory.com","pt.nexaurenstory.com","en.nexaurenstory.com"]) {
