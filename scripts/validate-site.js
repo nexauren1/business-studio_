@@ -220,6 +220,18 @@ const backend = read("src/index.js");
 const pricingScript = read("public/assets/pricing.js");
 assert(pricingScript.includes("all 33 public tools") && pricingScript.includes("PayPal billing mode is not configured for this environment"),"Pricing billing UI contains stale tool counts or test-only mode messaging");
 const pricingPage = read("public/pricing/index.html");
+const pricingLocalePhrases = [
+  "Start with what you need.",
+  "Scale when you're ready.",
+  "Use all 33 public business tools for free. Upgrade to Pro for advanced pricing, break-even and cash-flow planners, or choose Business for no fixed per-planner scenario cap in this browser (storage capacity applies) and portable records.",
+  "What can I use the tools for free?"
+];
+for (const language of ["pt","es","fr","zh"]) {
+  for (const phrase of pricingLocalePhrases) {
+    assert(translateText(phrase,language) !== phrase,language + " pricing page has no translation for " + phrase);
+  }
+}
+
 assert(pricingPage.includes('property="og:description" content="Start free with 33 business tools.'),"Pricing Open Graph description has a stale free-tool count");
 assert(!pricingPage.includes("30 business tools"),"Pricing metadata still advertises the stale 30-tool count");
 assert(backend.includes("/api/paypal/webhook") && backend.includes("verify-webhook-signature"),"PayPal webhook signature verification is missing");
