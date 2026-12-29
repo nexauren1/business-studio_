@@ -546,7 +546,7 @@ async function runPaypalLiveSetup(env) {
     proPlanId = await ensurePlan(proPlanId, "pro", "Business Studio Pro", "4.99", requestBase + "-pro-plan");
     businessPlanId = await ensurePlan(businessPlanId, "business", "Business Studio Business", "9.99", requestBase + "-business-plan");
     const webhookUrl = "https://business.nexaurenstory.com/api/paypal/webhook";
-    const listing = await paypalApi(env, "/v1/notifications/webhooks?page_size=100&page=1");
+    const listing = await paypalApi(env, "/v1/notifications/webhooks?page_size=20&page=1");
     let webhook = (Array.isArray(listing.webhooks) ? listing.webhooks : []).find(item => item.url === webhookUrl);
     if (!webhook) {
       webhook = await paypalApi(env, "/v1/notifications/webhooks", "POST", {
