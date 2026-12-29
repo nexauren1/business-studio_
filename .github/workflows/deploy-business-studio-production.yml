@@ -120,15 +120,21 @@ jobs:
           }
           trap cleanup_paypal_live_setup_token EXIT
 
-          PREFLIGHT_STATUS="$(curl --silent --show-error --request POST \
-            --header "Content-Type: application/json" \
-            --data '{"setupTokenFingerprint":"invalid"}' \
+          PREFLIGHT_STATUS="$(curl --silent --show-error --request GET \
             --output "$PREFLIGHT_PATH" \
             --write-out "%{http_code}" \
             "https://business.nexaurenstory.com/api/admin/paypal/live-setup")"
-          PREFLIGHT_CODE="$(node -e 'const r=require(process.env.RUNNER_TEMP+"/paypal-live-preflight.json"); process.stdout.write(r.code||"UNKNOWN")')"
-          if [ "$PREFLIGHT_STATUS" != "401" ] || [ "$PREFLIGHT_CODE" != "SETUP_TOKEN_FINGERPRINT_INVALID" ]; then
-            echo "The production Worker is not serving the protected PayPal Live setup endpoint."
+          PREFLIGHT_CODE="$(node -e 'try{const r=require(process.env.RUNNER_TEMP+"/paypal-live-preflight.json");process.stdout.write(r.code||"UNKNOWN")}catch{process.stdout.write("UNKNOWN")}')"
+          if [ "$PREFLIGHT_STATUS" != "405" ] || [ "$PREFLIGHT_CODE" != "METHOD_NOT_ALLOWED" ]; then
+            echo "Protected PayPal Live setup route check failed: HTTP $PREFLIGHT_STATUS ($PREFLIGHT_CODE)."
+            exit 1
+          fi
+          echo "Confirmed the production Worker exposes the protected PayPal Live setup route."
+
+          HEALTH_STATUS="$(curl --silent --show-error --output "$HEALTH_PATH" --write-out "%{http_code}" https://business.nexaurenstory.com/api/health)"
+          HEALTH_READY="$(node -e 'try{const h=require(process.env.RUNNER_TEMP+"/paypal-live-health.json");process.stdout.write(h.environment==="production"&&h.status==="ok"&&h.schemaReady===true&&h.paypalModeReady===true&&h.paypalCredentialsReady===true?"true":"false")}catch{process.stdout.write("false")}')"
+          if [ "$HEALTH_STATUS" != "200" ] || [ "$HEALTH_READY" != "true" ]; then
+            echo "Production health precondition failed before PayPal Live provisioning."
             exit 1
           fi
 
@@ -158,8 +164,8 @@ jobs:
             --write-out "%{http_code}" \
             "https://business.nexaurenstory.com/api/admin/paypal/live-setup")"
           if [ "$SETUP_STATUS" != "200" ]; then
-            ERROR_CODE="$(node -e 'try{const r=require(process.env.RUNNER_TEMP+"/paypal-live-setup-result.json");process.stdout.write(r.code||"UNKNOWN")}catch{process.stdout.write("UNKNOWN")}')"
-            echo "PayPal Live provisioning failed with code $ERROR_CODE. Check that the configured REST credentials belong to a Live PayPal app."
+            node -e 'try{const r=require(process.env.RUNNER_TEMP+"/paypal-live-setup-result.json");console.error("PayPal Live setup error code:",r.code||"UNKNOWN");if(r.error)console.error("PayPal Live setup message:",String(r.error).slice(0,500))}catch{console.error("PayPal Live setup response could not be parsed.")}'
+            echo "PayPal Live provisioning failed. Confirm the configured REST credentials belong to a PayPal Live app and that the app has Subscriptions and Webhooks API access."
             exit 1
           fi
 

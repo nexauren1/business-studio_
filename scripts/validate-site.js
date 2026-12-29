@@ -180,7 +180,12 @@ assert(calculatorResults.invalidRetention.main === "—","Customer Retention for
 
 
 const backend = read("src/index.js");
+const pricingPage = read("public/pricing/index.html");
+assert(pricingPage.includes('property="og:description" content="Start free with 33 business tools.'),"Pricing Open Graph description has a stale free-tool count");
+assert(!pricingPage.includes("30 business tools"),"Pricing metadata still advertises the stale 30-tool count");
 assert(backend.includes("/api/paypal/webhook") && backend.includes("verify-webhook-signature"),"PayPal webhook signature verification is missing");
+assert(backend.includes("verificationEnvelope.slice(0, -1)") && backend.includes("rawEvent") && backend.includes("rawJsonBody"),"PayPal webhook verification must preserve the original event body");
+assert(backend.includes("AND changes()=1"),"duplicate PayPal webhook events must not reapply subscription updates");
 assert(backend.includes("/api/billing/subscribe") && backend.includes("/api/billing/confirm") && backend.includes("/api/billing/cancel"),"PayPal subscription lifecycle endpoints are incomplete");
 assert(backend.includes("STARTER_CLIENT_LIMIT") && backend.includes("STARTER_DOCUMENT_LIMIT") && backend.includes("STARTER_BUSINESS_LIMIT"),"Starter limits are not enforced by the server");
 assert(backend.includes("/api/exports/clients.csv") && backend.includes("/api/exports/documents.csv") && backend.includes("BUSINESS_PLAN_REQUIRED"),"Business CSV exports are not plan-gated");

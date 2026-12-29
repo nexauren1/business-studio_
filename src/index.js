@@ -280,7 +280,7 @@ async function paypalAccessToken(env) {
   return payload.access_token;
 }
 
-async function paypalApi(env, path, method = "GET", body = null, requestId = null) {
+async function paypalApi(env, path, method = "GET", body = null, requestId = null, rawJsonBody = false) {
   const token = await paypalAccessToken(env);
   const headers = { authorization: "Bearer " + token, accept: "application/json" };
   if (body !== null) headers["content-type"] = "application/json";
@@ -288,7 +288,7 @@ async function paypalApi(env, path, method = "GET", body = null, requestId = nul
   const response = await fetch(paypalApiBase(env) + path, {
     method,
     headers,
-    body: body === null ? undefined : JSON.stringify(body)
+    body: body === null ? undefined : (rawJsonBody ? String(body) : JSON.stringify(body))
   });
   const raw = await response.text();
   let payload = {};
@@ -331,17 +331,32 @@ async function handlePaypalWebhook(request, env) {
     transmission_time: request.headers.get("paypal-transmission-time")
   };
   if (Object.values(headers).some(value => !value)) return fail("PayPal webhook signature headers are incomplete.", 400, "INVALID_WEBHOOK_HEADERS");
-  const event = await readJson(request);
+  let rawEvent;
+  let event;
+  try {
+    rawEvent = await request.text();
+    event = JSON.parse(rawEvent);
+  } catch {
+    return fail("PayPal webhook body is not valid JSON.", 400, "INVALID_WEBHOOK_EVENT");
+  }
   if (!text(event.id, 120) || !text(event.event_type, 160)) return fail("PayPal webhook event is missing its ID or type.", 400, "INVALID_WEBHOOK_EVENT");
-  const verification = await paypalApi(env, "/v1/notifications/verify-webhook-signature", "POST", {
+  const verificationEnvelope = JSON.stringify({
     auth_algo: headers.auth_algo,
     cert_url: headers.cert_url,
     transmission_id: headers.transmission_id,
     transmission_sig: headers.transmission_sig,
     transmission_time: headers.transmission_time,
-    webhook_id: webhookId,
-    webhook_event: event
+    webhook_id: webhookId
   });
+  const verificationBody = verificationEnvelope.slice(0, -1) + ',"webhook_event":' + rawEvent + '}';
+  const verification = await paypalApi(
+    env,
+    "/v1/notifications/verify-webhook-signature",
+    "POST",
+    verificationBody,
+    null,
+    true
+  );
   if (verification.verification_status !== "SUCCESS") return fail("PayPal webhook signature verification failed.", 401, "INVALID_WEBHOOK_SIGNATURE");
 
   const type = event.event_type;
@@ -357,7 +372,9 @@ async function handlePaypalWebhook(request, env) {
     "BILLING.SUBSCRIPTION.EXPIRED": "EXPIRED",
     "BILLING.SUBSCRIPTION.PAYMENT.FAILED": "PAYMENT_FAILED"
   };
-  const nextStatus = statusByEvent[type] || null;
+  const allowedSubscriptionStatuses = new Set(["APPROVAL_PENDING","APPROVED","ACTIVE","SUSPENDED","CANCELLED","EXPIRED","PAYMENT_FAILED"]);
+  const nextStatus = statusByEvent[type] ||
+    (type === "BILLING.SUBSCRIPTION.UPDATED" && allowedSubscriptionStatuses.has(resource.status) ? resource.status : null);
   const paymentAt = type === "PAYMENT.SALE.COMPLETED"
     ? text(resource.update_time || resource.create_time || event.create_time, 40)
     : null;
@@ -365,7 +382,7 @@ async function handlePaypalWebhook(request, env) {
     await env.DB.batch([
       env.DB.prepare("INSERT OR IGNORE INTO paypal_webhook_events (event_id,event_type) VALUES (?,?)").bind(event.id, type),
       env.DB.prepare(
-        "UPDATE business_subscriptions SET status=COALESCE(?,status),last_payment_at=COALESCE(?,last_payment_at),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE paypal_subscription_id=?"
+        "UPDATE business_subscriptions SET status=COALESCE(?,status),last_payment_at=COALESCE(?,last_payment_at),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE paypal_subscription_id=? AND changes()=1"
       ).bind(nextStatus, paymentAt, subscriptionId)
     ]);
   } else {
