@@ -224,7 +224,7 @@ const pricingLocalePhrases = [
   "Start with what you need.",
   "Scale when you're ready.",
   "Use all 33 public business tools for free. Upgrade to Pro for advanced pricing, break-even and cash-flow planners, or choose Business for no fixed per-planner scenario cap in this browser (storage capacity applies) and portable records.",
-  "What can I use the tools for free?"
+  "Can I use the tools without paying?"
 ];
 for (const language of ["pt","es","fr","zh"]) {
   for (const phrase of pricingLocalePhrases) {
