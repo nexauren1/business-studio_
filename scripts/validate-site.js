@@ -65,7 +65,8 @@ for (const language of languages.slice(1)) {
     "Scenario snapshots are stored in this browser, not synced to cloud storage. Available capacity depends on browser storage. Test checkouts use PayPal Sandbox and do not collect real payments; production checkouts use PayPal Live and charge only after buyer approval.",
     "The amount and renewal details are shown during PayPal approval. Test checkouts use PayPal Sandbox; production checkouts use PayPal Live."
   ]) {
-    assert(translateText(phrase,language) !== phrase,language + " has no translation for " + phrase);
+    const unchangedCognate = phrase === " plan." && language === "es";
+    assert(unchangedCognate || translateText(phrase,language) !== phrase,language + " has no translation for " + phrase);
   }
   assert(getLocalePath("/tools/",language) === "/" + language + "/tools/",language + " tools path is incorrect");
   assert(translateText("Business tools",language) !== "Business tools",language + " phrase translation failed");
