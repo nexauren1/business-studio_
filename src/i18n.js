@@ -14,18 +14,21 @@ export function translateText(text,locale){
  let value=protect(String(text??""));
  if(!supportedLanguages.includes(locale)||locale==="en")return restore(value);
  const phrases={...(dictionaries[locale]||{}),...(newToolDictionaries[locale]||{})};
+ let phraseMatched=false;
  for(const key of Object.keys(phrases).sort((a,b)=>b.length-a.length)){
   if(!key)continue;
   if(/^[A-Za-z]+$/.test(key)){
    const matcher=new RegExp('(^|[^A-Za-z0-9])('+key+')(?=$|[^A-Za-z0-9])','g');
-   value=value.replace(matcher,(whole,before)=>before+phrases[key]);
+   const translated=value.replace(matcher,(whole,before)=>before+phrases[key]);
+   if(translated!==value){value=translated;phraseMatched=true;}
   }else{
-   value=value.split(key).join(phrases[key]);
+   const translated=value.split(key).join(phrases[key]);
+   if(translated!==value){value=translated;phraseMatched=true;}
   }
  }
  const words=wordMaps[locale]||{};
  const wordCount=(value.match(/\S+/g)||[]).length;
- if(wordCount<=4){
+ if(!phraseMatched && wordCount<=4){
   value=value.replace(/\b[A-Za-z][A-Za-z'-]*\b/g,token=>{
    const translated=words[token.toLowerCase()];if(!translated)return token;
    return token[0]===token[0].toUpperCase()?translated.charAt(0).toUpperCase()+translated.slice(1):translated;
