@@ -73,7 +73,7 @@ function setBilling(subscription, plan) {
     planDetail.textContent = "Sign in to see the plan linked to your account.";
     cancelButton.hidden = true;
   } else {
-    planDetail.textContent = "Your free plan includes all 24 public tools and the Starter workspace limits.";
+    planDetail.textContent = "Your free plan includes all 33 public tools and the Starter workspace limits.";
     cancelButton.hidden = true;
   }
 }
@@ -86,9 +86,9 @@ async function refreshBilling() {
     const data = await api("/api/billing");
     setBilling(data.subscription, data.plan);
     if (!data.modeReady) {
-      showStatus("The test Worker is not in PayPal Sandbox mode. Checkout is unavailable until the test configuration is corrected.", true);
+      showStatus("PayPal billing mode is not configured for this environment. Checkout is unavailable until the Worker configuration is corrected.", true);
     } else if (!data.credentialsReady || !data.planIdsReady || !data.webhookReady) {
-      showStatus("PayPal checkout is not fully configured yet. Please contact Business Studio support before starting another checkout.", true);
+      showStatus("PayPal checkout is not fully configured yet. Please contact support before starting another checkout.", true);
     }
     return data;
   } catch (error) {
