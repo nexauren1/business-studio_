@@ -11,8 +11,11 @@ function protect(text){let value=text;for(const [brand,token] of brandPairs)valu
 function restore(text){let value=text;for(const [brand,token] of brandPairs)value=value.split(token).join(brand);return value;}
 
 export function translateText(text,locale){
- let value=protect(String(text??""));
- if(!supportedLanguages.includes(locale)||locale==="en")return restore(value);
+ const raw=String(text??"");
+ const leading=(raw.match(/^\\s*/) || [""])[0];
+ const trailing=(raw.match(/\\s*$/) || [""])[0];
+ let value=protect(raw.slice(leading.length,raw.length-trailing.length || undefined));
+ if(!supportedLanguages.includes(locale)||locale==="en")return restore(leading+value+trailing);
  const phrases={...(dictionaries[locale]||{}),...(legalDictionaries[locale]||{})};
  const phraseEntries=Object.entries(phrases).map(([key,translation])=>[protect(key),protect(translation)]);
  let phraseMatched=false;
@@ -35,7 +38,7 @@ export function translateText(text,locale){
    return token[0]===token[0].toUpperCase()?translated.charAt(0).toUpperCase()+translated.slice(1):translated;
   });
  }
- return restore(value);
+ return restore(leading+value+trailing);
 }
 export function getLocalePath(pathname,locale,origin=""){
  const clean=pathname.replace(/^\/(pt|es|fr|zh)(?=\/|$)/,"")||"/";
