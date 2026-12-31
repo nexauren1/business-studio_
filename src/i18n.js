@@ -1,7 +1,8 @@
 import { dictionaries, wordMaps, supportedLanguages } from "./i18n-data.js";
-import { newToolDictionaries } from "./new-tools-translations.js";
+import { legalDictionaries } from "./legal-translations.js";
 
 const brandPairs = [
+  ["business.nexaurenstory.com","__BS_BUSINESS_DOMAIN__"],
   ["Business Studio","__BS_BRAND_UPPER__"],["business studio","__BS_BRAND_LOWER__"],
   ["Nexauren","__BS_NEXAUREN__"],["Firebase Authentication","__BS_FIREBASE__"],
   ["Firebase","__BS_FIREBASE_SHORT__"],["Cloudflare","__BS_CLOUDFLARE__"],
@@ -11,18 +12,26 @@ function protect(text){let value=text;for(const [brand,token] of brandPairs)valu
 function restore(text){let value=text;for(const [brand,token] of brandPairs)value=value.split(token).join(brand);return value;}
 
 export function translateText(text,locale){
- let value=protect(String(text??""));
- if(!supportedLanguages.includes(locale)||locale==="en")return restore(value);
- const phrases={...(dictionaries[locale]||{}),...(newToolDictionaries[locale]||{})};
+ const raw=String(text??"");
+ const leading=(raw.match(/^\s*/) || [""])[0];
+ const trailing=(raw.match(/\s*$/) || [""])[0];
+ let value=protect(raw.slice(leading.length,raw.length-trailing.length || undefined));
+ if(!supportedLanguages.includes(locale)||locale==="en")return restore(leading+value+trailing);
+ const phrases={...(dictionaries[locale]||{}),...(legalDictionaries[locale]||{})};
+ const phraseEntries=Object.entries(phrases).map(([key,translation])=>[protect(key.trim()),protect(translation.trim())]);
  let phraseMatched=false;
- for(const key of Object.keys(phrases).sort((a,b)=>b.length-a.length)){
+ for(const [key,translation] of phraseEntries.sort((a,b)=>b[0].length-a[0].length)){
   if(!key)continue;
+  if(key.trim().length<=4){
+   if(value===key.trim()){value=translation.trim();phraseMatched=true;}
+   continue;
+  }
   if(/^[A-Za-z]+$/.test(key)){
    const matcher=new RegExp('(^|[^A-Za-z0-9])('+key+')(?=$|[^A-Za-z0-9])','g');
-   const translated=value.replace(matcher,(whole,before)=>before+phrases[key]);
+   const translated=value.replace(matcher,(whole,before)=>before+translation);
    if(translated!==value){value=translated;phraseMatched=true;}
   }else{
-   const translated=value.split(key).join(phrases[key]);
+   const translated=value.split(key).join(translation);
    if(translated!==value){value=translated;phraseMatched=true;}
   }
  }
@@ -34,7 +43,7 @@ export function translateText(text,locale){
    return token[0]===token[0].toUpperCase()?translated.charAt(0).toUpperCase()+translated.slice(1):translated;
   });
  }
- return restore(value);
+ return restore(leading+value+trailing);
 }
 export function getLocalePath(pathname,locale,origin=""){
  const clean=pathname.replace(/^\/(pt|es|fr|zh)(?=\/|$)/,"")||"/";
@@ -90,8 +99,8 @@ export function translateHtml(html,locale,publicUrl){
  output=output.replace(/>([^<>]+)</g,(whole,text)=>">"+translateText(text,locale)+"<");
  output=output.replace(/\b(placeholder|aria-label|alt|title|content|value)=(["'])(.*?)\2/gi,
   (whole,attr,quote,value)=>{
-    if (attr.toLowerCase()==="content" && /^(https?:\/\/|mailto:|tel:)/i.test(value.trim())) return whole;
-    return attr+"="+quote+translateText(value,locale)+quote;
+   if (attr.toLowerCase()==="content" && /^(https?:\/\/|mailto:|tel:)/i.test(value.trim())) return whole;
+   return attr+"="+quote+translateText(value,locale)+quote;
   });
  output=output.replace(/<html([^>]*)>/i,(whole,attrs)=>{
   const lang=locale==="zh"?"zh-CN":locale;
