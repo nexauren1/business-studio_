@@ -141,6 +141,22 @@ export const legalDictionaries = {
     "19. Limitation of liability":"19. Limitação de responsabilidade",
     "20. Applicable law and resolving concerns":"20. Lei aplicável e resolução de questões",
     "21. Changes to these terms":"21. Alterações a estes termos",
-    "22. Contact":"22. Contacto"
+    "22. Contact":"22. Contacto",
+    "After consent, Google Analytics may process public-page views, page paths, referral information, browser and device information and interactions with public pages. Business profile fields, client records, quotes, invoices and receipts are not sent to Google Analytics by the application. Advertising storage, advertising user data and personalised advertising consent are set to denied; Business Studio does not enable advertising tracking through this consent integration. Read the ":"Após o consentimento, o Google Analytics pode tratar visualizações de páginas públicas, endereços das páginas, informações de referência, dados do navegador e dispositivo e interações com páginas públicas. A aplicação não envia ao Google Analytics campos do perfil empresarial, registos de clientes, orçamentos, faturas ou recibos. O armazenamento publicitário, os dados de utilizador para publicidade e o consentimento para publicidade personalizada permanecem recusados; esta integração não ativa o rastreamento publicitário. Consulte a ",
+    " for more detail or use the “Manage analytics choices” control there to change your decision.":" para mais detalhes ou utilize a opção “Gerir escolhas de análise” para alterar a sua decisão.",
+    "To make a request, email ":"Para apresentar um pedido, envie um email para ",
+    " from the address associated with your account where possible. Tell us which Business Studio account or records are involved and what action you are requesting. We may ask for reasonable information to verify that you control the account before disclosing or changing account-linked information.":" de preferência a partir do endereço associado à sua conta. Indique a conta ou os registos do Business Studio em causa e a ação que pretende. Podemos solicitar informações razoáveis para confirmar que controla a conta antes de divulgar ou alterar dados associados a ela.",
+    "Founder and Owner, Nexauren":"Fundador e Proprietário da Nexauren",
+    "By accessing or using Business Studio, you agree to these terms. Read them together with the ":"Ao aceder ou utilizar o Business Studio, aceita estes termos. Leia-os em conjunto com a ",
+    ", ":" e a ",
+    " and the ":" e a ",
+    "Business Studio provides public business calculators, document-generation features and a private workspace for organising business profiles, clients, quotes, invoices and receipts. Some advanced scenario planners and workspace capabilities are available only on paid plans. The current tools, plan features and limits are described on the ":"O Business Studio disponibiliza calculadoras empresariais públicas, funcionalidades de criação de documentos e um espaço privado para organizar perfis empresariais, clientes, orçamentos, faturas e recibos. Alguns planeadores avançados de cenários e funcionalidades do espaço de trabalho estão disponíveis apenas nos planos pagos. As ferramentas, funcionalidades e limites atuais estão descritos no ",
+    " and ":" e na ",
+    "Our ":"A nossa ",
+    " explains what information Business Studio processes, the purposes for processing, the service providers involved, browser storage, optional analytics, retention and how to submit a privacy request. By using account and workspace features, you acknowledge that information is handled as described in that policy.":" explica que informações o Business Studio trata, as finalidades do tratamento, os prestadores de serviços envolvidos, o armazenamento no navegador, a análise estatística opcional, os prazos de conservação e a forma de apresentar um pedido de privacidade. Ao utilizar funcionalidades de conta e do espaço de trabalho, reconhece que as informações são tratadas conforme descrito nessa política.",
+    "If you want to stop using the service or request account closure, contact ":"Se pretender deixar de utilizar o serviço ou solicitar o encerramento da conta, contacte ",
+    ". Account closure and deletion requests are handled as explained in the ":" . Os pedidos de encerramento e eliminação são tratados conforme explicado na ",
+    "Email: ":"Email: ",
+    "Website: ":"Website: "
   }
 };
