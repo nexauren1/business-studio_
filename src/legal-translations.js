@@ -170,7 +170,8 @@ export const legalDictionaries = {
     "Related policies:":"Políticas relacionadas:",
     "The current tools, plan features and limits are listed in the public tools directory and on the plans and pricing page.":"A lista atual de ferramentas, funcionalidades e limites está disponível no diretório público de ferramentas e na página de planos e preços.",
     "Tools directory":"Diretório de ferramentas",
-    "Plans and pricing":"Planos e preços"
+    "Plans and pricing":"Planos e preços",
+    "Business Studio provides public business calculators, document-generation features and a private workspace for organising business profiles, clients, quotes, invoices and receipts. Some advanced scenario planners and workspace capabilities are available only on paid plans.":"O Business Studio disponibiliza calculadoras empresariais públicas, funcionalidades de criação de documentos e um espaço privado para organizar perfis empresariais, clientes, orçamentos, faturas e recibos. Alguns planeadores avançados de cenários e funcionalidades do espaço de trabalho estão disponíveis apenas nos planos pagos.",
   }
 };
 
