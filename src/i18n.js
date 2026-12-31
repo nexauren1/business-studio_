@@ -12,8 +12,8 @@ function restore(text){let value=text;for(const [brand,token] of brandPairs)valu
 
 export function translateText(text,locale){
  const raw=String(text??"");
- const leading=(raw.match(/^\\s*/) || [""])[0];
- const trailing=(raw.match(/\\s*$/) || [""])[0];
+ const leading=(raw.match(/^\s*/) || [""])[0];
+ const trailing=(raw.match(/\s*$/) || [""])[0];
  let value=protect(raw.slice(leading.length,raw.length-trailing.length || undefined));
  if(!supportedLanguages.includes(locale)||locale==="en")return restore(leading+value+trailing);
  const phrases={...(dictionaries[locale]||{}),...(legalDictionaries[locale]||{})};
