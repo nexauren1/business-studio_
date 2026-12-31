@@ -2,6 +2,7 @@ import { dictionaries, wordMaps, supportedLanguages } from "./i18n-data.js";
 import { legalDictionaries } from "./legal-translations.js";
 
 const brandPairs = [
+  ["business.nexaurenstory.com","__BS_BUSINESS_DOMAIN__"],
   ["Business Studio","__BS_BRAND_UPPER__"],["business studio","__BS_BRAND_LOWER__"],
   ["Nexauren","__BS_NEXAUREN__"],["Firebase Authentication","__BS_FIREBASE__"],
   ["Firebase","__BS_FIREBASE_SHORT__"],["Cloudflare","__BS_CLOUDFLARE__"],
