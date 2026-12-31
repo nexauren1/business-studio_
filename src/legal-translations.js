@@ -173,3 +173,5 @@ export const legalDictionaries = {
     "Plans and pricing":"Planos e preços"
   }
 };
+
+// Staging validation sync: complete legal translations for privacy and terms.
