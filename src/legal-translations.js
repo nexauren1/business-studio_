@@ -167,7 +167,7 @@ export const legalDictionaries = {
     " pages.":".",
     "We may suspend or restrict access when reasonably necessary to protect users, investigate suspected fraud or security incidents, respond to unlawful activity, enforce these terms or comply with legal requirements. Where practical, we will explain the reason and provide a way to contact us. If you want to stop using the service or request account closure, contact ":"Podemos suspender ou restringir o acesso quando for razoavelmente necessário para proteger utilizadores, investigar suspeitas de fraude ou incidentes de segurança, responder a atividades ilegais, aplicar estes termos ou cumprir exigências legais. Quando for viável, explicaremos o motivo e disponibilizaremos uma forma de nos contactar. Se pretender deixar de utilizar o serviço ou solicitar o encerramento da conta, contacte ",
     "Last updated: 31 December 2026":"Última atualização: 31 de dezembro de 2026",
-    "Website:":"Site:"
+    "Website:":"Site:",
     "Business Studio is a Nexauren service operated by Cláudio Ferreira Chuva, Founder and Owner of Nexauren. In these terms, “Nexauren”, “Business Studio”, “we”, “us” and “our” refer to the service and its operator. You can contact the operator at ":"O Business Studio é um serviço da Nexauren, operado por Cláudio Ferreira Chuva, fundador e proprietário da Nexauren. Nestes termos, “Nexauren”, “Business Studio”, “nós” e “nosso” referem-se ao serviço e ao seu operador. Pode contactar o operador através de ",
   }
 };
