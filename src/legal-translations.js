@@ -148,7 +148,6 @@ export const legalDictionaries = {
     " from the address associated with your account where possible. Tell us which Business Studio account or records are involved and what action you are requesting. We may ask for reasonable information to verify that you control the account before disclosing or changing account-linked information.":" de preferência a partir do endereço associado à sua conta. Indique a conta ou os registos do Business Studio em causa e a ação que pretende. Podemos solicitar informações razoáveis para confirmar que controla a conta antes de divulgar ou alterar dados associados a ela.",
     "Founder and Owner, Nexauren":"Fundador e Proprietário da Nexauren",
     "By accessing or using Business Studio, you agree to these terms. Read them together with the ":"Ao aceder ou utilizar o Business Studio, aceita estes termos. Leia-os em conjunto com a ",
-    ", ":" e a ",
     " and the ":" e a ",
     "Business Studio provides public business calculators, document-generation features and a private workspace for organising business profiles, clients, quotes, invoices and receipts. Some advanced scenario planners and workspace capabilities are available only on paid plans. The current tools, plan features and limits are described on the ":"O Business Studio disponibiliza calculadoras empresariais públicas, funcionalidades de criação de documentos e um espaço privado para organizar perfis empresariais, clientes, orçamentos, faturas e recibos. Alguns planeadores avançados de cenários e funcionalidades do espaço de trabalho estão disponíveis apenas nos planos pagos. As ferramentas, funcionalidades e limites atuais estão descritos no ",
     " and ":" e na ",
@@ -157,6 +156,7 @@ export const legalDictionaries = {
     "If you want to stop using the service or request account closure, contact ":"Se pretender deixar de utilizar o serviço ou solicitar o encerramento da conta, contacte ",
     ". Account closure and deletion requests are handled as explained in the ":" . Os pedidos de encerramento e eliminação são tratados conforme explicado na ",
     "Email: ":"Email: ",
-    "Website: ":"Website: "
+    "Website: ":"Website: ",
+    "and":"e"
   }
 };
