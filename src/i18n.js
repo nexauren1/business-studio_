@@ -17,7 +17,7 @@ export function translateText(text,locale){
  let value=protect(raw.slice(leading.length,raw.length-trailing.length || undefined));
  if(!supportedLanguages.includes(locale)||locale==="en")return restore(leading+value+trailing);
  const phrases={...(dictionaries[locale]||{}),...(legalDictionaries[locale]||{})};
- const phraseEntries=Object.entries(phrases).map(([key,translation])=>[protect(key),protect(translation)]);
+ const phraseEntries=Object.entries(phrases).map(([key,translation])=>[protect(key.trim()),protect(translation.trim())]);
  let phraseMatched=false;
  for(const [key,translation] of phraseEntries.sort((a,b)=>b[0].length-a[0].length)){
   if(!key)continue;
