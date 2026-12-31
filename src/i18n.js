@@ -14,15 +14,16 @@ export function translateText(text,locale){
  let value=protect(String(text??""));
  if(!supportedLanguages.includes(locale)||locale==="en")return restore(value);
  const phrases={...(dictionaries[locale]||{}),...(legalDictionaries[locale]||{})};
+ const phraseEntries=Object.entries(phrases).map(([key,translation])=>[protect(key),protect(translation)]);
  let phraseMatched=false;
- for(const key of Object.keys(phrases).sort((a,b)=>b.length-a.length)){
+ for(const [key,translation] of phraseEntries.sort((a,b)=>b[0].length-a[0].length)){
   if(!key)continue;
   if(/^[A-Za-z]+$/.test(key)){
    const matcher=new RegExp('(^|[^A-Za-z0-9])('+key+')(?=$|[^A-Za-z0-9])','g');
-   const translated=value.replace(matcher,(whole,before)=>before+phrases[key]);
+   const translated=value.replace(matcher,(whole,before)=>before+translation);
    if(translated!==value){value=translated;phraseMatched=true;}
   }else{
-   const translated=value.split(key).join(phrases[key]);
+   const translated=value.split(key).join(translation);
    if(translated!==value){value=translated;phraseMatched=true;}
   }
  }
